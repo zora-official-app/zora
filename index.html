@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZORA — Next-Gen Social App</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 70px; }
+  header { background: #1e293b; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #334155; }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: 2px; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .badge { background: #38bdf8; color: #0f172a; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 12px; }
+  .post-box { background: #1e293b; margin: 15px; padding: 15px; border-radius: 16px; border: 1px solid #334155; }
+  input, textarea { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
+  button { background: linear-gradient(90deg, #38bdf8, #6366f1); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%; font-size: 15px; }
+  .feed { padding: 0 15px; }
+  .card { background: #1e293b; padding: 16px; border-radius: 16px; margin-bottom: 14px; border: 1px solid #334155; }
+  .user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #818cf8); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #0f172a; }
+  .username { font-weight: 700; font-size: 15px; }
+  .time { font-size: 11px; color: #94a3b8; }
+  .content { font-size: 15px; line-height: 1.5; margin-bottom: 12px; color: #e2e8f0; }
+  .actions { display: flex; gap: 15px; border-top: 1px solid #334155; padding-top: 10px; }
+  .act-btn { background: none; color: #94a3b8; width: auto; padding: 4px 8px; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+  .act-btn.liked { color: #f43f5e; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌙 ZORA</div>
+  <span class="badge">OFFICIAL BETA</span>
+</header>
+
+<div class="post-box">
+  <input type="text" id="userName" placeholder="Your Name (e.g. Alex)">
+  <textarea id="postText" rows="2" placeholder="What's on your mind? Share with the world..."></textarea>
+  <button onclick="addPost()">Post to ZORA 🚀</button>
+</div>
+
+<div class="feed" id="feed"></div>
+
+<script>
+  let posts = JSON.parse(localStorage.getItem('zora_posts')) || [
+    { id: 1, name: "ZORA Official", text: "✨ Welcome to ZORA! The next-gen global social space. Create your first post above!", likes: 124, liked: false, time: "Just now" },
+    { id: 2, name: "Sarah Jenkins", text: "Loving the dark moon vibe of ZORA! So clean and fast 🌙🚀", likes: 48, liked: false, time: "5m ago" }
+  ];
+
+  function render() {
+    const feed = document.getElementById('feed');
+    feed.innerHTML = posts.map((p, i) => `
+      <div class="card">
+        <div class="user-row">
+          <div class="avatar">${p.name[0].toUpperCase()}</div>
+          <div>
+            <div class="username">${p.name}</div>
+            <div class="time">${p.time}</div>
+          </div>
+        </div>
+        <div class="content">${p.text}</div>
+        <div class="actions">
+          <button class="act-btn ${p.liked ? 'liked' : ''}" onclick="toggleLike(${i})">❤️ ${p.likes} Likes</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addPost() {
+    const name = document.getElementById('userName').value.trim() || "Guest User";
+    const text = document.getElementById('postText').value.trim();
+    if (!text) return;
+    posts.unshift({ id: Date.now(), name, text, likes: 1, liked: true, time: "Just now" });
+    localStorage.setItem('zora_posts', JSON.stringify(posts));
+    document.getElementById('postText').value = '';
+    render();
+  }
+
+  function toggleLike(i) {
+    posts[i].liked = !posts[i].liked;
+    posts[i].likes += posts[i].liked ? 1 : -1;
+    localStorage.setItem('zora_posts', JSON.stringify(posts));
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
