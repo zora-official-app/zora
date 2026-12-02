@@ -419,11 +419,15 @@
         ? `<video src="${p.mediaData}" controls class="post-media ${p.filter || ''}"></video>`
         : `<img src="${p.mediaData}" class="post-media ${p.filter || ''}">`) : '';
       const cmts = (p.comments || []).map(c => `<div class="c-item"><b>${c.user}:</b> ${c.text}</div>`).join('');
-      return `<div class="card">
+      
+      
+                  return `<div class="card">
         <div class="user-row">
           <div class="user-info">${av}<div>
-            <div class="username">${p.name} ${p.verified ? '☑️' : ''}</div>
-            <div class="meta">@${p.handle} • ${p.country || '🌍'} • ${p.category || 'Creator'}</div>
+            <div class="username">${p.name} ${p.handle === 'zora_owner' ? '👑' : (p.verified ? '☑️' : '')}</div>
+                        <div class="meta">@${p.handle} • ${p.country || '🌍'} • ${p.category || 'Creator'}</div>
+                        
+        
           </div></div>
           ${!isMe ? `<div style="display:flex; gap:5px;">
             <button class="follow-btn ${isFol ? 'following' : ''}" onclick="toggleFollow('${p.handle}')">${isFol ? 'Following' : 'Follow'}</button>
@@ -470,7 +474,8 @@
   function renderProfile() {
     const mine = allPosts.filter(p => p.handle === user.handle);
     document.getElementById('profAvatarWrap').innerHTML = user.pic ? `<img src="${user.pic}" class="big-avatar">` : `<div class="big-avatar">${user.name[0].toUpperCase()}</div>`;
-    document.getElementById('profName').innerHTML = `${user.name} ${user.verified ? '☑️' : ''}`;
+        document.getElementById('profName').innerHTML = `${user.name} ${user.handle === 'zora_owner' ? '👑' : (user.verified ? '☑️' : '')}`;
+    
     document.getElementById('profHandle').innerText = `@${user.handle} • ${user.country || '🌍'}`;
     document.getElementById('statPosts').innerText = mine.length;
     document.getElementById('statViews').innerText = (user.views || 1420) + (mine.length * 320);
