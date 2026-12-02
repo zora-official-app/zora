@@ -1,88 +1,482 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZORA — Next-Gen Social App</title>
+<title>ZORA — Global Social Universe</title>
+<script>
+  const s1 = document.createElement('script');
+  s1.src = "https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-app-compat.js";
+  document.head.appendChild(s1);
+  const s2 = document.createElement('script');
+  s2.src = "https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-firestore-compat.js";
+  document.head.appendChild(s2);
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #0f172a; color: #f8fafc; max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 70px; }
-  header { background: #1e293b; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #334155; }
-  .logo { font-size: 22px; font-weight: 800; letter-spacing: 2px; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .badge { background: #38bdf8; color: #0f172a; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 12px; }
-  .post-box { background: #1e293b; margin: 15px; padding: 15px; border-radius: 16px; border: 1px solid #334155; }
-  input, textarea { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
-  button { background: linear-gradient(90deg, #38bdf8, #6366f1); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%; font-size: 15px; }
-  .feed { padding: 0 15px; }
-  .card { background: #1e293b; padding: 16px; border-radius: 16px; margin-bottom: 14px; border: 1px solid #334155; }
-  .user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #818cf8); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #0f172a; }
-  .username { font-weight: 700; font-size: 15px; }
-  .time { font-size: 11px; color: #94a3b8; }
-  .content { font-size: 15px; line-height: 1.5; margin-bottom: 12px; color: #e2e8f0; }
-  .actions { display: flex; gap: 15px; border-top: 1px solid #334155; padding-top: 10px; }
-  .act-btn { background: none; color: #94a3b8; width: auto; padding: 4px 8px; font-size: 13px; display: flex; align-items: center; gap: 5px; }
-  .act-btn.liked { color: #f43f5e; }
+  body { background: #070a12; color: #f8fafc; max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 85px; }
+  header { background: rgba(15, 23, 42, 0.95); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; border-bottom: 1px solid #1e293b; }
+  .logo { font-size: 22px; font-weight: 900; letter-spacing: 2px; background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .boost-pill { background: linear-gradient(90deg, #0284c7, #7c3aed); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+  .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px; background: #0b1120; border-bottom: 1px solid #1e293b; }
+  .chip { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .chip.active { background: #38bdf8; color: #070a12; }
+  .screen { display: none; padding: 14px; }
+  .screen.active { display: block; }
+  .card { background: #0f172a; padding: 15px; border-radius: 18px; margin-bottom: 14px; border: 1px solid #1e293b; }
+  .user-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .user-info { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #a855f7); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 16px; object-fit: cover; }
+  .username { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 4px; }
+  .meta { font-size: 11px; color: #94a3b8; }
+  .follow-btn { background: #38bdf8; color: #070a12; border: none; padding: 6px 13px; border-radius: 20px; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .follow-btn.following { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+  .content { font-size: 15px; line-height: 1.5; margin-bottom: 10px; color: #f1f5f9; }
+  .post-media { width: 100%; border-radius: 14px; max-height: 350px; object-fit: cover; margin-bottom: 10px; }
+  .f-warm { filter: sepia(0.25) saturate(1.4); }
+  .f-cool { filter: hue-rotate(15deg) contrast(1.1); }
+  .f-bw { filter: grayscale(1) contrast(1.2); }
+  .f-vivid { filter: saturate(1.6) contrast(1.1); }
+  .stats-line { font-size: 11px; color: #38bdf8; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #1e293b; padding-top: 10px; }
+  .act-btn { background: none; border: none; color: #94a3b8; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .c-item { font-size: 13px; background: #070a12; padding: 7px 10px; border-radius: 10px; margin-bottom: 6px; }
+  input, textarea, select { width: 100%; background: #070a12; border: 1px solid #334155; color: #fff; padding: 11px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; }
+  .primary-btn { background: linear-gradient(90deg, #38bdf8, #8b5cf6); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 800; cursor: pointer; width: 100%; font-size: 15px; }
+  .sec-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .profile-header { text-align: center; padding: 18px 12px; background: #0f172a; border-radius: 18px; border: 1px solid #1e293b; margin-bottom: 14px; }
+  .big-avatar { width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #a855f7); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; object-fit: cover; border: 2px solid #38bdf8; }
+  .stats { display: flex; justify-content: space-around; margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e293b; }
+  .stat-num { font-size: 17px; font-weight: 800; color: #38bdf8; }
+  .stat-label { font-size: 11px; color: #94a3b8; }
+  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #0f172a; border-top: 1px solid #1e293b; display: flex; justify-content: space-around; padding: 9px 0; z-index: 30; }
+  .nav-item { background: none; border: none; color: #94a3b8; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .nav-item.active { color: #38bdf8; }
+  .auth-box { max-width: 420px; margin: 24px auto; background: #0f172a; padding: 22px; border-radius: 20px; border: 1px solid #1e293b; text-align: center; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 13px; }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">🌙 ZORA</div>
-  <span class="badge">OFFICIAL BETA</span>
-</header>
-
-<div class="post-box">
-  <input type="text" id="userName" placeholder="Your Name (e.g. Alex)">
-  <textarea id="postText" rows="2" placeholder="What's on your mind? Share with the world..."></textarea>
-  <button onclick="addPost()">Post to ZORA 🚀</button>
+<div id="authScreen" class="auth-box" style="display:none;">
+  <div class="logo" style="font-size:30px; margin-bottom:6px;">🌙 ZORA</div>
+  <p style="color:#94a3b8; font-size:13px; margin-bottom:16px;">Create your global ID in seconds!</p>
+  <input type="text" id="regName" placeholder="Full Name (e.g. Leo Messi / Alex)">
+  <input type="text" id="regHandle" placeholder="Username (e.g. alex_official)">
+  <input type="text" id="regContact" placeholder="Phone Number or Gmail">
+  <select id="regCountry">
+    <option value="🌍 Global">🌍 Select Your Country</option>
+    <option value="🇧🇩 Bangladesh">🇧🇩 Bangladesh</option>
+    <option value="🇮🇳 India">🇮🇳 India</option>
+    <option value="🇺🇸 USA">🇺🇸 USA</option>
+    <option value="🇬🇧 UK">🇬🇧 UK</option>
+    <option value="🇰🇷 South Korea">🇰🇷 South Korea</option>
+    <option value="🇸🇦 Saudi Arabia">🇸🇦 Saudi Arabia</option>
+    <option value="🇦🇪 UAE">🇦🇪 UAE</option>
+    <option value="🇧🇷 Brazil">🇧🇷 Brazil</option>
+  </select>
+  <label class="sec-btn" style="display:block; margin-bottom:10px; cursor:pointer;">
+    📷 Choose Profile Photo (Optional)
+    <input type="file" id="regPic" accept="image/*" style="display:none;" onchange="previewPic(this)">
+  </label>
+  <div id="picStatus" style="font-size:12px; color:#38bdf8; margin-bottom:10px;"></div>
+  <button class="primary-btn" onclick="createAccount()">Enter ZORA Universe 🚀</button>
 </div>
 
-<div class="feed" id="feed"></div>
+<div id="mainApp" style="display:none;">
+  <header>
+    <div class="logo">🌙 ZORA</div>
+    <span class="boost-pill">⚡ 70% FAST REACH</span>
+  </header>
 
+  <div id="homeScreen" class="screen active" style="padding:0;">
+    <div class="filter-bar">
+      <button class="chip active" onclick="setFilter('all', this)">🔥 All Feed</button>
+      <button class="chip" onclick="setFilter('1h', this)">⏱️ 1h Ago</button>
+      <button class="chip" onclick="setFilter('2h', this)">🕒 2h Ago</button>
+      <button class="chip" onclick="setFilter('24h', this)">📅 24h Ago</button>
+      <button class="chip" onclick="setFilter('Business', this)">💼 Business</button>
+      <button class="chip" onclick="setFilter('Romantic', this)">💖 Romantic</button>
+      <button class="chip" onclick="setFilter('Creator', this)">🎬 Creator</button>
+    </div>
+    <div id="feed" style="padding:14px;"></div>
+  </div>
+    <div id="friendsScreen" class="screen">
+    <div class="card">
+      <h3 style="margin-bottom:8px;">🌍 Global Friends Finder</h3>
+      <select id="countryFilter" onchange="renderFriends()">
+        <option value="ALL">🌍 All Countries</option>
+        <option value="🇧🇩 Bangladesh">🇧🇩 Bangladesh</option>
+        <option value="🇮🇳 India">🇮🇳 India</option>
+        <option value="🇺🇸 USA">🇺🇸 USA</option>
+        <option value="🇬🇧 UK">🇬🇧 UK</option>
+        <option value="🇰🇷 South Korea">🇰🇷 South Korea</option>
+        <option value="🇸🇦 Saudi Arabia">🇸🇦 Saudi Arabia</option>
+        <option value="🇦🇪 UAE">🇦🇪 UAE</option>
+        <option value="🇧🇷 Brazil">🇧🇷 Brazil</option>
+      </select>
+    </div>
+    <div id="friendsList"></div>
+  </div>
+
+  <div id="postScreen" class="screen">
+    <div class="card">
+      <h3 style="margin-bottom:10px;">Create & Boost Post ✨</h3>
+      <select id="postCategory">
+        <option value="Creator">🎬 Creator / Fun</option>
+        <option value="Romantic">💖 Romantic / Vibes</option>
+        <option value="Business">💼 Business / Brand</option>
+      </select>
+      <textarea id="postText" rows="3" placeholder="Write something nice (No bad words)..."></textarea>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <label class="sec-btn" style="flex:1; text-align:center;">
+          🖼️ Gallery Photo/Video
+          <input type="file" id="mediaGallery" accept="image/*,video/*" style="display:none;" onchange="handleMedia(this)">
+        </label>
+        <label class="sec-btn" style="flex:1; text-align:center;">
+          🎥 Record Camera
+          <input type="file" id="mediaCamera" accept="video/*,image/*" capture="environment" style="display:none;" onchange="handleMedia(this)">
+        </label>
+      </div>
+      <select id="mediaFilter">
+        <option value="">✨ Filter: Original</option>
+        <option value="f-vivid">🌈 Filter: Vivid Pop</option>
+        <option value="f-warm">☀️ Filter: Golden Warm</option>
+        <option value="f-cool">❄️ Filter: Cool Breeze</option>
+        <option value="f-bw">🎬 Filter: Classic Noir</option>
+      </select>
+      <div id="mediaPreviewBox" style="margin-bottom:10px;"></div>
+      <button class="primary-btn" onclick="publishPost()">Publish with Fast Reach 🚀</button>
+    </div>
+  </div>
+    <div id="inboxScreen" class="screen">
+    <div class="card">
+      <h3 style="margin-bottom:6px;">💬 Global & Private Inbox</h3>
+      <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">Chat freely & delete your messages anytime!</p>
+      <div id="chatBox" style="max-height:340px; overflow-y:auto; margin-bottom:10px;"></div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="chatInput" placeholder="Write a message..." style="margin:0;">
+        <button class="primary-btn" style="width:auto; padding:0 18px;" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="profileScreen" class="screen">
+    <div class="profile-header">
+      <div id="profAvatarWrap"></div>
+      <h2 id="profName" style="display:flex; justify-content:center; align-items:center; gap:5px;">User</h2>
+      <p class="meta" id="profHandle">@user</p>
+      <div class="stats">
+        <div><div class="stat-num" id="statPosts">0</div><div class="stat-label">Posts</div></div>
+        <div><div class="stat-num" id="statFollowers">740</div><div class="stat-label">Followers</div></div>
+        <div><div class="stat-num" id="statViews">1.4K</div><div class="stat-label">Profile Views</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="margin-bottom:8px;">⚙️ Account & Privacy Controls</h4>
+      <div class="toggle-row">
+        <span>🔒 Private Account</span>
+        <input type="checkbox" id="privToggle" style="width:auto; margin:0;" onchange="saveSettings()">
+      </div>
+      <div class="toggle-row">
+        <span>💬 Allow Inbox Messages</span>
+        <input type="checkbox" id="msgToggle" checked style="width:auto; margin:0;" onchange="saveSettings()">
+      </div>
+      <div class="toggle-row" style="border:none;">
+        <span>🚫 Blocked Users: <b id="blockedCount">0</b></span>
+        <button class="sec-btn" onclick="unblockAll()">Unblock All</button>
+      </div>
+    </div>
+
+    <h4 style="margin:10px 0; color:#94a3b8;">My Posts</h4>
+    <div id="myPosts"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navHome" onclick="switchTab('home')">🏠<br>Home</button>
+    <button class="nav-item" id="navFriends" onclick="switchTab('friends')">🌍<br>Friends</button>
+    <button class="nav-item" id="navPost" onclick="switchTab('post')">➕<br>Create</button>
+    <button class="nav-item" id="navInbox" onclick="switchTab('inbox')">💬<br>Inbox</button>
+    <button class="nav-item" id="navProfile" onclick="switchTab('profile')">👤<br>Profile</button>
+  </nav>
+</div>
 <script>
-  let posts = JSON.parse(localStorage.getItem('zora_posts')) || [
-    { id: 1, name: "ZORA Official", text: "✨ Welcome to ZORA! The next-gen global social space. Create your first post above!", likes: 124, liked: false, time: "Just now" },
-    { id: 2, name: "Sarah Jenkins", text: "Loving the dark moon vibe of ZORA! So clean and fast 🌙🚀", likes: 48, liked: false, time: "5m ago" }
-  ];
+  const firebaseConfig = {
+    apiKey: "AIzaSyBc929p4P9-B10g7rJ25e_c1e3y69z40Q",
+    authDomain: "://firebaseapp.com",
+    projectId: "zora-official",
+    storageBucket: "zora-official.firebasestorage.app",
+    messagingSenderId: "287382236888",
+    appId: "1:287382236888:web:5a8ba5d08fd4fb2c229238"
+  };
 
-  function render() {
-    const feed = document.getElementById('feed');
-    feed.innerHTML = posts.map((p, i) => `
-      <div class="card">
+  setTimeout(() => {
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.firestore();
+    listenData();
+  }, 1200);
+
+  const BAD_WORDS = ["fuck", "shit", "bitch", "asshole", "bastard", "porn", "nude", "sex", "xxx", "চোদ", "মাগি", "খানকি", "বাল", "শালা", "কুত্তা", "হারামি"];
+  function hasBadWord(text) {
+    return BAD_WORDS.some(w => text.toLowerCase().includes(w));
+  }
+
+  let user = JSON.parse(localStorage.getItem('zora_mega_user'));
+  let blockedUsers = JSON.parse(localStorage.getItem('zora_blocked')) || [];
+  let following = JSON.parse(localStorage.getItem('zora_following')) || [];
+  let tempPic = "", tempMediaData = "", tempMediaType = "", currentFilter = "all";
+  let allPosts = [], allUsers = [];
+   function previewPic(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      tempPic = e.target.result;
+      document.getElementById('picStatus').innerText = "✅ Photo Selected!";
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleMedia(input) {
+    const file = input.files[0];
+    if (!file) return;
+    if (file.size > 900000) return alert("Please choose a photo or short video under 1MB!");
+    const reader = new FileReader();
+    reader.onload = e => {
+      tempMediaData = e.target.result;
+      tempMediaType = file.type.startsWith('video') ? 'video' : 'image';
+      document.getElementById('mediaPreviewBox').innerHTML = tempMediaType === 'video'
+        ? `<video src="${tempMediaData}" controls class="post-media"></video>`
+        : `<img src="${tempMediaData}" class="post-media">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function createAccount() {
+    const name = document.getElementById('regName').value.trim();
+    const handle = document.getElementById('regHandle').value.trim().replace('@','').replace(/\s+/g,'_').toLowerCase();
+    const contact = document.getElementById('regContact').value.trim();
+    const country = document.getElementById('regCountry').value;
+    if (!name || !handle) return alert("Please enter Name and Username!");
+    if (hasBadWord(name) || hasBadWord(handle)) return alert("🚫 Bad words blocked!");
+    const isCeleb = ["messi", "bts", "ronaldo", "zora", "official"].some(k => name.toLowerCase().includes(k) || handle.includes(k));
+    user = { name, handle, contact, country, pic: tempPic, verified: isCeleb, isPrivate: false, allowMsg: true, views: 1420 };
+    localStorage.setItem('zora_mega_user', JSON.stringify(user));
+    if (window.db) db.collection("users").doc(handle).set(user);
+    initApp();
+     }
+   function initApp() {
+    if (!user) {
+      document.getElementById('authScreen').style.display = 'block';
+      document.getElementById('mainApp').style.display = 'none';
+      return;
+    }
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('privToggle').checked = user.isPrivate || false;
+    document.getElementById('msgToggle').checked = user.allowMsg !== false;
+  }
+
+  function saveSettings() {
+    user.isPrivate = document.getElementById('privToggle').checked;
+    user.allowMsg = document.getElementById('msgToggle').checked;
+    localStorage.setItem('zora_mega_user', JSON.stringify(user));
+    if (window.db) db.collection("users").doc(user.handle).set(user, { merge: true });
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(tab + 'Screen').classList.add('active');
+    document.getElementById('nav' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+    if (tab === 'profile') renderProfile();
+    if (tab === 'friends') renderFriends();
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderFeed();
+  }
+
+  function publishPost() {
+    const text = document.getElementById('postText').value.trim();
+    const category = document.getElementById('postCategory').value;
+    const filter = document.getElementById('mediaFilter').value;
+    if (!text && !tempMediaData) return alert("Write something or add a photo/video!");
+    if (hasBadWord(text)) return alert("🚫 Blocked! Bad words cannot be posted on ZORA.");
+    const postObj = {
+      name: user.name, handle: user.handle, country: user.country || "🌍 Global",
+      pic: user.pic || "", verified: user.verified || false, category, text,
+      mediaData: tempMediaData, mediaType: tempMediaType, filter, likes: 1,
+      views: Math.floor(Math.random() * 400) + 710, comments: [], createdAt: Date.now()
+    };
+    if (window.db) db.collection("posts").add(postObj);
+    document.getElementById('postText').value = '';
+    document.getElementById('mediaPreviewBox').innerHTML = '';
+    tempMediaData = ""; tempMediaType = "";
+    switchTab('home');
+ }
+   function likePost(id, currentLikes) {
+    if (window.db) db.collection("posts").doc(id).update({ likes: (currentLikes || 0) + 1 });
+  }
+
+  function addComment(id) {
+    const inp = document.getElementById('c_inp_' + id);
+    const val = inp.value.trim();
+    if (!val) return;
+    if (hasBadWord(val)) return alert("🚫 Comment Blocked! Bad words are not allowed.");
+    if (window.db) {
+      db.collection("posts").doc(id).update({
+        comments: firebase.firestore.FieldValue.arrayUnion({ user: user.name, text: val })
+      });
+    }
+    inp.value = '';
+  }
+
+  function deletePost(id) {
+    if (window.db) db.collection("posts").doc(id).delete();
+  }
+
+  function blockUser(handle) {
+    if (!blockedUsers.includes(handle)) blockedUsers.push(handle);
+    localStorage.setItem('zora_blocked', JSON.stringify(blockedUsers));
+    renderFeed(); renderFriends();
+    alert("🚫 User Blocked!");
+  }
+
+  function unblockAll() {
+    blockedUsers = [];
+    localStorage.setItem('zora_blocked', JSON.stringify(blockedUsers));
+    renderProfile(); renderFeed();
+    alert("✅ All users unblocked!");
+  }
+
+  function toggleFollow(handle) {
+    if (following.includes(handle)) following = following.filter(h => h !== handle);
+    else following.push(handle);
+    localStorage.setItem('zora_following', JSON.stringify(following));
+    renderFeed(); renderFriends();
+  }
+
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    if (window.db) {
+      db.collection("messages").add({ sender: user.name, handle: user.handle, text, createdAt: Date.now() });
+    }
+    inp.value = '';
+  }
+   function listenData() {
+    if (!window.db) return;
+    db.collection("posts").orderBy("createdAt", "desc").limit(50).onSnapshot(snap => {
+      allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderFeed(); renderProfile();
+    });
+    db.collection("users").limit(50).onSnapshot(snap => {
+      allUsers = snap.docs.map(d => d.data());
+      renderFriends();
+    });
+    db.collection("messages").orderBy("createdAt", "asc").limit(40).onSnapshot(snap => {
+      const box = document.getElementById('chatBox');
+      box.innerHTML = snap.docs.map(d => {
+        const m = d.data();
+        const isMe = m.handle === user.handle;
+        return `<div class="c-item" style="display:flex; justify-content:space-between; align-items:center;">
+          <div><b style="color:#38bdf8;">${m.sender}:</b> ${m.text}</div>
+          ${isMe ? `<button onclick="deleteMsg('${d.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;">🗑️</button>` : ''}
+        </div>`;
+      }).join('');
+    });
+  }
+
+  function renderFeed() {
+    const now = Date.now();
+    let list = allPosts.filter(p => !blockedUsers.includes(p.handle));
+    if (currentFilter === '1h') list = list.filter(p => now - p.createdAt <= 3600000);
+    else if (currentFilter === '2h') list = list.filter(p => now - p.createdAt <= 7200000);
+    else if (currentFilter === '24h') list = list.filter(p => now - p.createdAt <= 86400000);
+    else if (['Business', 'Romantic', 'Creator'].includes(currentFilter)) list = list.filter(p => p.category === currentFilter);
+
+    const feedEl = document.getElementById('feed');
+    if (!list.length) {
+      feedEl.innerHTML = `<div class="card" style="text-align:center; color:#94a3b8;">✨ Be the first to post in this category!</div>`;
+      return;
+    }
+    feedEl.innerHTML = list.map(p => {
+      const isMe = p.handle === user.handle;
+      const isFol = following.includes(p.handle);
+      const av = p.pic ? `<img src="${p.pic}" class="avatar">` : `<div class="avatar">${p.name[0].toUpperCase()}</div>`;
+      const media = p.mediaData ? (p.mediaType === 'video'
+        ? `<video src="${p.mediaData}" controls class="post-media ${p.filter || ''}"></video>`
+        : `<img src="${p.mediaData}" class="post-media ${p.filter || ''}">`) : '';
+      const cmts = (p.comments || []).map(c => `<div class="c-item"><b>${c.user}:</b> ${c.text}</div>`).join('');
+      return `<div class="card">
         <div class="user-row">
-          <div class="avatar">${p.name[0].toUpperCase()}</div>
-          <div>
-            <div class="username">${p.name}</div>
-            <div class="time">${p.time}</div>
+          <div class="user-info">${av}<div>
+            <div class="username">${p.name} ${p.verified ? '☑️' : ''}</div>
+            <div class="meta">@${p.handle} • ${p.country || '🌍'} • ${p.category || 'Creator'}</div>
+          </div></div>
+          ${!isMe ? `<div style="display:flex; gap:5px;">
+            <button class="follow-btn ${isFol ? 'following' : ''}" onclick="toggleFollow('${p.handle}')">${isFol ? 'Following' : 'Follow'}</button>
+            <button class="sec-btn" style="padding:5px 8px;" onclick="blockUser('${p.handle}')">🚫</button>
+          </div>` : ''}
+        </div>
+        ${p.text ? `<div class="content">${p.text}</div>` : ''}
+        ${media}
+        <div class="stats-line"><span>👁️ ${p.views || 740} Fast Views (74% Reach)</span><span>⚡ Boosted</span></div>
+        <div class="actions">
+          <button class="act-btn" onclick="likePost('${p.id}', ${p.likes})">❤️ ${p.likes} Likes</button>
+          <span class="meta">💬 ${(p.comments || []).length} Comments</span>
+          ${isMe ? `<button class="act-btn" style="color:#ef4444;" onclick="deletePost('${p.id}')">🗑️ Delete</button>` : ''}
+        </div>
+        <div class="comment-box">${cmts}
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <input type="text" id="c_inp_${p.id}" placeholder="Write a nice comment..." style="margin:0; padding:8px; font-size:12px;">
+            <button class="sec-btn" onclick="addComment('${p.id}')">Post</button>
           </div>
         </div>
-        <div class="content">${p.text}</div>
-        <div class="actions">
-          <button class="act-btn ${p.liked ? 'liked' : ''}" onclick="toggleLike(${i})">❤️ ${p.likes} Likes</button>
+      </div>`;
+    }).join('');
+  }
+
+  function renderFriends() {
+    const cf = document.getElementById('countryFilter').value;
+    let list = allUsers.filter(u => u.handle !== user.handle && !blockedUsers.includes(u.handle));
+    if (cf !== 'ALL') list = list.filter(u => u.country === cf);
+    document.getElementById('friendsList').innerHTML = list.length ? list.map(u => {
+      const isFol = following.includes(u.handle);
+      return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="user-info"><div class="avatar">${u.name[0].toUpperCase()}</div><div>
+          <div class="username">${u.name} ${u.verified ? '☑️' : ''}</div>
+          <div class="meta">@${u.handle} • ${u.country || '🌍'}</div>
+        </div></div>
+        <div style="display:flex; gap:6px;">
+          <button class="follow-btn ${isFol ? 'following' : ''}" onclick="toggleFollow('${u.handle}')">${isFol ? 'Following' : 'Follow'}</button>
+          <button class="sec-btn" onclick="blockUser('${u.handle}')">Block</button>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('') : '<div class="card" style="text-align:center; color:#94a3b8;">Share ZORA link to invite friends from this country! 🌍</div>';
   }
 
-  function addPost() {
-    const name = document.getElementById('userName').value.trim() || "Guest User";
-    const text = document.getElementById('postText').value.trim();
-    if (!text) return;
-    posts.unshift({ id: Date.now(), name, text, likes: 1, liked: true, time: "Just now" });
-    localStorage.setItem('zora_posts', JSON.stringify(posts));
-    document.getElementById('postText').value = '';
-    render();
+  function renderProfile() {
+    const mine = allPosts.filter(p => p.handle === user.handle);
+    document.getElementById('profAvatarWrap').innerHTML = user.pic ? `<img src="${user.pic}" class="big-avatar">` : `<div class="big-avatar">${user.name[0].toUpperCase()}</div>`;
+    document.getElementById('profName').innerHTML = `${user.name} ${user.verified ? '☑️' : ''}`;
+    document.getElementById('profHandle').innerText = `@${user.handle} • ${user.country || '🌍'}`;
+    document.getElementById('statPosts').innerText = mine.length;
+    document.getElementById('statViews').innerText = (user.views || 1420) + (mine.length * 320);
+    document.getElementById('blockedCount').innerText = blockedUsers.length;
+    document.getElementById('myPosts').innerHTML = mine.map(p => `<div class="card"><div class="content">${p.text || 'Media Post'}</div><div class="actions"><span>❤️ ${p.likes} • 👁️ ${p.views || 740}</span><button class="act-btn" style="color:#ef4444;" onclick="deletePost('${p.id}')">🗑️ Delete</button></div></div>`).join('');
   }
 
-  function toggleLike(i) {
-    posts[i].liked = !posts[i].liked;
-    posts[i].likes += posts[i].liked ? 1 : -1;
-    localStorage.setItem('zora_posts', JSON.stringify(posts));
-    render();
-  }
-
-  render();
+  initApp();
 </script>
 </body>
 </html>
+
+
+  
+ 
