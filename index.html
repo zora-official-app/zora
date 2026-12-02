@@ -252,19 +252,25 @@
     reader.readAsDataURL(file);
   }
 
-  function createAccount() {
-    const name = document.getElementById('regName').value.trim();
+    function createAccount() {
+    let name = document.getElementById('regName').value.trim();
     const handle = document.getElementById('regHandle').value.trim().replace('@','').replace(/\s+/g,'_').toLowerCase();
     const contact = document.getElementById('regContact').value.trim();
     const country = document.getElementById('regCountry').value;
     if (!name || !handle) return alert("Please enter Name and Username!");
     if (hasBadWord(name) || hasBadWord(handle)) return alert("🚫 Bad words blocked!");
-    const isCeleb = ["messi", "bts", "ronaldo", "zora", "official"].some(k => name.toLowerCase().includes(k) || handle.includes(k));
+    if ((handle === "zora_owner" || handle === "zora_official") && contact !== "myjasmin570@gmail.com") {
+      return alert("🚫 এটি ZORA মালিকের অফিশিয়াল আইডি! অন্য কেউ এটি নকল করতে পারবে না।");
+    }
+    const isOwner = ((handle === "zora_owner" || handle === "zora_official") && contact === "myjasmin570@gmail.com");
+    const isCeleb = isOwner || ["messi", "bts", "ronaldo"].some(k => name.toLowerCase().includes(k));
+    if (isOwner && !name.includes("👑")) name = name + " 👑 Founder";
     user = { name, handle, contact, country, pic: tempPic, verified: isCeleb, isPrivate: false, allowMsg: true, views: 1420 };
     localStorage.setItem('zora_mega_user', JSON.stringify(user));
     if (window.db) db.collection("users").doc(handle).set(user);
     initApp();
-     }
+    }
+  
    function initApp() {
     if (!user) {
       document.getElementById('authScreen').style.display = 'block';
