@@ -513,17 +513,76 @@ document.getElementById('prof-videos-grid').innerHTML = myVideos.map(v =>  <div 
 }
 if (currentUser) { refreshAppUI(); }
 renderFeed();
-    window.sendVerifyCode = function() {
-    var c = document.getElementById('reg-contact').value.trim();
-    if (!c) return;
-    window.generatedCode = String(Math.floor(1000 + Math.random() * 9000));
-    document.getElementById('step-1').classList.add('hidden');
-    document.getElementById('step-2').classList.remove('hidden');
-    document.getElementById('reg-code').value = window.generatedCode;
-  };
-  window.verifyCodeStep = function() {
-    document.getElementById('step-2').classList.add('hidden');
-    document.getElementById('step-3').classList.remove('hidden');
+            import("https://gstatic.com/firebasejs/10.12.2/firebase-app.js").then(async ({ initializeApp }) => {
+              
+      const { getAuth, RecaptchaVerifier, signInWithPhoneNumber, createUserWithEmailAndPassword, sendEmailVerification } = await import("https://gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+      
+      const app = initializeApp({
+        apiKey: "AIzaSyDiN-6GpcRin7ezoznWp_OwNQ2n2vAu0rE",
+        authDomain: "zora-official-df321.firebaseapp.com",
+        projectId: "zora-official-df321",
+        storageBucket: "zora-official-df321.firebasestorage.app",
+        messagingSenderId: "1044775696059",
+        appId: "1:1044775696059:web:c40603d7dff29e9cde5b9e"
+      });
+      const auth = getAuth(app);
+
+      // ক্যাপচা বক্স তৈরি
+      const recaptchaDiv = document.createElement('div');
+      recaptchaDiv.id = 'recaptcha-container';
+      document.getElementById('step-1').appendChild(recaptchaDiv);
+
+      window.sendVerifyCode = async function() {
+        const contact = document.getElementById('reg-contact').value.trim();
+        if (!contact) return alert("মোবাইল নাম্বার অথবা জিমেইল দিন!");
+
+        try {
+          if (contact.includes('@')) {
+            // জিমেইল দিয়ে অ্যাকাউন্ট খোলা ও জিমেইলে নক পাঠানো
+            const tempPass = "Zora@" + Math.floor(100000 + Math.random() * 900000);
+            const res = await createUserWithEmailAndPassword(auth, contact, tempPass);
+            await sendEmailVerification(res.user);
+            alert("আপনার জিমেইলে একটি ভেরিফিকেশন লিংক/নক পাঠানো হয়েছে! ইনবক্স চেক করে নিচের বাটনে চাপ দিন।");
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            document.getElementById('reg-code').placeholder = "জিমেইল চেক করে Continue চাপুন";
+          } else {
+            // মোবাইল নাম্বারে আসল ৬ সংখ্যার OTP কোড পাঠানো
+            const phone = contact.startsWith('+') ? contact : '+88' + contact;
+            if (!window.recaptchaVerifier) {
+              window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'normal' });
+            }
+            window.confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+            alert("আপনার মোবাইলে ৬ সংখ্যার কোড পাঠানো হয়েছে!");
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            document.getElementById('reg-code').placeholder = "৬ সংখ্যার কোড লিখুন";
+          }
+        } catch (err) {
+          alert("সমস্যা হয়েছে: " + err.message);
+        }
+      };
+
+      window.verifyCodeStep = async function() {
+        const contact = document.getElementById('reg-contact').value.trim();
+        const code = document.getElementById('reg-code').value.trim();
+
+        try {
+          if (contact.includes('@')) {
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.remove('hidden');
+          } else {
+            if (!code) return alert("মোবাইলে আসা ৬ সংখ্যার কোডটি দিন!");
+            await window.confirmationResult.confirm(code);
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.remove('hidden');
+          }
+        } catch (err) {
+          alert("ভুল কোড দিয়েছেন! আবার সঠিক কোড দিন।");
+        }
+      };
+    });
+  
   };
   </script>
 </body>
