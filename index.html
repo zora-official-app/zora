@@ -566,7 +566,6 @@ renderFeed();
       window.verifyCodeStep = async function() {
         const contact = document.getElementById('reg-contact').value.trim();
         const code = document.getElementById('reg-code').value.trim();
-
         try {
           if (contact.includes('@')) {
             document.getElementById('step-2').classList.add('hidden');
