@@ -593,6 +593,121 @@
     updateProfileUI(); renderFeed();
   }
 </script>
+  <script>
+  // ১. দেশ অনুযায়ী সংক্ষিপ্ত অভিনন্দন ও সাপ্তাহিক মেডেল পপআপ (শুধু আইডি খোলার সময় একবার দেখাবে)
+  function showCountryWelcomePopup(countryName) {
+    const c = (countryName || '').toLowerCase();
+    let msg = {
+      title: '🎉 Welcome to ZORA!',
+      body: 'Post anything creative except adult/abusive content. High views win the 1-Week Star Medal 🏆!',
+      btn: 'Continue'
+    };
+    if (c.includes('bangla') || c.includes('bd') || c.includes('বাংলা')) {
+      msg = {
+        title: '🎉 ZORA-তে স্বাগতম!',
+        body: 'খারাপ ও অশ্লীল কিছু বাদে এখানে সব ধরনের পোস্ট করতে পারবেন। বেশি ভিউ হলে ১ সপ্তাহের স্টার মেডেল 🏆 পাবেন!',
+        btn: 'শুরু করুন'
+      };
+    } else if (c.includes('korea')) {
+      msg = {
+        title: '🎉 ZORA 환영합니다!',
+        body: '불건전한 콘텐츠 외 모든 게시물을 올릴 수 있습니다. 높은 조회수를 기록하면 주간 스타 메달 🏆을 드립니다!',
+        btn: '시작하기'
+      };
+    }
+
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;';
+    box.innerHTML = `
+      <div style="background:#fff;max-width:330px;width:100%;border-radius:24px;padding:22px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+        <div style="font-size:36px;margin-bottom:6px;">🏆</div>
+        <h3 style="font-size:18px;font-weight:800;color:#0f172a;margin-bottom:8px;">${msg.title}</h3>
+        <p style="font-size:13px;color:#475569;line-height:1.5;margin-bottom:16px;">${msg.body}</p>
+        <button onclick="this.closest('div').parentElement.remove()" style="width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#ec4899);color:#fff;font-weight:700;font-size:13px;cursor:pointer;">${msg.btn}</button>
+      </div>`;
+    document.body.appendChild(box);
+  }
+
+  const oldSignUp = window.completeSignUp;
+  window.completeSignUp = function() {
+    if (oldSignUp) oldSignUp();
+    if (localStorage.getItem('zora_registered') === 'yes') {
+      showCountryWelcomePopup(currentUser.country);
+    }
+  };
+
+  // ২. অ্যাকাউন্ট একেবারে ডিলিট করার ফাংশন (পরে আবার খুলতে পারবে)
+  function deleteMyAccount() {
+    if (confirm('Delete your ZORA account permanently? You can create a new one anytime.')) {
+      localStorage.removeItem('zora_user');
+      localStorage.removeItem('zora_registered');
+      location.reload();
+    }
+  }
+
+  // ৩. একদম সফট ও গ্যাঞ্জামমুক্ত TikTok ফিড ও প্রোফাইল
+  (function makeSoftCleanTikTok() {
+    if (posts[0] && posts[0].username === '@zora_owner') {
+      posts[0].author = 'Jasmin Aktar';
+      posts[0].caption = 'Welcome to ZORA ✨';
+      posts[0].song = '🎵 ZORA Original Sound';
+    }
+
+    if (currentUser.username !== '@zora_owner' && currentUser.followers === 999900) {
+      currentUser.followers = 0; currentUser.views = 0;
+      currentUser.bio = '';
+    } else if (currentUser.username === '@zora_owner') {
+      currentUser.bio = 'Founder of ZORA 👑';
+    }
+
+    const pModal = document.querySelector('#profile-modal > div');
+    if (pModal) {
+      pModal.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-weight:800;font-size:15px;color:#0f172a;">${currentUser.username}</span>
+          <button onclick="closeModal('profile-modal')" style="width:30px;height:30px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;cursor:pointer;">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:6px 0;">
+          <div class="${currentUser.role === 'founder' ? 'founder-avatar-ring' : ''}" style="width:80px;height:80px;position:relative;">
+            <img src="${currentUser.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;background:#0ea5e9;" />
+            <label style="position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;background:#0ea5e9;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;border:2px solid #fff;">📷
+              <input type="file" accept="image/*" style="display:none;" onchange="changeAvatar(this)" />
+            </label>
+          </div>
+          <div style="font-weight:800;font-size:16px;color:#0f172a;">${currentUser.name} ${getBadgeHtml(currentUser.role)}</div>
+          ${currentUser.bio ? `<p style="font-size:12px;color:#64748b;">${currentUser.bio}</p>` : ''}
+
+          <div style="display:flex;align-items:center;justify-content:center;gap:24px;padding:10px 0;width:100%;border-top:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;">
+            <div><div style="font-weight:800;font-size:15px;">12</div><div style="font-size:11px;color:#64748b;">Following</div></div>
+            <div><div style="font-weight:800;font-size:15px;">${currentUser.followers >= 1000 ? (currentUser.followers/1000).toFixed(1)+'K' : currentUser.followers}</div><div style="font-size:11px;color:#64748b;">Followers</div></div>
+            <div><div style="font-weight:800;font-size:15px;">${currentUser.views >= 1000 ? (currentUser.views/1000).toFixed(1)+'K' : currentUser.views}</div><div style="font-size:11px;color:#64748b;">Likes</div></div>
+          </div>
+
+          <div style="display:flex;gap:8px;width:100%;">
+            <button onclick="closeModal('profile-modal'); openModal('settings-modal')" style="flex:1;padding:9px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:700;font-size:12px;cursor:pointer;">Edit Profile</button>
+            <button onclick="deleteMyAccount()" style="padding:9px 12px;border-radius:12px;border:none;background:#fee2e2;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;">Delete Account</button>
+          </div>
+        </div>
+        <div id="profile-videos-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:6px;"></div>
+      `;
+    }
+
+    setInterval(() => {
+      document.querySelectorAll('article button').forEach(btn => { if (btn.innerText.includes('মেসেজ')) btn.innerText = 'Message'; });
+      document.querySelectorAll('article p').forEach(p => { if (p.innerHTML.includes('আগে')) p.innerHTML = p.innerHTML.replace('আগে', 'ago'); });
+      const grid = document.getElementById('profile-videos-grid');
+      if (grid) {
+        const myPosts = posts.filter(x => x.username === currentUser.username);
+        grid.innerHTML = myPosts.length ? myPosts.map(mp => `
+          <div style="aspect-ratio:3/4;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#ec4899);color:#fff;padding:6px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;font-weight:700;">
+            <span>▶ ${mp.views}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${mp.caption}</span>
+          </div>`).join('') : '<p style="grid-column:span 3;text-align:center;font-size:12px;color:#94a3b8;padding:16px 0;">No videos yet</p>';
+      }
+    }, 500);
+    renderFeed();
+  })();
+  </script>
   
 </body>
 </html>
