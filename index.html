@@ -836,6 +836,224 @@
       </div>`;
   }
   </script>
-  
+  <script>
+  // ১. প্রোফাইলে '12' বদলে '0' Following করা এবং ভিডিও কার্ড লোগোর রঙে মিলানো
+  const statBoxes = document.querySelectorAll('#profile-modal div[style*="font-weight:800;font-size:15px"]');
+  if (statBoxes[0]) statBoxes[0].innerText = '0';
+
+  setInterval(() => {
+    document.querySelectorAll('#profile-videos-grid > div').forEach(card => {
+      card.style.background = 'linear-gradient(135deg, #1e1b4b 0%, #e11d48 55%, #f59e0b 100%)';
+    });
+  }, 500);
+
+  // ২. সাইন-আপ পেজে সব দেশের নাম সিলেক্ট করার ড্রপডাউন লিস্ট যুক্ত করা
+  const countryInp = document.getElementById('reg-country');
+  if (countryInp) {
+    const sel = document.createElement('select');
+    sel.id = 'reg-country';
+    sel.innerHTML = `
+      <option value="">Select Country ▼</option>
+      <option value="Bangladesh">🇧🇩 Bangladesh</option>
+      <option value="United States">🇺🇸 United States (USA)</option>
+      <option value="South Korea">🇰🇷 South Korea</option>
+      <option value="India">🇮🇳 India</option>
+      <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
+      <option value="United Arab Emirates">🇦🇪 UAE (Dubai)</option>
+      <option value="United Kingdom">🇬🇧 United Kingdom (UK)</option>
+      <option value="Malaysia">🇲🇾 Malaysia</option>
+      <option value="Canada">🇨🇦 Canada</option>
+      <option value="Global">🌍 Other Country</option>
+    `;
+    countryInp.replaceWith(sel);
+  }
+
+  // ৩. মেসির নকল পোস্ট ও কালো ভাঙা ছবির দাগ সরিয়ে পরিষ্কার ফিড রাখা
+  posts = posts.filter(p => p.username !== '@leomessi');
+  if (posts[0] && posts[0].mediaUrl && posts[0].mediaUrl.includes('unsplash')) {
+    posts[0].mediaUrl = '';
+  }
+  localStorage.setItem('zora_posts', JSON.stringify(posts));
+  renderFeed();
+
+  // ৪. TikTok স্টাইল ইনবক্স: Friends (Mutual Follow) vs Message Requests (Non-Followers)
+  let inboxTab = 'friends';
+  let friendsChatList = [];
+  let messageRequestsList = [
+    { sender: '@alex_global', text: 'Hi! Love your ZORA app ✨', accepted: false }
+  ];
+
+  const inboxBox = document.querySelector('#inbox-modal > div');
+  if (inboxBox) {
+    inboxBox.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h3 style="font-weight:800;font-size:16px;color:#0f172a;">Inbox</h3>
+          <button onclick="startAudioCall()" style="padding:5px 11px;border-radius:999px;border:none;background:#dcfce7;color:#15803d;font-size:11px;font-weight:700;">📞 Audio Call</button>
+        </div>
+        <button onclick="closeModal('inbox-modal')" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;">✕</button>
+      </div>
+
+      <!-- Friends বনাম Message Requests ট্যাব -->
+      <div style="display:flex;gap:6px;background:#f1f5f9;padding:4px;border-radius:12px;">
+        <button id="tab-friends" onclick="switchInboxTab('friends')" style="flex:1;padding:7px;border:none;border-radius:9px;background:#ffffff;font-weight:700;font-size:12px;color:#0f172a;">Friends</button>
+        <button id="tab-requests" onclick="switchInboxTab('requests')" style="flex:1;padding:7px;border:none;border-radius:9px;background:transparent;font-weight:700;font-size:12px;color:#64748b;">Message Requests (1)</button>
+      </div>
+
+      <div id="audio-call-banner" class="hidden" style="padding:10px;border-radius:12px;background:#16a34a;color:#fff;display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+        <span>🔊 Audio Call Connected...</span>
+        <button onclick="endAudioCall()" style="background:#ef4444;color:#fff;border:none;padding:3px 10px;border-radius:999px;">End</button>
+      </div>
+
+      <div id="chat-messages" style="height:185px;overflow-y:auto;background:#f8fafc;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;"></div>
+
+      <div style="display:flex;gap:8px;">
+        <input id="chat-input" type="text" placeholder="Send a message..." />
+        <button onclick="sendSmartMessage()" style="padding:0 16px;border:none;border-radius:12px;background:linear-gradient(135deg,#1e1b4b,#e11d48,#f59e0b);color:#fff;font-weight:700;">Send</button>
+      </div>`;
+  }
+
+  window.switchInboxTab = function(tab) {
+    inboxTab = tab;
+    const tF = document.getElementById('tab-friends');
+    const tR = document.getElementById('tab-requests');
+    if (tF && tR) {
+      tF.style.background = tab === 'friends' ? '#ffffff' : 'transparent';
+      tF.style.color = tab === 'friends' ? '#0f172a' : '#64748b';
+      tR.style.background = tab === 'requests' ? '#ffffff' : 'transparent';
+      tR.style.color = tab === 'requests' ? '#0f172a' : '#64748b';
+      tR.innerText = `Message Requests (${messageRequestsList.length})`;
+    }
+    renderInboxMessages();
+  };
+
+  window.renderInboxMessages = function() {
+    const box = document.getElementById('chat-messages');
+    if (!box) return;
+    if (inboxTab === 'friends') {
+      box.innerHTML = friendsChatList.length
+        ? friendsChatList.map(m => `<div style="padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,#1e1b4b,#e11d48);color:#fff;align-self:flex-end;max-width:80%;font-size:12px;"><b>${m.sender}:</b> ${m.text}</div>`).join('')
+        : '<p style="text-align:center;color:#94a3b8;font-size:12px;margin-top:60px;">Mutual friends messages appear here directly.</p>';
+    } else {
+      box.innerHTML = messageRequestsList.length
+        ? messageRequestsList.map((r, i) => `
+          <div style="padding:10px;border-radius:12px;background:#ffffff;border:1px solid #e2e8f0;font-size:12px;">
+            <div style="font-weight:700;color:#0f172a;">${r.sender} <span style="font-weight:400;color:#64748b;">(Not following each other)</span></div>
+            <p style="margin:4px 0 8px;color:#334155;">${r.text}</p>
+            <button onclick="acceptMessageRequest(${i})" style="padding:5px 12px;border:none;border-radius:8px;background:#0ea5e9;color:#fff;font-size:11px;font-weight:700;">Follow Back & Accept</button>
+          </div>`).join('')
+        : '<p style="text-align:center;color:#94a3b8;font-size:12px;margin-top:60px;">No pending message requests.</p>';
+    }
+  };
+
+  window.acceptMessageRequest = function(idx) {
+    const req = messageRequestsList.splice(idx, 1)[0];
+    if (req) {
+      friendsChatList.push({ sender: req.sender, text: req.text });
+      switchInboxTab('friends');
+    }
+  };
+
+  window.sendSmartMessage = function() {
+    if (!currentUser.settings.inbox) return alert('Direct messages are turned off.');
+    const inp = document.getElementById('chat-input');
+    if (!inp || !inp.value.trim()) return;
+    const isMutual = (document.getElementById('stat-following')?.innerText !== '0') || inboxTab === 'friends';
+    if (isMutual) {
+      friendsChatList.push({ sender: 'You', text: inp.value.trim() });
+      switchInboxTab('friends');
+    } else {
+      messageRequestsList.push({ sender: currentUser.username, text: inp.value.trim() });
+      alert('Sent to Message Requests folder (Follow each other to chat directly).');
+      switchInboxTab('requests');
+    }
+    inp.value = '';
+  };
+  renderInboxMessages();
+
+  // ৫. Discover (বন্ধু খোঁজার পেজ) ১০০% ইংরেজি করা
+  const dModal = document.querySelector('#discover-modal > div');
+  if (dModal) {
+    dModal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:10px;">
+        <h3 style="font-weight:800;font-size:16px;color:#0f172a;">Discover Creators</h3>
+        <button onclick="closeModal('discover-modal')" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;">✕</button>
+      </div>
+      <div id="friends-list" style="display:flex;flex-direction:column;gap:8px;"></div>`;
+  }
+
+  window.renderFriends = function() {
+    const fl = document.getElementById('friends-list');
+    if (fl) {
+      fl.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:14px;">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${currentUser.name} ${getBadgeHtml(currentUser.role)}</div>
+            <div style="font-size:11px;color:#64748b;">🌍 ${currentUser.country}</div>
+          </div>
+          <button onclick="closeModal('discover-modal'); openModal('inbox-modal')" style="padding:7px 14px;border:none;border-radius:999px;background:linear-gradient(135deg,#1e1b4b,#e11d48,#f59e0b);color:#fff;font-size:12px;font-weight:700;">Message</button>
+        </div>`;
+    }
+  };
+
+  // ৬. অ্যাপের প্রতিটি কোণার যেকোনো বাংলা লেখা স্বয়ংক্রিয়ভাবে ১০০% ইংরেজি করার ফিল্টার
+  const bnToEnMap = {
+    'মেসেজ': 'Message', 'আগে': 'ago', 'কল / মেসেজ': 'Message',
+    'অডিও কল বন্ধ আছে।': 'Audio calls are turned off.',
+    'ইনবক্স মেসেজ বন্ধ আছে।': 'Direct messages are turned off.',
+    'প্রোফাইল আপডেট হয়েছে!': 'Profile updated!'
+  };
+  setInterval(() => {
+    document.querySelectorAll('button, span, p, div, label, option').forEach(el => {
+      if (el.children.length === 0 && el.textContent) {
+        for (const [bn, en] of Object.entries(bnToEnMap)) {
+          if (el.textContent.includes(bn)) {
+            el.textContent = el.textContent.replace(bn, en);
+          }
+        }
+      }
+    });
+  }, 600);
+
+  // ৭. সব পপআপ অ্যালার্ট ও ফাংশন ১০০% ইংরেজি করা
+  window.handleMediaSelect = function(input) {
+    const file = input.files[0]; if (!file) return;
+    selectedMediaType = file.type.startsWith('video') ? 'video' : 'image';
+    const reader = new FileReader();
+    reader.onload = e => { selectedMediaData = e.target.result; alert('Media attached! Tap Post Now to share.'); };
+    reader.readAsDataURL(file);
+  };
+
+  window.publishPost = function() {
+    const caption = document.getElementById('post-caption').value.trim();
+    const link = document.getElementById('video-link-input').value.trim();
+    if (badWords.some(w => caption.toLowerCase().includes(w))) return alert('Adult or abusive content is not allowed on ZORA.');
+if (!caption && !selectedMediaData && !link) return alert('Please write a caption or select a video/photo.');
+posts.unshift({
+id: Date.now(), author: currentUser.name, username: currentUser.username, role: currentUser.role,
+country: currentUser.country, hoursAgo: 0.1, song: document.getElementById('song-select').value,
+filter: activeFilterClass, caption: caption || '✨ New ZORA Post',
+mediaUrl: link || selectedMediaData, mediaType: link ? 'video' : selectedMediaType,
+likes: 1, views: 10, comments: []
+});
+localStorage.setItem('zora_posts', JSON.stringify(posts));
+selectedMediaData = ''; document.getElementById('post-caption').value = '';
+closeModal('create-modal'); renderFeed();
+};
+window.addComment = function(id) {
+if (!currentUser.settings.comments) return alert('Comments are turned off.');
+const txt = prompt('Write a comment:');
+if (!txt) return;
+if (badWords.some(w => txt.toLowerCase().includes(w))) return alert('Abusive language is not allowed.');
+const p = posts.find(x => x.id === id); if (p) { p.comments.push(txt); renderFeed(); }
+};
+window.saveProfileDetails = function() {
+const n = document.getElementById('edit-name').value.trim();
+const u = document.getElementById('edit-username').value.trim();
+const b = document.getElementById('edit-bio').value.trim();
+if (n) currentUser.name = n; if (u) currentUser.username = u; if (b) currentUser.bio = b;
+localStorage.setItem('zora_user', JSON.stringify(currentUser));
+updateProfileUI(); renderFeed(); alert('Profile updated successfully!');
+};
 </body>
 </html>
