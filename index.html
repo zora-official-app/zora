@@ -708,6 +708,51 @@
     renderFeed();
   })();
   </script>
+  <script>
+  // প্রোফাইলকে আসল TikTok-এর মতো ফুল-স্ক্রিন (উপরে তোলা) করা + ডিলিট বাটন (☰) মেনুর ভেতরে নেওয়া
+  (function makeFullScreenTikTokProfile() {
+    const pWrapper = document.getElementById('profile-modal');
+    const pModal = document.querySelector('#profile-modal > div');
+
+    if (pWrapper && pModal) {
+      // পেছনের ধোঁয়াশা অংশ সরিয়ে প্রোফাইলকে পুরো স্ক্রিন জুড়ে একদম উপরে তোলা
+      pWrapper.style.background = '#ffffff';
+      pWrapper.style.alignItems = 'stretch';
+      pModal.style.maxHeight = '100vh';
+      pModal.style.height = '100vh';
+      pModal.style.borderRadius = '0';
+      pModal.style.paddingBottom = '80px';
+
+      // প্রোফাইলের একদম উপরে ডানপাশে ৩ দাগের (☰) সেটিংস মেনু বসানো
+      const topBar = pModal.firstElementChild;
+      if (topBar) {
+        topBar.innerHTML = `
+          <span style="font-weight:800;font-size:16px;color:#0f172a;">${currentUser.username}</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button onclick="closeModal('profile-modal'); openModal('settings-modal')" title="Settings & Privacy" style="width:36px;height:36px;border-radius:50%;border:none;background:#f1f5f9;font-size:18px;font-weight:900;cursor:pointer;">☰</button>
+            <button onclick="closeModal('profile-modal')" style="width:36px;height:36px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;cursor:pointer;">✕</button>
+          </div>`;
+      }
+
+      // Edit Profile-এর পাশ থেকে লাল Delete Account বাটনটি সরিয়ে নেওয়া
+      pModal.querySelectorAll('button').forEach(btn => {
+        if (btn.innerText.trim() === 'Delete Account') btn.remove();
+      });
+    }
+
+    // সেটিংস মডালের ভেতরে একদম নিচে নিরাপদে Delete Account অপশনটি যুক্ত করা
+    const sModalBody = document.querySelector('#settings-modal .space-y-2');
+    if (sModalBody && !document.getElementById('safe-delete-btn')) {
+      const delWrap = document.createElement('div');
+      delWrap.style.cssText = 'padding-top:12px;margin-top:8px;border-top:1px solid #f1f5f9;';
+      delWrap.innerHTML = `
+        <button id="safe-delete-btn" onclick="deleteMyAccount()" style="width:100%;padding:10px;border-radius:12px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;">
+          🗑️ Delete Account Permanently
+        </button>`;
+      sModalBody.appendChild(delWrap);
+    }
+  })();
+  </script>
   
 </body>
 </html>
