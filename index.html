@@ -497,7 +497,7 @@ function deleteAccountForever() {
 if (confirm('Permanently delete your account? You can create a new one anytime.')) {
 localStorage.removeItem('zora_user'); location.reload();
 }
-  }
+  
   function refreshAppUI() {
 if (!currentUser) return;
 document.getElementById('auth-screen').classList.add('hidden');
@@ -513,6 +513,19 @@ document.getElementById('prof-videos-grid').innerHTML = myVideos.map(v =>  <div 
 }
 if (currentUser) { refreshAppUI(); }
 renderFeed();
+    window.sendVerifyCode = function() {
+    var c = document.getElementById('reg-contact').value.trim();
+    if (!c) return;
+    window.generatedCode = String(Math.floor(1000 + Math.random() * 9000));
+    document.getElementById('step-1').classList.add('hidden');
+    document.getElementById('step-2').classList.remove('hidden');
+    document.getElementById('reg-code').value = window.generatedCode;
+  };
+  window.verifyCodeStep = function() {
+    document.getElementById('step-2').classList.add('hidden');
+    document.getElementById('step-3').classList.remove('hidden');
+  };
   </script>
 </body>
 </html>
+
