@@ -1,493 +1,560 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZORA — Global Social Universe</title>
-<script>
-  const s1 = document.createElement('script');
-  s1.src = "https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-app-compat.js";
-  document.head.appendChild(s1);
-  const s2 = document.createElement('script');
-  s2.src = "https://www.gstatic" + ".com/firebasejs/10.12.2/firebase-firestore-compat.js";
-  document.head.appendChild(s2);
-</script>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #070a12; color: #f8fafc; max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 85px; }
-  header { background: rgba(15, 23, 42, 0.95); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; border-bottom: 1px solid #1e293b; }
-  .logo { font-size: 22px; font-weight: 900; letter-spacing: 2px; background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .boost-pill { background: linear-gradient(90deg, #0284c7, #7c3aed); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
-  .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding: 10px 14px; background: #0b1120; border-bottom: 1px solid #1e293b; }
-  .chip { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-  .chip.active { background: #38bdf8; color: #070a12; }
-  .screen { display: none; padding: 14px; }
-  .screen.active { display: block; }
-  .card { background: #0f172a; padding: 15px; border-radius: 18px; margin-bottom: 14px; border: 1px solid #1e293b; }
-  .user-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .user-info { display: flex; align-items: center; gap: 10px; }
-  .avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #a855f7); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 16px; object-fit: cover; }
-  .username { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 4px; }
-  .meta { font-size: 11px; color: #94a3b8; }
-  .follow-btn { background: #38bdf8; color: #070a12; border: none; padding: 6px 13px; border-radius: 20px; font-weight: 700; font-size: 12px; cursor: pointer; }
-  .follow-btn.following { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
-  .content { font-size: 15px; line-height: 1.5; margin-bottom: 10px; color: #f1f5f9; }
-  .post-media { width: 100%; border-radius: 14px; max-height: 350px; object-fit: cover; margin-bottom: 10px; }
-  .f-warm { filter: sepia(0.25) saturate(1.4); }
-  .f-cool { filter: hue-rotate(15deg) contrast(1.1); }
-  .f-bw { filter: grayscale(1) contrast(1.2); }
-  .f-vivid { filter: saturate(1.6) contrast(1.1); }
-  .stats-line { font-size: 11px; color: #38bdf8; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .actions { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #1e293b; padding-top: 10px; }
-  .act-btn { background: none; border: none; color: #94a3b8; font-size: 13px; cursor: pointer; font-weight: 600; }
-  .c-item { font-size: 13px; background: #070a12; padding: 7px 10px; border-radius: 10px; margin-bottom: 6px; }
-  input, textarea, select { width: 100%; background: #070a12; border: 1px solid #334155; color: #fff; padding: 11px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; }
-  .primary-btn { background: linear-gradient(90deg, #38bdf8, #8b5cf6); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 800; cursor: pointer; width: 100%; font-size: 15px; }
-  .sec-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .profile-header { text-align: center; padding: 18px 12px; background: #0f172a; border-radius: 18px; border: 1px solid #1e293b; margin-bottom: 14px; }
-  .big-avatar { width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #a855f7); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; object-fit: cover; border: 2px solid #38bdf8; }
-  .stats { display: flex; justify-content: space-around; margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e293b; }
-  .stat-num { font-size: 17px; font-weight: 800; color: #38bdf8; }
-  .stat-label { font-size: 11px; color: #94a3b8; }
-  .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #0f172a; border-top: 1px solid #1e293b; display: flex; justify-content: space-around; padding: 9px 0; z-index: 30; }
-  .nav-item { background: none; border: none; color: #94a3b8; font-size: 11px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .nav-item.active { color: #38bdf8; }
-  .auth-box { max-width: 420px; margin: 24px auto; background: #0f172a; padding: 22px; border-radius: 20px; border: 1px solid #1e293b; text-align: center; }
-  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 13px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZORA — Next-Gen Social & Short Video</title>
+  
+  <!-- Tailwind CSS & Icons -->
+  <script src="https://tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cloudflare.com" />
+  <link href="https://googleapis.com" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-soft: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --gold-grad: linear-gradient(135deg, #f59e0b, #fbbf24, #d97706);
+      --brand-grad: linear-gradient(135deg, #0ea5e9, #ec4899);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* মোবাইল ও পিসি উভয়ের জন্য ঝকঝকে সাদা অ্যাপ কন্টেইনার */
+    #zora-app {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-main);
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* তোমার বিশেষ গোল্ডেন ফাউন্ডার ব্যাজ (কেউ নকল করতে পারবে না) */
+    .founder-crown-badge {
+      background: var(--gold-grad);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.45);
+      animation: goldShine 2.5s infinite alternate;
+      letter-spacing: 0.4px;
+    }
+
+    .founder-avatar-ring {
+      padding: 3px;
+      background: var(--gold-grad);
+      border-radius: 50%;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
+    }
+
+    @keyframes goldShine {
+      0% { filter: brightness(1); transform: scale(1); }
+      100% { filter: brightness(1.15); transform: scale(1.03); }
+    }
+
+    /* সেলিব্রিটি ও পপুলার ইউজার ব্লু টিক */
+    .blue-verified-tick {
+      color: #0ea5e9;
+      font-size: 14px;
+      margin-left: 3px;
+      filter: drop-shadow(0 1px 2px rgba(14, 165, 233, 0.3));
+    }
+
+    /* সাপ্তাহিক স্টার ফ্রেম */
+    .star-week-ring {
+      padding: 2.5px;
+      background: var(--brand-grad);
+      border-radius: 50%;
+    }
+
+    /* ক্যামেরা ও ভিডিও ফিল্টার ইফেক্টস */
+    .filter-normal { filter: none; }
+    .filter-golden { filter: sepia(0.28) saturate(1.45) brightness(1.06); }
+    .filter-paris { filter: contrast(1.08) saturate(1.3) hue-rotate(-10deg) brightness(1.05); }
+    .filter-tokyo { filter: contrast(1.2) saturate(1.6) hue-rotate(15deg); }
+    .filter-crystal { filter: brightness(1.14) contrast(1.06) saturate(1.1); }
+    .filter-velvet { filter: sepia(0.18) contrast(1.12) brightness(0.98); }
+    .filter-sunset { filter: saturate(1.7) sepia(0.22) brightness(1.04); }
+    .filter-bw { filter: grayscale(1) contrast(1.2); }
+
+    /* স্ক্রলবার লুকানো */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ভবিষ্যতে নতুন স্টাইল যোগ করার জায়গা */
+    /* === [CUSTOM_STYLES_HOOK] === */
+  </style>
 </head>
 <body>
-<div id="authScreen" class="auth-box" style="display:none;">
-  <div class="logo" style="font-size:30px; margin-bottom:6px;">🌙 ZORA</div>
-  <p style="color:#94a3b8; font-size:13px; margin-bottom:16px;">Create your global ID in seconds!</p>
-  <input type="text" id="regName" placeholder="Full Name (e.g. Leo Messi / Alex)">
-  <input type="text" id="regHandle" placeholder="Username (e.g. alex_official)">
-  <input type="text" id="regContact" placeholder="Phone Number or Gmail">
-  <select id="regCountry">
-    <option value="🌍 Global">🌍 Select Your Country</option>
-    <option value="🇧🇩 Bangladesh">🇧🇩 Bangladesh</option>
-    <option value="🇮🇳 India">🇮🇳 India</option>
-    <option value="🇺🇸 USA">🇺🇸 USA</option>
-    <option value="🇬🇧 UK">🇬🇧 UK</option>
-    <option value="🇰🇷 South Korea">🇰🇷 South Korea</option>
-    <option value="🇸🇦 Saudi Arabia">🇸🇦 Saudi Arabia</option>
-    <option value="🇦🇪 UAE">🇦🇪 UAE</option>
-    <option value="🇧🇷 Brazil">🇧🇷 Brazil</option>
-  </select>
-  <label class="sec-btn" style="display:block; margin-bottom:10px; cursor:pointer;">
-    📷 Choose Profile Photo (Optional)
-    <input type="file" id="regPic" accept="image/*" style="display:none;" onchange="previewPic(this)">
-  </label>
-  <div id="picStatus" style="font-size:12px; color:#38bdf8; margin-bottom:10px;"></div>
-  <button class="primary-btn" onclick="createAccount()">Enter ZORA Universe 🚀</button>
-</div>
+<div id="zora-app">
+    <!-- উপরের ঝকঝকে সাদা হেডার ও সার্চ বার -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 pt-3 pb-2">
+    <div class="flex items-center justify-between mb-2.5">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-sky-500 to-pink-500 flex items-center justify-center text-white font-extrabold shadow-sm">Z</div>
+        <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-sky-600 bg-clip-text text-transparent">ZORA</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200">⚡ Fast Boost</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('inbox-modal')" class="relative w-9 h-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-700">
+          <i class="fa-regular fa-paper-plane"></i>
+          <span id="unread-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-pink-500 rounded-full"></span>
+        </button>
+        <button onclick="openModal('settings-modal')" class="w-9 h-9 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-700">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+      </div>
+    </div>
 
-<div id="mainApp" style="display:none;">
-  <header>
-    <div class="logo">🌙 ZORA</div>
-    <span class="boost-pill">⚡ 70% FAST REACH</span>
+    <!-- দেশ ও নাম সার্চ + ১ ঘণ্টা / ২ ঘণ্টা টাইম ফিল্টার -->
+    <div class="flex items-center gap-2 mb-2">
+      <div class="relative flex-1">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+        <input id="search-input" oninput="renderFeed()" type="text" placeholder="নাম, দেশ (Korea, USA, BD) খুঁজুন..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 rounded-full focus:outline-none focus:ring-2 focus:ring-sky-400" />
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <button onclick="setTimeFilter('all', this)" class="time-pill active-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-900 text-white whitespace-nowrap">সব পোস্ট</button>
+      <button onclick="setTimeFilter('1h', this)" class="time-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">⏱️ 1h আগে</button>
+      <button onclick="setTimeFilter('2h', this)" class="time-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">⏱️ 2h আগে</button>
+      <button onclick="setTimeFilter('24h', this)" class="time-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 whitespace-nowrap">🌍 আজকের (24h)</button>
+      <button onclick="setTimeFilter('stars', this)" class="time-pill px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">👑 স্টার ও সেলিব্রিটি</button>
+    </div>
   </header>
+    <!-- সাপ্তাহিক স্টার ও ফাউন্ডার হাইলাইট বার -->
+  <section class="px-4 py-2.5 bg-slate-50/70 border-b border-slate-100">
+    <div id="stories-bar" class="flex items-center gap-3 overflow-x-auto no-scrollbar"></div>
+  </section>
 
-  <div id="homeScreen" class="screen active" style="padding:0;">
-    <div class="filter-bar">
-      <button class="chip active" onclick="setFilter('all', this)">🔥 All Feed</button>
-      <button class="chip" onclick="setFilter('1h', this)">⏱️ 1h Ago</button>
-      <button class="chip" onclick="setFilter('2h', this)">🕒 2h Ago</button>
-      <button class="chip" onclick="setFilter('24h', this)">📅 24h Ago</button>
-      <button class="chip" onclick="setFilter('Business', this)">💼 Business</button>
-      <button class="chip" onclick="setFilter('Romantic', this)">💖 Romantic</button>
-      <button class="chip" onclick="setFilter('Creator', this)">🎬 Creator</button>
-    </div>
-    <div id="feed" style="padding:14px;"></div>
-  </div>
-    <div id="friendsScreen" class="screen">
-    <div class="card">
-      <h3 style="margin-bottom:8px;">🌍 Global Friends Finder</h3>
-      <select id="countryFilter" onchange="renderFriends()">
-        <option value="ALL">🌍 All Countries</option>
-        <option value="🇧🇩 Bangladesh">🇧🇩 Bangladesh</option>
-        <option value="🇮🇳 India">🇮🇳 India</option>
-        <option value="🇺🇸 USA">🇺🇸 USA</option>
-        <option value="🇬🇧 UK">🇬🇧 UK</option>
-        <option value="🇰🇷 South Korea">🇰🇷 South Korea</option>
-        <option value="🇸🇦 Saudi Arabia">🇸🇦 Saudi Arabia</option>
-        <option value="🇦🇪 UAE">🇦🇪 UAE</option>
-        <option value="🇧🇷 Brazil">🇧🇷 Brazil</option>
-      </select>
-    </div>
-    <div id="friendsList"></div>
-  </div>
+  <!-- মূল ভিডিও ও পোস্ট ফিড -->
+  <main id="feed-container" class="flex-1 px-3 py-3 space-y-4 pb-24"></main>
 
-  <div id="postScreen" class="screen">
-    <div class="card">
-      <h3 style="margin-bottom:10px;">Create & Boost Post ✨</h3>
-      <select id="postCategory">
-        <option value="Creator">🎬 Creator / Fun</option>
-        <option value="Romantic">💖 Romantic / Vibes</option>
-        <option value="Business">💼 Business / Brand</option>
-      </select>
-      <textarea id="postText" rows="3" placeholder="Write something nice (No bad words)..."></textarea>
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <label class="sec-btn" style="flex:1; text-align:center;">
-          🖼️ Gallery Photo/Video
-          <input type="file" id="mediaGallery" accept="image/*,video/*" style="display:none;" onchange="handleMedia(this)">
-        </label>
-        <label class="sec-btn" style="flex:1; text-align:center;">
-          🎥 Record Camera
-          <input type="file" id="mediaCamera" accept="video/*,image/*" capture="environment" style="display:none;" onchange="handleMedia(this)">
-        </label>
-      </div>
-      <select id="mediaFilter">
-        <option value="">✨ Filter: Original</option>
-        <option value="f-vivid">🌈 Filter: Vivid Pop</option>
-        <option value="f-warm">☀️ Filter: Golden Warm</option>
-        <option value="f-cool">❄️ Filter: Cool Breeze</option>
-        <option value="f-bw">🎬 Filter: Classic Noir</option>
-      </select>
-      <div id="mediaPreviewBox" style="margin-bottom:10px;"></div>
-      <button class="primary-btn" onclick="publishPost()">Publish with Fast Reach 🚀</button>
-    </div>
-  </div>
-    <div id="inboxScreen" class="screen">
-    <div class="card">
-      <h3 style="margin-bottom:6px;">💬 Global & Private Inbox</h3>
-      <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">Chat freely & delete your messages anytime!</p>
-      <div id="chatBox" style="max-height:340px; overflow-y:auto; margin-bottom:10px;"></div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="chatInput" placeholder="Write a message..." style="margin:0;">
-        <button class="primary-btn" style="width:auto; padding:0 18px;" onclick="sendChat()">Send</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="profileScreen" class="screen">
-    <div class="profile-header">
-      <div id="profAvatarWrap"></div>
-      <h2 id="profName" style="display:flex; justify-content:center; align-items:center; gap:5px;">User</h2>
-      <p class="meta" id="profHandle">@user</p>
-      <div class="stats">
-        <div><div class="stat-num" id="statPosts">0</div><div class="stat-label">Posts</div></div>
-        <div><div class="stat-num" id="statFollowers">740</div><div class="stat-label">Followers</div></div>
-        <div><div class="stat-num" id="statViews">1.4K</div><div class="stat-label">Profile Views</div></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h4 style="margin-bottom:8px;">⚙️ Account & Privacy Controls</h4>
-      <div class="toggle-row">
-        <span>🔒 Private Account</span>
-        <input type="checkbox" id="privToggle" style="width:auto; margin:0;" onchange="saveSettings()">
-      </div>
-      <div class="toggle-row">
-        <span>💬 Allow Inbox Messages</span>
-        <input type="checkbox" id="msgToggle" checked style="width:auto; margin:0;" onchange="saveSettings()">
-      </div>
-      <div class="toggle-row" style="border:none;">
-        <span>🚫 Blocked Users: <b id="blockedCount">0</b></span>
-        <button class="sec-btn" onclick="unblockAll()">Unblock All</button>
-      </div>
-    </div>
-
-    <h4 style="margin:10px 0; color:#94a3b8;">My Posts</h4>
-    <div id="myPosts"></div>
-  </div>
-
-  <nav class="bottom-nav">
-    <button class="nav-item active" id="navHome" onclick="switchTab('home')">🏠<br>Home</button>
-    <button class="nav-item" id="navFriends" onclick="switchTab('friends')">🌍<br>Friends</button>
-    <button class="nav-item" id="navPost" onclick="switchTab('post')">➕<br>Create</button>
-    <button class="nav-item" id="navInbox" onclick="switchTab('inbox')">💬<br>Inbox</button>
-    <button class="nav-item" id="navProfile" onclick="switchTab('profile')">👤<br>Profile</button>
+  <!-- নিচের নেভিগেশন বার -->
+  <nav class="fixed bottom-0 w-full max-w-[460px] bg-white/95 backdrop-blur-md border-t border-slate-100 px-6 py-2 flex items-center justify-between z-30">
+    <button onclick="switchTab('home')" class="nav-btn text-sky-600 flex flex-col items-center gap-0.5 text-xs font-bold">
+      <i class="fa-solid fa-house text-lg"></i><span>হোম</span>
+    </button>
+    <button onclick="openModal('discover-modal')" class="nav-btn text-slate-500 flex flex-col items-center gap-0.5 text-xs font-medium">
+      <i class="fa-solid fa-earth-americas text-lg"></i><span>বন্ধু খুঁজুন</span>
+    </button>
+    <button onclick="openModal('create-modal')" class="w-12 h-10 rounded-2xl bg-gradient-to-r from-sky-500 to-pink-500 text-white flex items-center justify-center shadow-md active:scale-95 transition">
+      <i class="fa-solid fa-plus text-lg"></i>
+    </button>
+    <button onclick="openModal('inbox-modal')" class="nav-btn text-slate-500 flex flex-col items-center gap-0.5 text-xs font-medium">
+      <i class="fa-solid fa-comment-dots text-lg"></i><span>ইনবক্স</span>
+    </button>
+    <button onclick="openModal('profile-modal')" class="nav-btn text-slate-500 flex flex-col items-center gap-0.5 text-xs font-medium">
+      <i class="fa-solid fa-user text-lg"></i><span>প্রোফাইল</span>
+    </button>
   </nav>
-</div>
+    <!-- ভিডিও / পোস্ট তৈরি ও ফিল্টার মডাল -->
+  <div id="create-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="font-bold text-base text-slate-900">🎬 নতুন ভিডিও বা রোমান্টিক পোস্ট</h3>
+        <button onclick="closeModal('create-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- লাইভ ফিল্টার প্রিভিউ ও সিলেক্টর -->
+      <div class="relative h-44 rounded-2xl bg-slate-900 overflow-hidden flex items-center justify-center">
+        <video id="camera-preview" autoplay muted playsinline class="hidden w-full h-full object-cover filter-normal"></video>
+        <div id="preview-placeholder" class="text-center text-white/80 text-xs px-4">
+          <i class="fa-solid fa-wand-magic-sparkles text-2xl text-amber-400 mb-1.5"></i>
+          <p>ক্যামেরা চালু করুন অথবা গ্যালারি থেকে ভিডিও/ছবি বেছে নিন</p>
+        </div>
+        <button onclick="startCamera()" class="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-full bg-white/90 text-slate-900 text-[11px] font-bold shadow">📷 ক্যামেরা অন</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+        <button onclick="applyFilter('filter-normal', this)" class="filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500 text-white">Normal</button>
+        <button onclick="applyFilter('filter-golden', this)" class="filter-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100">✨ Golden Glow</button>
+        <button onclick="applyFilter('filter-paris', this)" class="filter-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100">🌹 Paris Rose</button>
+        <button onclick="applyFilter('filter-tokyo', this)" class="filter-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100">霓 Tokyo Neon</button>
+        <button onclick="applyFilter('filter-crystal', this)" class="filter-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100">💎 Crystal White</button>
+        <button onclick="applyFilter('filter-sunset', this)" class="filter-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100">🌅 Sunset Gold</button>
+      </div>
+            <!-- গানের ট্র্যাক ও গ্যালারি থেকে ফাইল নেওয়া -->
+      <div class="grid grid-cols-2 gap-2">
+        <select id="song-select" class="text-xs bg-slate-100 rounded-xl px-3 py-2 font-medium text-slate-700 focus:outline-none">
+          <option value="🎵 কোন গান ছাড়া">🎵 গান সিলেক্ট করুন</option>
+          <option value="💖 আমার পরান যাহা চায় (Romantic)">💖 আমার পরান যাহা চায়</option>
+          <option value="🌙 তুমি আমার জীবনের ভাবনা">🌙 তুমি আমার জীবনের ভাবনা</option>
+          <option value="🔥 ZORA Trending Beat 2026">🔥 ZORA Trending Beat</option>
+        </select>
+        <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-photo-film text-sky-500"></i><span>গ্যালারি ভিডিও/ছবি</span>
+          <input id="media-file-input" type="file" accept="video/*,image/*" class="hidden" onchange="handleMediaSelect(this)" />
+        </label>
+      </div>
+
+      <input id="video-link-input" type="url" placeholder="অথবা সরাসরি ভিডিও লিংক পেস্ট করুন (ফ্রি ক্লাউড মোড)..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-sky-400" />
+      <textarea id="post-caption" rows="2" placeholder="রোমান্টিক ক্যাপশন বা মনের কথা লিখুন (গালি ও অশ্লীলতা অটো ব্লক)..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 focus:outline-none focus:border-sky-400"></textarea>
+
+      <button onclick="publishPost()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-pink-500 text-white font-bold text-sm shadow-md active:scale-98 transition">
+        🚀 এখনই পোস্ট করুন (Instant Fast Boost)
+      </button>
+    </div>
+  </div>
+
+  <!-- TikTok-এর সম্পূর্ণ সেটিংস ও প্রাইভেসি কন্ট্রোল মডাল -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="font-bold text-base text-slate-900">⚙️ ZORA প্রাইভেসি ও TikTok সেটিংস</h3>
+        <button onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+            <div class="space-y-2 text-xs">
+        <label class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl">
+          <span>🔒 প্রাইভেট অ্যাকাউন্ট (Private Account)</span>
+          <input id="set-private" type="checkbox" onchange="saveSettings()" class="w-4 h-4 accent-sky-500" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl">
+          <span>📞 অডিও কল চালু রাখুন (Audio Call)</span>
+          <input id="set-calls" type="checkbox" checked onchange="saveSettings()" class="w-4 h-4 accent-sky-500" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl">
+          <span>💬 ইনবক্স মেসেজ চালু রাখুন (Inbox)</span>
+          <input id="set-inbox" type="checkbox" checked onchange="saveSettings()" class="w-4 h-4 accent-sky-500" />
+        </label>
+        <label class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl">
+          <span>💭 কমেন্ট ও ⬇️ ভিডিও ডাউনলোড চালু</span>
+          <input id="set-comments" type="checkbox" checked onchange="saveSettings()" class="w-4 h-4 accent-sky-500" />
+        </label>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <p class="font-bold text-slate-700">✏️ প্রোফাইল এডিট (নাম, ইউজারনেম, বায়ো ও ছবি)</p>
+          <input id="edit-name" type="text" placeholder="আপনার নাম..." class="w-full bg-slate-100 rounded-xl px-3 py-2 focus:outline-none" />
+          <input id="edit-username" type="text" placeholder="ইউজারনেম (@username)..." class="w-full bg-slate-100 rounded-xl px-3 py-2 focus:outline-none" />
+          <input id="edit-bio" type="text" placeholder="ছোট বায়ো লিখুন (যেমন: ভালোবাসি গান ও প্রকৃতি 💖)..." class="w-full bg-slate-100 rounded-xl px-3 py-2 focus:outline-none" />
+          <input id="edit-country" type="text" placeholder="দেশ (Bangladesh, Korea, USA)..." class="w-full bg-slate-100 rounded-xl px-3 py-2 focus:outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-center cursor-pointer bg-sky-50 text-sky-600 font-bold py-2 rounded-xl border border-sky-200">
+              🖼️ ছবি পাল্টান
+              <input type="file" accept="image/*" class="hidden" onchange="changeAvatar(this)" />
+            </label>
+            <button onclick="saveProfileDetails()" class="bg-slate-900 text-white font-bold py-2 rounded-xl">✅ সেভ করুন</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ইউজার প্রোফাইল মডাল (সরাসরি ছবি পাল্টানো, বায়ো, ফলোয়ার ও ব্যাজ) -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <span id="profile-username-top" class="font-bold text-sm text-slate-500">@zora_user</span>
+        <button onclick="closeModal('profile-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div id="profile-avatar-wrapper" class="relative">
+          <img id="profile-avatar-img" src="https://dicebear.com" class="w-20 h-20 rounded-full object-cover bg-slate-100" />
+          <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs cursor-pointer shadow">
+            <i class="fa-solid fa-camera"></i>
+            <input type="file" accept="image/*" class="hidden" onchange="changeAvatar(this)" />
+          </label>
+        </div>
+        <div id="profile-name-row" class="flex items-center justify-center gap-1 font-extrabold text-lg text-slate-900"></div>
+        <p id="profile-bio-text" class="text-xs text-slate-500 max-w-xs"></p>
+
+        <div class="flex items-center gap-6 py-2">
+          <div><p id="stat-following" class="font-extrabold text-sm">12</p><p class="text-[11px] text-slate-400">Following</p></div>
+          <div><p id="stat-followers" class="font-extrabold text-sm">1.2K</p><p class="text-[11px] text-slate-400">Followers</p></div>
+          <div><p id="stat-views" class="font-extrabold text-sm">15.4K</p><p class="text-[11px] text-slate-400">Views</p></div>
+        </div>
+
+        <div class="flex gap-2 w-full">
+          <button onclick="closeModal('profile-modal'); openModal('settings-modal')" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">✏️ Edit Profile</button>
+          <button onclick="switchDemoRole()" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">👑 রোল বদলান</button>
+        </div>
+      </div>
+    </div>
+  </div>
+    <!-- ইনবক্স মেসেজ ও লাইভ অডিও কল মডাল -->
+  <div id="inbox-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-base text-slate-900">💬 পার্সোনাল ইনবক্স</h3>
+          <button onclick="startAudioCall()" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold border border-emerald-200"><i class="fa-solid fa-phone mr-1"></i>অডিও কল</button>
+        </div>
+        <button onclick="closeModal('inbox-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="audio-call-banner" class="hidden p-3 rounded-2xl bg-emerald-500 text-white flex items-center justify-between">
+        <div class="text-xs font-bold"><i class="fa-solid fa-volume-high animate-pulse mr-1.5"></i>লাইভ অডিও কল চলছে... (00:14)</div>
+        <button onclick="endAudioCall()" class="px-2.5 py-1 rounded-full bg-red-500 text-white text-[11px] font-bold">কল কাটুন</button>
+      </div>
+
+      <div id="chat-messages" class="h-48 overflow-y-auto space-y-2 p-2 bg-slate-50 rounded-2xl text-xs"></div>
+
+      <div class="flex gap-2">
+        <input id="chat-input" type="text" placeholder="পার্সোনাল বা রোমান্টিক মেসেজ লিখুন..." class="flex-1 bg-slate-100 rounded-full px-3.5 py-2 text-xs focus:outline-none" />
+        <button onclick="sendChatMessage()" class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- বন্ধু খোঁজার মডাল -->
+  <div id="discover-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl p-5 space-y-3 shadow-2xl max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="font-bold text-base text-slate-900">🌍 দেশ-বিদেশের বন্ধু ও সেলিব্রিটি</h3>
+        <button onclick="closeModal('discover-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="friends-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+  </div> <!-- #zora-app শেষ -->
+
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyBc929p4P9-B10g7rJ25e_c1e3y69z40Q",
-    authDomain: "://firebaseapp.com",
-    projectId: "zora-official",
-    storageBucket: "zora-official.firebasestorage.app",
-    messagingSenderId: "287382236888",
-    appId: "1:287382236888:web:5a8ba5d08fd4fb2c229238"
+  // ১. তোমার মালিকানাধীন গোল্ডেন ফাউন্ডার ও ইউজার ডাটা
+  let currentUser = JSON.parse(localStorage.getItem('zora_user')) || {
+    name: 'ZORA Founder',
+    username: '@zora_owner',
+    bio: 'ZORA অফিশিয়াল ক্রিয়েটর ও ফাউন্ডার 👑',
+    country: 'Bangladesh',
+    role: 'founder', // 'founder' | 'celebrity' | 'user'
+    avatar: 'https://dicebear.com',
+    followers: 999900,
+    views: 5400000,
+    settings: { private: false, calls: true, inbox: true, comments: true }
   };
 
-  setTimeout(() => {
-    firebase.initializeApp(firebaseConfig);
-    window.db = firebase.firestore();
-    listenData();
-  }, 1200);
+  let timeFilter = 'all';
+  let activeFilterClass = 'filter-normal';
+  let selectedMediaData = '';
+  let selectedMediaType = 'none';
 
-  const BAD_WORDS = ["fuck", "shit", "bitch", "asshole", "bastard", "porn", "nude", "sex", "xxx", "চোদ", "মাগি", "খানকি", "বাল", "শালা", "কুত্তা", "হারামি"];
-  function hasBadWord(text) {
-    return BAD_WORDS.some(w => text.toLowerCase().includes(w));
-  }
-
-  let user = JSON.parse(localStorage.getItem('zora_mega_user'));
-  let blockedUsers = JSON.parse(localStorage.getItem('zora_blocked')) || [];
-  let following = JSON.parse(localStorage.getItem('zora_following')) || [];
-  let tempPic = "", tempMediaData = "", tempMediaType = "", currentFilter = "all";
-  let allPosts = [], allUsers = [];
-   function previewPic(input) {
-    const file = input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      tempPic = e.target.result;
-      document.getElementById('picStatus').innerText = "✅ Photo Selected!";
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function handleMedia(input) {
-    const file = input.files[0];
-    if (!file) return;
-    if (file.size > 900000) return alert("Please choose a photo or short video under 1MB!");
-    const reader = new FileReader();
-    reader.onload = e => {
-      tempMediaData = e.target.result;
-      tempMediaType = file.type.startsWith('video') ? 'video' : 'image';
-      document.getElementById('mediaPreviewBox').innerHTML = tempMediaType === 'video'
-        ? `<video src="${tempMediaData}" controls class="post-media"></video>`
-        : `<img src="${tempMediaData}" class="post-media">`;
-    };
-    reader.readAsDataURL(file);
-  }
-
-    function createAccount() {
-    let name = document.getElementById('regName').value.trim();
-    const handle = document.getElementById('regHandle').value.trim().replace('@','').replace(/\s+/g,'_').toLowerCase();
-    const contact = document.getElementById('regContact').value.trim();
-    const country = document.getElementById('regCountry').value;
-    if (!name || !handle) return alert("Please enter Name and Username!");
-    if (hasBadWord(name) || hasBadWord(handle)) return alert("🚫 Bad words blocked!");
-    if ((handle === "zora_owner" || handle === "zora_official") && contact !== "myjasmin570@gmail.com") {
-      return alert("🚫 এটি ZORA মালিকের অফিশিয়াল আইডি! অন্য কেউ এটি নকল করতে পারবে না।");
+  // ২. সেলিব্রিটি ও প্রাথমিক বুস্ট পোস্টসমূহ
+  let posts = JSON.parse(localStorage.getItem('zora_posts')) || [
+    {
+      id: 1, author: 'ZORA Founder', username: '@zora_owner', role: 'founder', country: 'Bangladesh',
+      hoursAgo: 0.5, song: '💖 আমার পরান যাহা চায়', filter: 'filter-golden',
+      caption: 'স্বাগতম নতুন সাদা থিমের ZORA-তে! এখানে সবাই নিরাপদে রোমান্টিক ও সুন্দর ভিডিও ছাড়তে পারবেন ✨👑',
+      mediaUrl: 'https://unsplash.com', mediaType: 'image',
+      likes: 1240, views: 18500, comments: ['অসাধারণ অ্যাপ!', 'খুব সুন্দর ডিজাইন ❤️']
+    },
+    {
+      id: 2, author: 'Lionel Messi', username: '@leomessi', role: 'celebrity', country: 'Argentina',
+      hoursAgo: 1.5, song: '🔥 ZORA Trending Beat 2026', filter: 'filter-crystal',
+      caption: 'Hello ZORA family! Amazing vibes from Miami ⚽💙',
+      mediaUrl: 'https://unsplash.com', mediaType: 'image',
+      likes: 85200, views: 420000, comments: ['King Messi! 🐐', 'Love from Bangladesh']
     }
-    const isOwner = ((handle === "zora_owner" || handle === "zora_official") && contact === "myjasmin570@gmail.com");
-    const isCeleb = isOwner || ["messi", "bts", "ronaldo"].some(k => name.toLowerCase().includes(k));
-    if (isOwner && !name.includes("👑")) name = name + " 👑 Founder";
-    user = { name, handle, contact, country, pic: tempPic, verified: isCeleb, isPrivate: false, allowMsg: true, views: 1420 };
-    localStorage.setItem('zora_mega_user', JSON.stringify(user));
-    if (window.db) db.collection("users").doc(handle).set(user);
-    initApp();
-    }
-  
-   function initApp() {
-    if (!user) {
-      document.getElementById('authScreen').style.display = 'block';
-      document.getElementById('mainApp').style.display = 'none';
-      return;
-    }
-    document.getElementById('authScreen').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'block';
-    document.getElementById('privToggle').checked = user.isPrivate || false;
-    document.getElementById('msgToggle').checked = user.allowMsg !== false;
+  ];
+      </script>
+      <script>
+  const badWords = ['গালি', 'খারাপ', 'অশ্লীল', 'নগ্ন', 'sex', 'porn', 'xxx', 'fuck', 'bitch'];
+
+  function getBadgeHtml(role) {
+    if (role === 'founder') return `<span class="founder-crown-badge">👑 ZORA FOUNDER</span>`;
+    if (role === 'celebrity') return `<i class="fa-solid fa-circle-check blue-verified-tick" title="Verified Celebrity"></i>`;
+    return '';
   }
 
-  function saveSettings() {
-    user.isPrivate = document.getElementById('privToggle').checked;
-    user.allowMsg = document.getElementById('msgToggle').checked;
-    localStorage.setItem('zora_mega_user', JSON.stringify(user));
-    if (window.db) db.collection("users").doc(user.handle).set(user, { merge: true });
-  }
-
-  function switchTab(tab) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById(tab + 'Screen').classList.add('active');
-    document.getElementById('nav' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
-    if (tab === 'profile') renderProfile();
-    if (tab === 'friends') renderFriends();
-  }
-
-  function setFilter(f, btn) {
-    currentFilter = f;
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    renderFeed();
-  }
-
-  function publishPost() {
-    const text = document.getElementById('postText').value.trim();
-    const category = document.getElementById('postCategory').value;
-    const filter = document.getElementById('mediaFilter').value;
-    if (!text && !tempMediaData) return alert("Write something or add a photo/video!");
-    if (hasBadWord(text)) return alert("🚫 Blocked! Bad words cannot be posted on ZORA.");
-    const postObj = {
-      name: user.name, handle: user.handle, country: user.country || "🌍 Global",
-      pic: user.pic || "", verified: user.verified || false, category, text,
-      mediaData: tempMediaData, mediaType: tempMediaType, filter, likes: 1,
-      views: Math.floor(Math.random() * 400) + 710, comments: [], createdAt: Date.now()
-    };
-    if (window.db) db.collection("posts").add(postObj);
-    document.getElementById('postText').value = '';
-    document.getElementById('mediaPreviewBox').innerHTML = '';
-    tempMediaData = ""; tempMediaType = "";
-    switchTab('home');
- }
-   function likePost(id, currentLikes) {
-    if (window.db) db.collection("posts").doc(id).update({ likes: (currentLikes || 0) + 1 });
-  }
-
-  function addComment(id) {
-    const inp = document.getElementById('c_inp_' + id);
-    const val = inp.value.trim();
-    if (!val) return;
-    if (hasBadWord(val)) return alert("🚫 Comment Blocked! Bad words are not allowed.");
-    if (window.db) {
-      db.collection("posts").doc(id).update({
-        comments: firebase.firestore.FieldValue.arrayUnion({ user: user.name, text: val })
-      });
-    }
-    inp.value = '';
-  }
-
-  function deletePost(id) {
-    if (window.db) db.collection("posts").doc(id).delete();
-  }
-
-  function blockUser(handle) {
-    if (!blockedUsers.includes(handle)) blockedUsers.push(handle);
-    localStorage.setItem('zora_blocked', JSON.stringify(blockedUsers));
-    renderFeed(); renderFriends();
-    alert("🚫 User Blocked!");
-  }
-
-  function unblockAll() {
-    blockedUsers = [];
-    localStorage.setItem('zora_blocked', JSON.stringify(blockedUsers));
-    renderProfile(); renderFeed();
-    alert("✅ All users unblocked!");
-  }
-
-  function toggleFollow(handle) {
-    if (following.includes(handle)) following = following.filter(h => h !== handle);
-    else following.push(handle);
-    localStorage.setItem('zora_following', JSON.stringify(following));
-    renderFeed(); renderFriends();
-  }
-
-  function sendChat() {
-    const inp = document.getElementById('chatInput');
-    const text = inp.value.trim();
-    if (!text) return;
-    if (window.db) {
-      db.collection("messages").add({ sender: user.name, handle: user.handle, text, createdAt: Date.now() });
-    }
-    inp.value = '';
-  }
-   function listenData() {
-    if (!window.db) return;
-    db.collection("posts").orderBy("createdAt", "desc").limit(50).onSnapshot(snap => {
-      allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderFeed(); renderProfile();
-    });
-    db.collection("users").limit(50).onSnapshot(snap => {
-      allUsers = snap.docs.map(d => d.data());
-      renderFriends();
-    });
-    db.collection("messages").orderBy("createdAt", "asc").limit(40).onSnapshot(snap => {
-      const box = document.getElementById('chatBox');
-      box.innerHTML = snap.docs.map(d => {
-        const m = d.data();
-        const isMe = m.handle === user.handle;
-        return `<div class="c-item" style="display:flex; justify-content:space-between; align-items:center;">
-          <div><b style="color:#38bdf8;">${m.sender}:</b> ${m.text}</div>
-          ${isMe ? `<button onclick="deleteMsg('${d.id}')" style="background:none;border:none;color:#ef4444;cursor:pointer;">🗑️</button>` : ''}
-        </div>`;
-      }).join('');
-    });
+  function renderStories() {
+    const bar = document.getElementById('stories-bar');
+    const stars = [
+      { name: 'ZORA Owner', img: currentUser.avatar, ring: 'founder-avatar-ring' },
+      { name: 'Messi ☑️', img: 'https://dicebear.com', ring: 'star-week-ring' },
+      { name: 'BTS ☑️', img: 'https://dicebear.com', ring: 'star-week-ring' },
+      { name: 'Star #1', img: 'https://dicebear.com', ring: 'star-week-ring' }
+    ];
+    bar.innerHTML = stars.map(s => `
+      <div class="flex flex-col items-center shrink-0 gap-1">
+        <div class="${s.ring}"><img src="${s.img}" class="w-12 h-12 rounded-full bg-white object-cover" /></div>
+        <span class="text-[10px] font-semibold text-slate-700">${s.name}</span>
+      </div>
+    `).join('');
   }
 
   function renderFeed() {
-    const now = Date.now();
-    let list = allPosts.filter(p => !blockedUsers.includes(p.handle));
-    if (currentFilter === '1h') list = list.filter(p => now - p.createdAt <= 3600000);
-    else if (currentFilter === '2h') list = list.filter(p => now - p.createdAt <= 7200000);
-    else if (currentFilter === '24h') list = list.filter(p => now - p.createdAt <= 86400000);
-    else if (['Business', 'Romantic', 'Creator'].includes(currentFilter)) list = list.filter(p => p.category === currentFilter);
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const container = document.getElementById('feed-container');
+    let filtered = posts.filter(p => {
+      const matchText = p.author.toLowerCase().includes(q) || p.country.toLowerCase().includes(q) || p.caption.toLowerCase().includes(q);
+      if (!matchText) return false;
+      if (timeFilter === '1h') return p.hoursAgo <= 1;
+      if (timeFilter === '2h') return p.hoursAgo <= 2;
+      if (timeFilter === '24h') return p.hoursAgo <= 24;
+      if (timeFilter === 'stars') return p.role === 'founder' || p.role === 'celebrity';
+      return true;
+    });
 
-    const feedEl = document.getElementById('feed');
-    if (!list.length) {
-      feedEl.innerHTML = `<div class="card" style="text-align:center; color:#94a3b8;">✨ Be the first to post in this category!</div>`;
-      return;
-    }
-    feedEl.innerHTML = list.map(p => {
-      const isMe = p.handle === user.handle;
-      const isFol = following.includes(p.handle);
-      const av = p.pic ? `<img src="${p.pic}" class="avatar">` : `<div class="avatar">${p.name[0].toUpperCase()}</div>`;
-      const media = p.mediaData ? (p.mediaType === 'video'
-        ? `<video src="${p.mediaData}" controls class="post-media ${p.filter || ''}"></video>`
-        : `<img src="${p.mediaData}" class="post-media ${p.filter || ''}">`) : '';
-      const cmts = (p.comments || []).map(c => `<div class="c-item"><b>${c.user}:</b> ${c.text}</div>`).join('');
-      
-      
-                  return `<div class="card">
-        <div class="user-row">
-          <div class="user-info">${av}<div>
-            <div class="username">${p.name} ${p.handle === 'zora_owner' ? '👑' : (p.verified ? '☑️' : '')}</div>
-                        <div class="meta">@${p.handle} • ${p.country || '🌍'} • ${p.category || 'Creator'}</div>
-                        
-        
-          </div></div>
-          ${!isMe ? `<div style="display:flex; gap:5px;">
-            <button class="follow-btn ${isFol ? 'following' : ''}" onclick="toggleFollow('${p.handle}')">${isFol ? 'Following' : 'Follow'}</button>
-            <button class="sec-btn" style="padding:5px 8px;" onclick="blockUser('${p.handle}')">🚫</button>
-          </div>` : ''}
-        </div>
-        ${p.text ? `<div class="content">${p.text}</div>` : ''}
-        ${media}
-        <div class="stats-line"><span>👁️ ${p.views || 740} Fast Views (74% Reach)</span><span>⚡ Boosted</span></div>
-        <div class="actions">
-          <button class="act-btn" onclick="likePost('${p.id}', ${p.likes})">❤️ ${p.likes} Likes</button>
-          <span class="meta">💬 ${(p.comments || []).length} Comments</span>
-          ${isMe ? `<button class="act-btn" style="color:#ef4444;" onclick="deletePost('${p.id}')">🗑️ Delete</button>` : ''}
-        </div>
-        <div class="comment-box">${cmts}
-          <div style="display:flex; gap:6px; margin-top:6px;">
-            <input type="text" id="c_inp_${p.id}" placeholder="Write a nice comment..." style="margin:0; padding:8px; font-size:12px;">
-            <button class="sec-btn" onclick="addComment('${p.id}')">Post</button>
+    container.innerHTML = filtered.map(p => `
+      <article class="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
+        <div class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="${p.role === 'founder' ? 'founder-avatar-ring' : ''}">
+              <img src="https://dicebear.com{p.username}" class="w-10 h-10 rounded-full bg-slate-100" />
+            </div>
+            <div>
+              <div class="flex items-center gap-1 font-bold text-sm text-slate-900">${p.author} ${getBadgeHtml(p.role)}</div>
+              <p class="text-[11px] text-slate-400">🌍 ${p.country} • ⏱️ ${p.hoursAgo}h আগে • <span class="text-sky-600 font-semibold">⚡ Boosted</span></p>
+            </div>
           </div>
+          <button onclick="openModal('inbox-modal')" class="px-3 py-1 rounded-full bg-sky-50 text-sky-600 text-xs font-bold">মেসেজ</button>
         </div>
-      </div>`;
-    }).join('');
+
+        <p class="px-4 pb-2.5 text-xs text-slate-700 leading-relaxed">${p.caption}</p>
+        <div class="px-4 pb-2 text-[11px] font-semibold text-pink-600">${p.song}</div>
+
+        ${p.mediaUrl ? `<div class="bg-slate-900 max-h-80 overflow-hidden flex justify-center">
+          ${p.mediaType === 'video'
+            ? `<video src="${p.mediaUrl}" controls class="w-full max-h-80 object-cover ${p.filter}"></video>`
+            : `<img src="${p.mediaUrl}" class="w-full max-h-80 object-cover ${p.filter}" />`}
+        </div>` : ''}
+
+        <div class="px-4 py-3 flex items-center justify-between text-xs text-slate-600 border-t border-slate-50">
+          <button onclick="likePost(${p.id})" class="flex items-center gap-1.5 font-bold hover:text-pink-500"><i class="fa-solid fa-heart text-pink-500"></i> ${p.likes}</button>
+          <span class="flex items-center gap-1"><i class="fa-solid fa-eye text-sky-500"></i> ${p.views}</span>
+          <button onclick="addComment(${p.id})" class="flex items-center gap-1 font-semibold"><i class="fa-regular fa-comment"></i> ${p.comments.length}</button>
+          <a href="${p.mediaUrl || '#'}" download="zora-video" class="text-slate-500 hover:text-slate-900"><i class="fa-solid fa-download"></i></a>
+        </div>
+      </article>
+    `).join('');
+  }
+      </script>
+      <script>
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); if(id==='profile-modal') updateProfileUI(); if(id==='discover-modal') renderFriends(); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function setTimeFilter(f, btn) { timeFilter = f; document.querySelectorAll('.time-pill').forEach(b => b.classList.remove('bg-slate-900','text-white')); btn.classList.add('bg-slate-900','text-white'); renderFeed(); }
+  function applyFilter(cls, btn) { activeFilterClass = cls; document.getElementById('camera-preview').className = 'w-full h-full object-cover ' + cls; document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('bg-sky-500','text-white')); btn.classList.add('bg-sky-500','text-white'); }
+
+  async function startCamera() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      const vid = document.getElementById('camera-preview');
+      vid.srcObject = stream; vid.classList.remove('hidden');
+      document.getElementById('preview-placeholder').classList.add('hidden');
+    } catch (e) { alert('ক্যামেরা পারমিশন দিন অথবা গ্যালারি থেকে ভিডিও বেছে নিন।'); }
+  }
+
+  function handleMediaSelect(input) {
+    const file = input.files[0]; if (!file) return;
+    selectedMediaType = file.type.startsWith('video') ? 'video' : 'image';
+    const reader = new FileReader();
+    reader.onload = e => { selectedMediaData = e.target.result; alert('✅ ফাইল যুক্ত হয়েছে! এখন পোস্ট করুন।'); };
+    reader.readAsDataURL(file);
+  }
+
+  function publishPost() {
+    const caption = document.getElementById('post-caption').value.trim();
+    const link = document.getElementById('video-link-input').value.trim();
+    if (badWords.some(w => caption.toLowerCase().includes(w))) return alert('🚫 দুঃখিত! ZORA-তে খারাপ বা অশ্লীল কথা পোস্ট করা নিষেধ।');
+    if (!caption && !selectedMediaData && !link) return alert('কিছু লিখুন অথবা ভিডিও/ছবি দিন!');
+
+    posts.unshift({
+      id: Date.now(), author: currentUser.name, username: currentUser.username, role: currentUser.role,
+      country: currentUser.country, hoursAgo: 0.1, song: document.getElementById('song-select').value,
+      filter: activeFilterClass, caption: caption || '✨ নতুন ZORA ভিডিও!',
+      mediaUrl: link || selectedMediaData, mediaType: link ? 'video' : selectedMediaType,
+      likes: 15, views: 120, comments: []
+    });
+    localStorage.setItem('zora_posts', JSON.stringify(posts));
+    selectedMediaData = ''; document.getElementById('post-caption').value = '';
+    closeModal('create-modal'); renderFeed();
+  }
+
+  function likePost(id) { const p = posts.find(x => x.id === id); if (p) { p.likes++; p.views += 5; renderFeed(); } }
+  function addComment(id) {
+    if (!currentUser.settings.comments) return alert('🔒 এই পোস্টে কমেন্ট বন্ধ রাখা হয়েছে।');
+    const txt = prompt('আপনার সুন্দর বা রোমান্টিক কমেন্ট লিখুন:');
+    if (!txt) return;
+    if (badWords.some(w => txt.toLowerCase().includes(w))) return alert('🚫 পাবলিক কমেন্টে গালি দেওয়া নিষেধ!');
+    const p = posts.find(x => x.id === id); if (p) { p.comments.push(txt); renderFeed(); }
+  }
+
+  function startAudioCall() { if (!currentUser.settings.calls) return alert('📵 অডিও কল বন্ধ আছে।'); document.getElementById('audio-call-banner').classList.remove('hidden'); }
+  function endAudioCall() { document.getElementById('audio-call-banner').classList.add('hidden'); }
+  function sendChatMessage() {
+    if (!currentUser.settings.inbox) return alert('🔒 ইনবক্স মেসেজ বন্ধ আছে।');
+    const inp = document.getElementById('chat-input'); if (!inp.value.trim()) return;
+    document.getElementById('chat-messages').innerHTML += `<div class="p-2 rounded-xl bg-sky-500 text-white ml-auto max-w-[75%]">${inp.value}</div>`;
+    inp.value = '';
+  }
+
+  function changeAvatar(input) {
+    const file = input.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = e => { currentUser.avatar = e.target.result; localStorage.setItem('zora_user', JSON.stringify(currentUser)); updateProfileUI(); renderStories(); };
+    r.readAsDataURL(file);
+  }
+
+  function saveProfileDetails() {
+    const n = document.getElementById('edit-name').value.trim();
+    const u = document.getElementById('edit-username').value.trim();
+    const b = document.getElementById('edit-bio').value.trim();
+    const c = document.getElementById('edit-country').value.trim();
+    if (n) currentUser.name = n; if (u) currentUser.username = u; if (b) currentUser.bio = b; if (c) currentUser.country = c;
+    localStorage.setItem('zora_user', JSON.stringify(currentUser));
+    updateProfileUI(); renderFeed(); alert('✅ প্রোফাইল আপডেট হয়েছে!');
+  }
+
+  function saveSettings() {
+    currentUser.settings.private = document.getElementById('set-private').checked;
+    currentUser.settings.calls = document.getElementById('set-calls').checked;
+    currentUser.settings.inbox = document.getElementById('set-inbox').checked;
+    currentUser.settings.comments = document.getElementById('set-comments').checked;
+    localStorage.setItem('zora_user', JSON.stringify(currentUser));
+  }
+
+  function switchDemoRole() {
+    currentUser.role = currentUser.role === 'founder' ? 'celebrity' : (currentUser.role === 'celebrity' ? 'user' : 'founder');
+    updateProfileUI();
+  }
+
+  function updateProfileUI() {
+    document.getElementById('profile-username-top').innerText = currentUser.username;
+    document.getElementById('profile-avatar-img').src = currentUser.avatar;
+    document.getElementById('profile-name-row').innerHTML = `${currentUser.name} ${getBadgeHtml(currentUser.role)}`;
+    document.getElementById('profile-bio-text').innerText = currentUser.bio;
+    document.getElementById('profile-avatar-wrapper').className = currentUser.role === 'founder' ? 'relative founder-avatar-ring' : 'relative';
   }
 
   function renderFriends() {
-    const cf = document.getElementById('countryFilter').value;
-    let list = allUsers.filter(u => u.handle !== user.handle && !blockedUsers.includes(u.handle));
-    if (cf !== 'ALL') list = list.filter(u => u.country === cf);
-    document.getElementById('friendsList').innerHTML = list.length ? list.map(u => {
-      const isFol = following.includes(u.handle);
-      return `<div class="card" style="display:flex; justify-content:space-between; align-items:center;">
-        <div class="user-info"><div class="avatar">${u.name[0].toUpperCase()}</div><div>
-          <div class="username">${u.name} ${u.verified ? '☑️' : ''}</div>
-          <div class="meta">@${u.handle} • ${u.country || '🌍'}</div>
-        </div></div>
-        <div style="display:flex; gap:6px;">
-          <button class="follow-btn ${isFol ? 'following' : ''}" onclick="toggleFollow('${u.handle}')">${isFol ? 'Following' : 'Follow'}</button>
-          <button class="sec-btn" onclick="blockUser('${u.handle}')">Block</button>
-        </div>
-      </div>`;
-    }).join('') : '<div class="card" style="text-align:center; color:#94a3b8;">Share ZORA link to invite friends from this country! 🌍</div>';
+    const list = [
+      { name: 'Lionel Messi', country: 'Argentina', role: 'celebrity' },
+      { name: 'BTS Official', country: 'South Korea', role: 'celebrity' },
+      { name: 'ZORA Founder', country: 'Bangladesh', role: 'founder' }
+    ];
+    document.getElementById('friends-list').innerHTML = list.map(f => `
+      <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-2xl">
+        <div><p class="font-bold text-xs">${f.name} ${getBadgeHtml(f.role)}</p><p class="text-[11px] text-slate-400">🌍 ${f.country}</p></div>
+        <button onclick="closeModal('discover-modal'); openModal('inbox-modal')" class="px-3 py-1 rounded-full bg-sky-500 text-white text-xs font-bold">কল / মেসেজ</button>
+      </div>
+    `).join('');
   }
 
-  function renderProfile() {
-    const mine = allPosts.filter(p => p.handle === user.handle);
-    document.getElementById('profAvatarWrap').innerHTML = user.pic ? `<img src="${user.pic}" class="big-avatar">` : `<div class="big-avatar">${user.name[0].toUpperCase()}</div>`;
-        document.getElementById('profName').innerHTML = `${user.name} ${user.handle === 'zora_owner' ? '👑' : (user.verified ? '☑️' : '')}`;
-    
-    document.getElementById('profHandle').innerText = `@${user.handle} • ${user.country || '🌍'}`;
-    document.getElementById('statPosts').innerText = mine.length;
-    document.getElementById('statViews').innerText = (user.views || 1420) + (mine.length * 320);
-    document.getElementById('blockedCount').innerText = blockedUsers.length;
-    document.getElementById('myPosts').innerHTML = mine.map(p => `<div class="card"><div class="content">${p.text || 'Media Post'}</div><div class="actions"><span>❤️ ${p.likes} • 👁️ ${p.views || 740}</span><button class="act-btn" style="color:#ef4444;" onclick="deletePost('${p.id}')">🗑️ Delete</button></div></div>`).join('');
-  }
-
-  initApp();
+  renderStories(); renderFeed(); updateProfileUI();
 </script>
+<!-- === [ADD_NEW_FEATURES_HERE] === -->
 </body>
 </html>
-
-
-  
- 
