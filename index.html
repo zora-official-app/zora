@@ -753,6 +753,89 @@
     }
   })();
   </script>
+  <script>
+  // ১. লোগোর গাঢ় নীল-লাল-সোনালী রঙের সাথে সব বাটন ও (+) আইকন মিলিয়ে দেওয়া
+  const logoGrad = 'linear-gradient(135deg, #1e1b4b 0%, #e11d48 55%, #f59e0b 100%)';
+  const signUpBtn = document.querySelector('#auth-screen button');
+  if (signUpBtn) signUpBtn.style.background = logoGrad;
+
+  const plusBtn = document.querySelector('nav button:nth-child(3)');
+  if (plusBtn) plusBtn.style.background = logoGrad;
+
+  // ২. ভেতরের সব বাংলা মডাল (Settings, Create Post, Inbox) ১০০% ইংরেজি TikTok স্টাইলে রূপান্তর
+  const sModal = document.querySelector('#settings-modal > div');
+  if (sModal) {
+    sModal.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f1f5f9;padding-bottom:10px;">
+        <h3 style="font-weight:800;font-size:16px;color:#0f172a;">Settings & Privacy</h3>
+        <button onclick="closeModal('settings-modal')" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+        <label style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:12px;">
+          <span>🔒 Private Account</span><input id="set-private" type="checkbox" onchange="saveSettings()" style="width:18px;" />
+        </label>
+        <label style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:12px;">
+          <span>📞 Allow Audio Calls</span><input id="set-calls" type="checkbox" checked onchange="saveSettings()" style="width:18px;" />
+        </label>
+        <label style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:12px;">
+          <span>💬 Allow Direct Messages</span><input id="set-inbox" type="checkbox" checked onchange="saveSettings()" style="width:18px;" />
+        </label>
+        <label style="display:flex;justify-content:space-between;padding:12px;background:#f8fafc;border-radius:12px;">
+          <span>💭 Allow Comments</span><input id="set-comments" type="checkbox" checked onchange="saveSettings()" style="width:18px;" />
+        </label>
+        <div style="border-top:1px solid #f1f5f9;padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <b style="font-size:13px;">Edit Profile</b>
+          <input id="edit-name" type="text" placeholder="Full Name" />
+          <input id="edit-username" type="text" placeholder="Username (@username)" />
+          <input id="edit-bio" type="text" placeholder="Bio" />
+          <button onclick="saveProfileDetails()" style="padding:11px;border:none;border-radius:12px;background:${logoGrad};color:#fff;font-weight:700;">Save Changes</button>
+        </div>
+        <button onclick="deleteMyAccount()" style="margin-top:8px;padding:11px;border-radius:12px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:700;font-size:12px;">Delete Account Permanently</button>
+      </div>`;
+  }
+
+  const cModal = document.querySelector('#create-modal > div');
+  if (cModal) {
+    cModal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:10px;">
+        <h3 style="font-weight:800;font-size:16px;">Create Post</h3>
+        <button onclick="closeModal('create-modal')" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;">✕</button>
+      </div>
+      <label style="padding:16px;border:2px dashed #cbd5e1;border-radius:16px;text-align:center;font-size:13px;font-weight:700;color:#475569;cursor:pointer;">
+        📹 Select Video or Photo from Gallery
+        <input id="media-file-input" type="file" accept="video/*,image/*" style="display:none;" onchange="handleMediaSelect(this)" />
+      </label>
+      <select id="song-select">
+        <option value="🎵 ZORA Original Sound">🎵 Select Sound</option>
+        <option value="💖 Romantic Vibes">💖 Romantic Vibes</option>
+        <option value="🔥 Trending Beat">🔥 Trending Beat</option>
+      </select>
+      <input id="video-link-input" type="url" placeholder="Or paste video link..." />
+      <textarea id="post-caption" rows="2" placeholder="Write a caption..."></textarea>
+      <button onclick="publishPost()" style="padding:12px;border:none;border-radius:12px;background:${logoGrad};color:#fff;font-weight:700;font-size:14px;">Post Now</button>`;
+  }
+
+  const iModal = document.querySelector('#inbox-modal > div');
+  if (iModal) {
+    iModal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h3 style="font-weight:800;font-size:16px;">Inbox</h3>
+          <button onclick="startAudioCall()" style="padding:5px 12px;border-radius:999px;border:none;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;">📞 Audio Call</button>
+        </div>
+        <button onclick="closeModal('inbox-modal')" style="width:32px;height:32px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;">✕</button>
+      </div>
+      <div id="audio-call-banner" class="hidden" style="padding:10px;border-radius:12px;background:#16a34a;color:#fff;display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+        <span>🔊 Audio Call Connected...</span>
+        <button onclick="endAudioCall()" style="background:#ef4444;color:#fff;border:none;padding:3px 10px;border-radius:999px;">End</button>
+      </div>
+      <div id="chat-messages" style="height:180px;overflow-y:auto;background:#f8fafc;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;"></div>
+      <div style="display:flex;gap:8px;">
+        <input id="chat-input" type="text" placeholder="Send a message..." />
+        <button onclick="sendChatMessage()" style="padding:0 16px;border:none;border-radius:12px;background:${logoGrad};color:#fff;font-weight:700;">Send</button>
+      </div>`;
+  }
+  </script>
   
 </body>
 </html>
