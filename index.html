@@ -611,6 +611,339 @@
     setTimeout(() => renderProfileManager(''), 500);
   })();
   </script>
+ <script>
+  (function() {
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const goldHandles = ['jesmin_zora', 'zora_official', 'zohra_official'];
+    const allCountries = [
+      'Bangladesh', 'United States', 'United Kingdom', 'Canada', 'Australia',
+      'India', 'Pakistan', 'Nepal', 'Bhutan', 'Sri Lanka', 'Maldives',
+      'South Korea', 'Japan', 'China', 'Singapore', 'Malaysia', 'Thailand',
+      'Indonesia', 'Vietnam', 'Philippines', 'Hong Kong', 'Taiwan',
+      'Saudi Arabia', 'United Arab Emirates', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
+      'Turkey', 'Egypt', 'Jordan', 'Lebanon', 'Iraq', 'Iran', 'Israel',
+      'Germany', 'France', 'Italy', 'Spain', 'Portugal', 'Netherlands',
+      'Belgium', 'Switzerland', 'Austria', 'Sweden', 'Norway', 'Denmark',
+      'Finland', 'Poland', 'Greece', 'Ireland', 'Russia', 'Ukraine',
+      'Brazil', 'Argentina', 'Mexico', 'Colombia', 'Chile', 'Peru',
+      'South Africa', 'Nigeria', 'Kenya', 'Ghana', 'Morocco', 'Algeria',
+      'Ethiopia', 'Tanzania', 'Uganda', 'New Zealand', 'Fiji'
+    ];
+    let generatedOtp = '';
+
+    function cleanHandle(h) {
+      return (h || '').trim().toLowerCase().replace(/^@+/, '').replace(/\s+/g, '_');
+    }
+
+    function hasGoldBadge(h) {
+      return goldHandles.includes(cleanHandle(h));
+    }
+
+    function getAccounts() {
+      const accs = JSON.parse(localStorage.getItem('zora_accounts_v3') || '{}');
+      const now = Date.now();
+      let changed = false;
+
+      Object.keys(accs).forEach(key => {
+        const item = accs[key];
+        if (item && item.pendingDeleteAt && now >= item.pendingDeleteAt) {
+          delete accs[key];
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        localStorage.setItem('zora_accounts_v3', JSON.stringify(accs));
+      }
+      return accs;
+    }
+
+    function saveAccounts(accs) {
+      localStorage.setItem('zora_accounts_v3', JSON.stringify(accs));
+    }
+
+    function populateAllCountries() {
+      const selects = Array.from(document.querySelectorAll('select'));
+      const countrySelect = selects.find(sel => /country|bangladesh|india|japan|korea|states/i.test(sel.innerText || sel.id || sel.name || ''));
+      if (!countrySelect) return;
+
+      const currentVal = countrySelect.value || 'Bangladesh';
+      const existingVals = new Set(Array.from(countrySelect.options).map(o => (o.value || o.text || '').trim()));
+
+      allCountries.forEach(cName => {
+        if (!existingVals.has(cName)) {
+          const opt = document.createElement('option');
+          opt.value = cName;
+          opt.textContent = cName;
+          countrySelect.appendChild(opt);
+        }
+      });
+
+      if (Array.from(countrySelect.options).some(o => o.value === currentVal)) {
+        countrySelect.value = currentVal;
+      }
+    }
+
+    function findContactInput() {
+      return document.getElementById('contactInp') ||
+             document.querySelector('input[placeholder*="Gmail"], input[placeholder*="Phone"], input[placeholder*="phone"], input[placeholder*="gmail"]');
+    }
+
+    function findCodeInput() {
+      return document.getElementById('codeInp') ||
+             document.querySelector('input[placeholder*="Code"], input[placeholder*="code"], input[placeholder*="1234"]');
+    }
+
+    function findUsernameInput() {
+      return document.getElementById('unInp') ||
+             document.querySelector('input[placeholder*="Username"], input[placeholder*="username"], input[placeholder*="@"]');
+    }
+
+    function findBioInput() {
+      return document.getElementById('bioInp') ||
+             document.querySelector('input[placeholder*="Bio"], textarea[placeholder*="Bio"], input[placeholder*="bio"], textarea[placeholder*="bio"]');
+    }
+
+    function findContinueButton() {
+      if (document.getElementById('continueBtn')) return document.getElementById('continueBtn');
+      const btns = Array.from(document.querySelectorAll('button, input[type="button"], input[type="submit"], div[role="button"]'));
+      return btns.find(el => /continue|skip photo|finish/i.test((el.innerText || el.value || '').trim()));
+    }
+
+    function openMainAppView() {
+      const authBox = document.getElementById('authBox') || document.querySelector('[id*="auth"]');
+      if (authBox) authBox.style.display = 'none';
+
+      const mainApp = document.getElementById('appScreen') ||
+                      document.getElementById('mainApp') ||
+                      document.getElementById('homeScreen') ||
+                      document.querySelector('[id*="main"], [id*="home"], [id*="app"]');
+      if (mainApp) {
+        mainApp.style.display = 'block';
+        mainApp.classList.remove('hidden');
+      }
+    }
+
+    function setupOtpButton() {
+      if (document.getElementById('sendOtpBtn')) return;
+      const contactInp = findContactInput();
+      const codeInp = findCodeInput();
+      if (!contactInp || !codeInp) return;
+
+      const btn = document.createElement('button');
+      btn.id = 'sendOtpBtn';
+      btn.type = 'button';
+      btn.innerText = 'Send Verification Code';
+      btn.style.cssText = 'width:100%;padding:10px;margin:6px 0 10px 0;border:none;border-radius:10px;background:#00d2ff;color:#000;font-weight:bold;cursor:pointer;';
+
+      btn.addEventListener('click', function() {
+        const val = contactInp.value.trim().toLowerCase();
+        if (!val) {
+          alert('Please enter Gmail or Phone number first.');
+          return;
+        }
+        const accs = getAccounts();
+        const existing = accs[val];
+        if (existing && !existing.pendingDeleteAt) {
+          alert('This Gmail or Phone number already has an active account.');
+          return;
+        }
+        generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        codeInp.value = generatedOtp;
+        codeInp.dispatchEvent(new Event('input', { bubbles: true }));
+        alert('Verification Code: ' + generatedOtp);
+      });
+
+      codeInp.parentNode.insertBefore(btn, codeInp);
+    }
+
+    function bindContinueAction() {
+      const contBtn = findContinueButton();
+      if (!contBtn || contBtn.dataset.zoraBound === '1') return;
+      contBtn.dataset.zoraBound = '1';
+
+      contBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const contactInp = findContactInput();
+        const codeInp = findCodeInput();
+        const unInp = findUsernameInput();
+        const bioInp = findBioInput();
+
+        const contactVal = contactInp ? contactInp.value.trim().toLowerCase() : '';
+        const codeVal = codeInp ? codeInp.value.trim() : '';
+
+        if (!contactVal) {
+          alert('Please enter your Gmail or Phone number.');
+          return;
+        }
+
+        if (!codeVal) {
+          alert('Please tap "Send Verification Code" or enter a 4-digit code.');
+          return;
+        }
+
+        if (generatedOtp && codeVal !== generatedOtp) {
+          alert('Verification code does not match. Please check.');
+          return;
+        }
+
+        const accs = getAccounts();
+        const now = Date.now();
+        let restoring = null;
+
+        if (accs[contactVal]) {
+          const existing = accs[contactVal];
+          if (existing.pendingDeleteAt && now < existing.pendingDeleteAt) {
+            restoring = existing;
+            existing.pendingDeleteAt = null;
+            saveAccounts(accs);
+            alert('Welcome back! Your account has been restored within 30 days.');
+          } else if (!existing.pendingDeleteAt) {
+            alert('This Gmail or Phone number already has an active account. Delete it permanently first to open a new account.');
+            return;
+          }
+        }
+
+        const rawHandle = restoring
+          ? cleanHandle(restoring.handle)
+          : (cleanHandle(unInp && unInp.value) || 'jesmin_zora');
+        const isGold = hasGoldBadge(rawHandle);
+        const bioText = restoring
+          ? (restoring.bio || '')
+          : (bioInp ? bioInp.value.trim() : '');
+
+        window.currentUser = Object.assign({}, window.currentUser || {}, {
+          contact: contactVal,
+          handle: '@' + rawHandle,
+          goldVerified: isGold,
+          bio: bioText
+        });
+
+        accs[contactVal] = {
+          handle: '@' + rawHandle,
+          bio: bioText,
+          avatar: (restoring && restoring.avatar) || (window.currentUser && window.currentUser.avatar) || '',
+          pendingDeleteAt: null
+        };
+        saveAccounts(accs);
+
+        if (typeof window.completeSignup === 'function') {
+          try { window.completeSignup(); } catch (err) {}
+        }
+
+        openMainAppView();
+        renderProfileManager(contactVal);
+        alert('Account created successfully! Welcome to ZORA.');
+      }, true);
+    }
+
+    function renderProfileManager(activeContact) {
+      const profScreen = document.getElementById('profileScreen') ||
+                         document.getElementById('profileTab') ||
+                         document.querySelector('[id*="profile"]');
+      if (!profScreen || document.getElementById('zoraAccountManager')) return;
+
+      const panel = document.createElement('div');
+      panel.id = 'zoraAccountManager';
+      panel.style.cssText = 'margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);';
+      panel.innerHTML = `
+        <b>⚙️ Edit Profile & 30-Day Account Delete</b>
+        <div style="margin-top:8px;font-size:13px;">
+          <input id="editHandleInp" placeholder="New Username (e.g. zora_official, zohra_official, jesmin_zora)" style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;">
+          <input id="editBioInp" placeholder="Update Bio..." style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;">
+          <label style="display:block;margin-bottom:8px;">Change Profile Photo: <input id="editAvatarInp" type="file" accept="image/*"></label>
+          <button type="button" id="saveProfileEditBtn" style="width:100%;padding:8px;margin-bottom:8px;border:none;border-radius:8px;background:#00e676;color:#000;font-weight:bold;cursor:pointer;">Save Profile Changes</button>
+          <div id="goldBadgeStatus" style="margin-bottom:8px;color:#ffd700;font-size:12px;"></div>
+          <button type="button" id="permDelete30Btn" style="width:100%;padding:8px;border:none;border-radius:8px;background:#ff2a6d;color:#fff;font-weight:bold;cursor:pointer;">Request Permanent Delete (30 Days)</button>
+        </div>
+      `;
+      profScreen.appendChild(panel);
+
+      document.getElementById('saveProfileEditBtn').addEventListener('click', function() {
+        const newH = cleanHandle(document.getElementById('editHandleInp').value);
+        const newB = document.getElementById('editBioInp').value.trim();
+        const fileEl = document.getElementById('editAvatarInp');
+        const cKey = activeContact || (window.currentUser && window.currentUser.contact) || '';
+        const accs = getAccounts();
+
+        if (newH && window.currentUser) {
+          window.currentUser.handle = '@' + newH;
+          window.currentUser.goldVerified = hasGoldBadge(newH);
+        }
+        if (newB && window.currentUser) {
+          window.currentUser.bio = newB;
+        }
+
+        const finishSave = function() {
+          const curH = (window.currentUser && window.currentUser.handle) || '@zora_official';
+          const isGold = hasGoldBadge(curH);
+          document.getElementById('goldBadgeStatus').innerText = isGold
+            ? '🥇 Gold Verified Badge Active for ' + curH
+            : 'Updated handle: ' + curH;
+
+          document.querySelectorAll('#profHandle, .user-handle').forEach(el => {
+            el.innerHTML = curH + (isGold ? ' <span style="color:#ffd700;">✔</span>' : '');
+          });
+          if (newB) {
+            document.querySelectorAll('#profBio, .user-bio').forEach(el => { el.innerText = newB; });
+          }
+          if (cKey && accs[cKey]) {
+            accs[cKey].handle = curH;
+            if (window.currentUser) {
+              accs[cKey].bio = window.currentUser.bio || '';
+              accs[cKey].avatar = window.currentUser.avatar || '';
+            }
+            saveAccounts(accs);
+          }
+          alert('Profile updated!');
+        };
+
+        if (fileEl && fileEl.files && fileEl.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            if (window.currentUser) window.currentUser.avatar = ev.target.result;
+            document.querySelectorAll('img[id*="av"], .avatar-img, #profAvatar').forEach(img => {
+              img.src = ev.target.result;
+            });
+            finishSave();
+          };
+          reader.readAsDataURL(fileEl.files[0]);
+        } else {
+          finishSave();
+        }
+      });
+
+      document.getElementById('permDelete30Btn').addEventListener('click', function() {
+        if (!confirm('Start 30-day permanent deletion? Logging in within 30 days restores this account; after 30 days the number/Gmail can open a new account.')) return;
+        const cKey = activeContact || (window.currentUser && window.currentUser.contact) || '';
+        const accs = getAccounts();
+        if (cKey) {
+          accs[cKey] = Object.assign(accs[cKey] || {}, {
+            pendingDeleteAt: Date.now() + THIRTY_DAYS_MS
+          });
+          saveAccounts(accs);
+        }
+        alert('30-day permanent deletion started. Log in within 30 days to restore.');
+        location.reload();
+      });
+    }
+
+    function init() {
+      populateAllCountries();
+      setupOtpButton();
+      bindContinueAction();
+      renderProfileManager('');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    setTimeout(init, 600);
+  })( );  </script>
  
 </body>
 </html>
