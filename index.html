@@ -1,589 +1,406 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZORA — Global Short Video & Social</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; color: #0f172a; display: flex; justify-content: center; }
-    #zora-app { width: 100%; max-width: 460px; background: #ffffff; min-height: 100vh; position: relative; padding-bottom: 76px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
-    .zora-grad { background: linear-gradient(135deg, #1e1b4b 0%, #e11d48 55%, #f59e0b 100%); color: #ffffff; }
-    .zora-logo-box { width: 78px; height: 78px; margin: 0 auto; border-radius: 22px; background: radial-gradient(circle at top left, #1e1b4b, #090d16); box-shadow: 0 12px 28px rgba(225,29,72,0.35), inset 0 0 0 2px rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; }
-    .zora-logo-text { font-size: 46px; font-weight: 900; font-style: italic; background: linear-gradient(135deg, #38bdf8, #f43f5e, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 6px rgba(244,63,94,0.5)); }
-    .founder-ring { padding: 3px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24, #d97706); box-shadow: 0 4px 12px rgba(245,158,11,0.4); }
-    .founder-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
-    .hidden { display: none !important; }
-    input, select, textarea { width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 13px; outline: none; background: #f8fafc; }
-    .filter-golden { filter: sepia(0.3) saturate(1.5); }
-    .filter-crystal { filter: brightness(1.15) contrast(1.08); }
-  </style>
-  </head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZORA</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+  body { background: #090912; color: #fff; padding-bottom: 72px; }
+  .zora-box {
+    width: 72px; height: 72px; border-radius: 20px; margin: 0 auto 10px;
+    background: linear-gradient(145deg, #1b1734, #0d0d1a);
+    box-shadow: 0 0 25px rgba(255,42,110,0.35), 0 0 25px rgba(0,210,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .zora-z {
+    font-size: 40px; font-weight: 900;
+    background: linear-gradient(135deg, #ff2a6d, #ff9f1c, #3a86ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .gold-tick { color: #ffd700; font-weight: bold; }
+  .blue-tick { color: #00d2ff; font-weight: bold; }
+  .badge-wk { background: #261942; color: #ff9f1c; padding: 2px 7px; border-radius: 10px; font-size: 11px; }
+  .screen { display: none; padding: 14px; }
+  .screen.active { display: block; }
+  .card { background: #141422; border: 1px solid #26263d; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .btn-g { width: 100%; padding: 10px; border: none; border-radius: 10px; color: #fff; font-weight: bold; cursor: pointer; background: linear-gradient(45deg, #ff007f, #ff8a00, #00d2ff); }
+  .inp { width: 100%; padding: 9px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #2e2e48; background: #0e0e18; color: #fff; }
+  .bottombar { position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: #10101b; border-top: 1px solid #24243a; display: flex; justify-content: space-around; align-items: center; }
+  .nav-btn { background: none; border: none; color: #9a9ab8; font-size: 12px; cursor: pointer; }
+  .nav-btn.active { color: #ff2a6d; font-weight: bold; }
+  .plus-btn { width: 42px; height: 32px; border-radius: 10px; border: none; background: linear-gradient(45deg, #00d2ff, #ff007f); color: #fff; font-size: 20px; font-weight: bold; }
+</style>
+</head>
 <body>
-<div id="zora-app">
-  <!-- Step-by-Step Sign Up Screen (100% English, No Links) -->
-  <div id="auth-screen" style="position:fixed;inset:0;background:#ffffff;z-index:999;display:flex;align-items:center;justify-content:center;padding:22px;">
-    <div style="width:100%;max-width:380px;text-align:center;display:flex;flex-direction:column;gap:12px;">
-      <div class="zora-logo-box"><span class="zora-logo-text">Z</span></div>
-      <h2 style="font-size:22px;font-weight:900;color:#0f172a;">Welcome to ZORA</h2>
-      <p style="font-size:12px;color:#64748b;">Global Short Video & Safe Social Network</p>
-      <div id="step-1" style="display:flex;flex-direction:column;gap:10px;">
-        <input id="reg-contact" type="text" placeholder="Email or Phone Number" />
-        <button onclick="sendVerifyCode()" class="zora-grad" style="padding:12px;border:none;border-radius:12px;font-weight:700;">Send Verification Code</button>
-      </div>
-      <div id="step-2" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-        <input id="reg-code" type="text" placeholder="Enter 4-Digit Code" />
-        <button onclick="verifyCodeStep()" class="zora-grad" style="padding:12px;border:none;border-radius:12px;font-weight:700;">Verify & Next</button>
-      </div>
-      <div id="step-3" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-        <input id="reg-name" type="text" placeholder="Full Name" />
-        <input id="reg-user" type="text" placeholder="Username (@username)" />
-        <label style="padding:10px;border:1px dashed #94a3b8;border-radius:12px;font-size:12px;color:#475569;cursor:pointer;">
-          📷 Upload Profile Photo (Optional / Skip)
-          <input type="file" accept="image/*" style="display:none;" onchange="handleSignupAvatar(this)" />
-        </label>
-        <select id="reg-country">
-          <option value="">Select Your Country ▼</option>
-          <option value="Bangladesh">🇧🇩 Bangladesh</option>
-          <option value="South Korea">🇰🇷 South Korea</option>
-          <option value="United States">🇺🇸 United States</option>
-          <option value="India">🇮🇳 India</option>
-          <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
-          <option value="United Arab Emirates">🇦🇪 UAE (Dubai)</option>
-          <option value="United Kingdom">🇬🇧 United Kingdom</option>
-          <option value="Global">🌍 Other Country</option>
-        </select>
-        <button onclick="finishSignUp()" class="zora-grad" style="padding:12px;border:none;border-radius:12px;font-weight:700;">Continue to ZORA</button>
-      </div>
+    <div id="authBox" class="screen active">
+    <div style="text-align:center;margin-top:20px;">
+      <div class="zora-box"><div class="zora-z">Z</div></div>
+      <h2>Welcome to ZORA</h2>
+      <p style="color:#aaa;font-size:13px;margin-bottom:14px;">Global Short Video & Safe Social Network</p>
     </div>
-  </div>
-    <!-- Clean Header with Search, Country Video Filter & 24h Filter -->
-  <header style="position:sticky;top:0;z-index:40;background:rgba(255,255,255,0.96);border-bottom:1px solid #f1f5f9;padding:10px 14px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <span style="font-size:20px;font-weight:900;background:linear-gradient(135deg,#1e1b4b,#e11d48,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">ZORA</span>
-      <div style="display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;">
-        <button onclick="toggleSearchFilterBar()" style="padding:7px 11px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;font-size:12px;font-weight:700;">🔍 Search</button>
-        <button id="btn-24h" onclick="toggle24hOnly()" style="padding:7px 10px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;font-size:11px;font-weight:700;">⏱️ 24h</button>
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button onclick="setMethod('Gmail')" class="btn-g" style="padding:8px;">Gmail</button>
+        <button onclick="setMethod('Phone')" class="btn-g" style="padding:8px;">Phone</button>
       </div>
-    </div>
-    <!-- Expandable Country & Mood Search Box -->
-    <div id="search-filter-box" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
-      <input id="search-input" oninput="renderFeed()" type="text" placeholder="Search users, videos, or hashtags..." style="padding:8px 12px;font-size:12px;" />
-      <div style="display:flex;gap:6px;">
-        <select id="country-filter" onchange="renderFeed()" style="padding:7px;font-size:11px;">
-          <option value="all">🌍 All Countries</option>
-          <option value="Bangladesh">🇧🇩 Bangladesh</option>
-          <option value="South Korea">🇰🇷 South Korea</option>
-          <option value="United States">🇺🇸 United States</option>
-          <option value="India">🇮🇳 India</option>
-          <option value="Saudi Arabia">🇸🇦 Saudi Arabia</option>
-          <option value="United Arab Emirates">🇦🇪 UAE</option>
-          <option value="United Kingdom">🇬🇧 UK</option>
-        </select>
-        <select id="mood-filter" onchange="renderFeed()" style="padding:7px;font-size:11px;">
-          <option value="all">⚡ All Moods</option>
-          <option value="Romantic">💖 Romantic</option>
-          <option value="Fun">😂 Fun</option>
-          <option value="Music">🎵 Music</option>
-        </select>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Video & Post Feed -->
-  <main id="feed-container" style="padding:12px 14px;display:flex;flex-direction:column;gap:14px;"></main>
-
-  <!-- Bottom TikTok-Style Navigation Bar -->
-  <nav style="position:fixed;bottom:0;width:100%;max-width:460px;background:#ffffff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;align-items:center;padding:8px 0;z-index:50;">
-    <button onclick="showPage('home')" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#0f172a;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg><span>Home</span>
-    </button>
-    <button onclick="showPage('discover')" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#64748b;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg><span>Discover</span>
-    </button>
-    <button onclick="openModal('create-modal')" class="zora-grad" style="width:46px;height:34px;border:none;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(225,29,72,0.35);">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    </button>
-    <button onclick="showPage('inbox')" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#64748b;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Inbox</span>
-    </button>
-    <button onclick="showPage('profile')" style="background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:#64748b;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span>
-    </button>
-  </nav>
-    <!-- Full-Screen TikTok Profile Page (Bottom Nav Remains Visible) -->
-  <section id="profile-page" class="hidden" style="padding:14px 16px 84px;background:#ffffff;min-height:calc(100vh - 64px);">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-      <span id="prof-username" style="font-weight:800;font-size:16px;color:#0f172a;">@username</span>
-      <button onclick="openModal('settings-modal')" title="Settings & Privacy" style="width:36px;height:36px;border-radius:50%;border:none;background:#f1f5f9;font-size:18px;font-weight:900;cursor:pointer;">☰</button>
-    </div>
-
-    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;">
-      <div id="prof-ring" style="width:86px;height:86px;position:relative;">
-        <img id="prof-avatar" src="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;background:#1e1b4b;" />
-        <label style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:#e11d48;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:2px solid #fff;">📷
-          <input type="file" accept="image/*" style="display:none;" onchange="changeProfilePhoto(this)" />
-        </label>
-      </div>
-      <div id="prof-name-badge" style="font-weight:800;font-size:17px;color:#0f172a;">User Name</div>
-      <p id="prof-bio" style="font-size:12px;color:#64748b;max-width:280px;"></p>
-
-      <!-- Following (Always 0), Followers, Likes -->
-      <div style="display:flex;align-items:center;justify-content:center;gap:28px;padding:12px 0;width:100%;border-top:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;">
-        <div><div style="font-weight:800;font-size:16px;">0</div><div style="font-size:11px;color:#64748b;">Following</div></div>
-        <div><div id="prof-followers" style="font-weight:800;font-size:16px;">0</div><div style="font-size:11px;color:#64748b;">Followers</div></div>
-        <div><div id="prof-likes" style="font-weight:800;font-size:16px;">0</div><div style="font-size:11px;color:#64748b;">Likes</div></div>
-      </div>
-
-      <button onclick="openModal('settings-modal')" style="width:100%;padding:10px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:700;font-size:13px;cursor:pointer;">Edit Profile</button>
-    </div>
-
-    <div id="prof-videos-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;"></div>
-  </section>
-
-  <!-- Discover Creators Page -->
-  <section id="discover-page" class="hidden" style="padding:14px 16px 84px;">
-    <h3 style="font-weight:800;font-size:17px;margin-bottom:10px;">Discover Global Creators</h3>
-    <div id="discover-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-  </section>
-    <!-- Inbox Page (Friends vs Message Requests + Audio Call) -->
-  <section id="inbox-page" class="hidden" style="padding:14px 16px 84px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="font-weight:800;font-size:17px;">Inbox</h3>
-      <button onclick="startAudioCall()" style="padding:6px 12px;border-radius:999px;border:none;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;">📞 Audio Call</button>
-    </div>
-    <div id="call-banner" class="hidden" style="padding:10px;border-radius:12px;background:#16a34a;color:#fff;display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:8px;">
-      <span>🔊 Audio Call Active...</span>
-      <button onclick="endAudioCall()" style="background:#ef4444;color:#fff;border:none;padding:3px 10px;border-radius:999px;">End</button>
-    </div>
-    <div style="display:flex;gap:6px;background:#f1f5f9;padding:4px;border-radius:12px;margin-bottom:10px;">
-      <button id="tab-friends" onclick="switchInboxTab('friends')" style="flex:1;padding:7px;border:none;border-radius:9px;background:#fff;font-weight:700;font-size:12px;">Friends</button>
-      <button id="tab-requests" onclick="switchInboxTab('requests')" style="flex:1;padding:7px;border:none;border-radius:9px;background:transparent;font-weight:700;font-size:12px;color:#64748b;">Message Requests</button>
-    </div>
-    <div id="chat-box" style="height:260px;overflow-y:auto;background:#f8fafc;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
-    <div style="display:flex;gap:8px;">
-      <input id="chat-input" type="text" placeholder="Type a message..." />
-      <button onclick="sendMessage()" class="zora-grad" style="padding:0 16px;border:none;border-radius:12px;font-weight:700;">Send</button>
-    </div>
-  </section>
-
-  <!-- Create Post Modal (Camera, Gallery, Music, Filter & Download Permission) -->
-  <div id="create-modal" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:80;display:flex;align-items:flex-end;justify-content:center;">
-    <div style="background:#fff;width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:18px;display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-weight:800;font-size:16px;">Create Post</h3>
-        <button onclick="closeModal('create-modal')" style="width:30px;height:30px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;">✕</button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <label style="flex:1;padding:12px;border:2px dashed #cbd5e1;border-radius:14px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;">🖼️ Gallery
-          <input type="file" accept="video/*,image/*" style="display:none;" onchange="handleMediaFile(this)" />
-        </label>
-        <label style="flex:1;padding:12px;border:2px dashed #e11d48;border-radius:14px;text-align:center;font-size:12px;font-weight:700;color:#e11d48;cursor:pointer;">🎥 Live Camera
-          <input type="file" accept="video/*" capture="user" style="display:none;" onchange="handleMediaFile(this)" />
-        </label>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <select id="post-song" style="font-size:12px;"><option value="🎵 ZORA Original Sound">🎵 Select Song</option><option value="💖 Romantic Vibes">💖 Romantic Vibes</option><option value="🔥 Trending Beat">🔥 Trending Beat</option></select>
-        <select id="post-filter" style="font-size:12px;"><option value="">✨ Normal Filter</option><option value="filter-golden">🌟 Golden Glow</option><option value="filter-crystal">💎 Crystal Clear</option></select>
-      </div>
-      <textarea id="post-caption" rows="2" placeholder="Write a caption..."></textarea>
-      <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f8fafc;border-radius:12px;font-size:12px;font-weight:700;">
-        <span>⬇️ Allow Others to Download Video</span>
-        <input id="allow-download-chk" type="checkbox" checked style="width:18px;height:18px;" />
-      </label>
-      <button onclick="publishPost()" class="zora-grad" style="padding:12px;border:none;border-radius:12px;font-weight:700;font-size:14px;">Post Now</button>
-    </div>
-  </div>
-    <!-- Video Editor & Caption Overlay Box (Inside Create Modal Logic) -->
-  <div id="video-editor-modal" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,0.85);z-index:95;display:flex;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:#fff;width:100%;max-width:420px;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-weight:800;font-size:15px;">✂️ Edit Video (Cut, Zoom & Caption)</h3>
-        <button onclick="closeModal('video-editor-modal')" style="width:28px;height:28px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;">✕</button>
-      </div>
-      <div style="position:relative;height:180px;background:#0f172a;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-        <div id="preview-box" style="color:#fff;font-size:13px;font-weight:700;transition:transform 0.2s;">🎬 Video Preview</div>
-        <div id="preview-overlay-text" style="position:absolute;bottom:12px;left:10px;right:10px;text-align:center;background:rgba(0,0,0,0.6);color:#fff;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;"></div>
-      </div>
-      <label style="font-size:11px;font-weight:700;">🔍 Zoom Video: <span id="zoom-val">1.0x</span>
-        <input id="video-zoom" type="range" min="1" max="2" step="0.1" value="1" oninput="updateVideoPreview()" />
-      </label>
-      <div style="display:flex;gap:6px;">
-        <input id="trim-start" type="number" min="0" placeholder="Start Sec (0)" style="font-size:12px;" />
-        <input id="trim-end" type="number" min="1" placeholder="End Sec (15)" style="font-size:12px;" />
-      </div>
-      <input id="overlay-caption-inp" oninput="updateVideoPreview()" type="text" placeholder="On-screen caption shown while video plays..." />
-      <button onclick="closeModal('video-editor-modal')" class="zora-grad" style="padding:10px;border:none;border-radius:12px;font-weight:700;font-size:13px;">Apply Video Edits</button>
+      <input id="contactInp" class="inp" placeholder="Enter Gmail or Phone number">
+      <input id="codeInp" class="inp" placeholder="Verification Code (e.g. 1234)">
+      <input id="fnInp" class="inp" placeholder="First Name">
+      <input id="lnInp" class="inp" placeholder="Last Name">
+      <input id="unInp" class="inp" placeholder="Username (e.g. @jesmin)">
+      <input id="bioInp" class="inp" placeholder="Bio">
+      <input type="file" id="authPic" accept="image/*" style="margin-bottom:8px;font-size:12px;">
+      <button onclick="completeSignup()" class="btn-g">Continue (or Skip Photo & Finish)</button>
     </div>
   </div>
 
-  <!-- All Settings & Privacy Modal (Opened via ☰ Menu) -->
-  <div id="settings-modal" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:90;display:flex;align-items:flex-end;justify-content:center;">
-    <div style="background:#fff;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px;display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:8px;">
-        <h3 style="font-weight:800;font-size:16px;">Settings & Privacy</h3>
-        <button onclick="closeModal('settings-modal')" style="width:30px;height:30px;border-radius:50%;border:none;background:#f1f5f9;font-weight:bold;">✕</button>
-      </div>
-      <label style="display:flex;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:12px;font-size:12px;font-weight:700;"><span>🔒 Private Account</span><input id="set-private" type="checkbox" style="width:18px;" /></label>
-      <label style="display:flex;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:12px;font-size:12px;font-weight:700;"><span>📞 Allow Audio Calls</span><input id="set-calls" type="checkbox" checked style="width:18px;" /></label>
-      <label style="display:flex;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:12px;font-size:12px;font-weight:700;"><span>💬 Allow Direct Messages</span><input id="set-inbox" type="checkbox" checked style="width:18px;" /></label>
-      <label style="display:flex;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:12px;font-size:12px;font-weight:700;"><span>💭 Allow Comments</span><input id="set-comments" type="checkbox" checked style="width:18px;" /></label>
-      <label style="display:flex;justify-content:space-between;padding:10px;background:#f8fafc;border-radius:12px;font-size:12px;font-weight:700;"><span>🛡️ Auto-Blur Stranger Media</span><input id="set-blur" type="checkbox" style="width:18px;" /></label>
-      <div style="border-top:1px solid #f1f5f9;padding-top:8px;display:flex;flex-direction:column;gap:8px;">
-        <b style="font-size:12px;">Edit Profile Details</b>
-        <input id="edit-name" type="text" placeholder="Full Name" />
-        <input id="edit-bio" type="text" placeholder="Write your bio..." />
-        <button onclick="saveProfileEdits()" class="zora-grad" style="padding:10px;border:none;border-radius:12px;font-weight:700;font-size:13px;">Save Changes</button>
-      </div>
-      <button onclick="deleteAccountForever()" style="padding:10px;border-radius:12px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-weight:700;font-size:12px;">🗑️ Delete Account Permanently</button>
+  <div id="home" class="screen">
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+      <input id="searchInp" oninput="runSearch()" class="inp" style="margin:0;flex:1;" placeholder="Search country, video or job...">
+      <button id="btn24" onclick="toggle24h()" style="padding:0 10px;border-radius:8px;border:none;background:#ff8a00;color:#000;font-weight:bold;opacity:0.6;">24h Job</button>
+    </div>
+    <div class="card" style="display:flex;justify-content:space-between;font-size:11px;color:#00d2ff;">
+      <span>📌 Pinned: Glow Filter</span>
+      <span>📌 Pinned: Drafts & Vault</span>
+      <span>📌 Pinned: Focus Mode</span>
+    </div>
+    <div id="feed"></div>
+  </div>
+
+  <div id="friends" class="screen">
+    <h3 style="margin-bottom:10px;">Friends & Creators</h3>
+    <div id="friendList"></div>
+  </div>
+    <div id="upload" class="screen">
+    <h3 style="margin-bottom:10px;">Create Post / Job</h3>
+    <div class="card">
+      <select id="postType" class="inp">
+        <option value="video">Short Video / Romantic Clip</option>
+        <option value="job">24h Job Post</option>
+      </select>
+      <select id="postCountry" class="inp">
+        <option value="Bangladesh">Bangladesh</option>
+        <option value="Korea">Korea</option>
+        <option value="USA">USA</option>
+        <option value="Japan">Japan</option>
+      </select>
+      <select id="postFilter" class="inp">
+        <option value="Glow Studio">Filter: Glow Studio</option>
+        <option value="Vintage">Filter: Vintage</option>
+        <option value="Bright Pop">Filter: Bright Pop</option>
+      </select>
+      <input id="postText" class="inp" placeholder="Write caption or job details...">
+      <button onclick="publishPost()" class="btn-g">Publish on ZORA</button>
     </div>
   </div>
-</div>
-<script>
-  let currentUser = JSON.parse(localStorage.getItem('zora_user') || 'null');
-  let signupAvatar = '';
-  let generatedCode = '1234';
-  let activeMediaUrl = '';
-  let activeMediaType = 'image';
-  let show24hOnly = false;
-  let inboxTab = 'friends';
-  let friendsMessages = [];
-  let requestMessages = [{ sender: '@global_creator', text: 'Welcome to ZORA! ✨' }];
 
-  const badWords = ['porn', 'sex', 'nude', 'xxx', 'fuck', 'bitch', 'asshole', 'মাগি', 'চোদা'];
+  <div id="inbox" class="screen">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3>Inbox</h3>
+      <button onclick="audioCall()" style="padding:6px 11px;border-radius:50%;border:none;background:#00d2ff;color:#000;font-size:15px;">📞</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+      <button onclick="setFolder('friends')" class="btn-g" style="padding:6px;font-size:12px;">Friends</button>
+      <button onclick="setFolder('requests')" class="btn-g" style="padding:6px;font-size:12px;">Requests (300/day)</button>
+      <button onclick="setFolder('group')" class="btn-g" style="padding:6px;font-size:12px;">Group</button>
+    </div>
+    <div id="limitInfo" style="font-size:12px;color:#ffd700;margin-bottom:6px;">Non-follow daily messages left: 300/300</div>
+    <div id="chatBox" class="card" style="min-height:160px;"></div>
+    <div style="display:flex;gap:6px;">
+      <input id="msgInp" class="inp" style="margin:0;flex:1;" placeholder="Type message...">
+      <button onclick="sendVoice()" style="padding:8px 10px;border-radius:50%;border:none;background:#7928ca;color:#fff;">🎤</button>
+      <button onclick="sendChat()" style="padding:8px 12px;border-radius:10px;border:none;background:#ff007f;color:#fff;font-weight:bold;">Send</button>
+    </div>
+  </div>
 
-  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  <div id="profile" class="screen">
+    <div class="card" style="text-align:center;">
+      <img id="pfAvatar" src="" alt="Z" style="width:74px;height:74px;border-radius:50%;background:#1e1938;object-fit:cover;display:inline-block;">
+      <h3 id="pfDisplay" style="margin-top:8px;">@zora_owner <span class="gold-tick">✔</span></h3>
+      <p id="pfBioDisplay" style="font-size:13px;color:#bbb;margin:4px 0 8px;">Founder of ZORA</p>
+      <div id="pfBadgeDisplay" class="badge-wk" style="display:inline-block;">🏆 Weekly Top Creator Badge</div>
+      <div style="margin-top:10px;"><input type="file" id="pfEditPic" accept="image/*" onchange="editAvatar()" style="font-size:12px;"></div>
+    </div>
+  </div>
 
-  function sendVerifyCode() {
-    const contact = document.getElementById('reg-contact').value.trim();
-    if (!contact) return alert('Please enter your Email or Phone Number.');
-    generatedCode = String(Math.floor(1000 + Math.random() * 9000));
-    alert('Your ZORA Verification Code is: ' + generatedCode);
-    document.getElementById('step-1').classList.add('hidden');
-    document.getElementById('step-2').classList.remove('hidden');
-  }
+  <div class="bottombar">
+    <button class="nav-btn active" onclick="goTab('home',this)">Home</button>
+    <button class="nav-btn" onclick="goTab('friends',this)">Friends</button>
+    <button class="plus-btn" onclick="goTab('upload',this)">+</button>
+    <button class="nav-btn" onclick="goTab('inbox',this)">Inbox</button>
+    <button class="nav-btn" onclick="goTab('profile',this)">Profile</button>
+  </div>
+  <script>
+  let method = 'Gmail', only24h = false, folder = 'friends', nonFollowSent = 0;
+  const ownerHandle = '@jesmin_zora';
+  const blockedWords = ['sex', 'nude', 'xxx', 'fuck', 'bitch', 'magi', 'khanki', 'chuda', 'porn'];
+  let currentUser = { name: 'Jesmin Akter', handle: ownerHandle, bio: 'ZORA Owner', isOwner: true, isPopular: false, weeklyBadge: true };
 
-  function verifyCodeStep() {
-    const code = document.getElementById('reg-code').value.trim();
-    if (code !== generatedCode && code !== '1234') return alert('Invalid code! Please check and try again.');
-    document.getElementById('step-2').classList.add('hidden');
-    document.getElementById('step-3').classList.remove('hidden');
-  }
+  let posts = [
+    { user: '@jesmin_zora', tick: 'gold', badge: 'Weekly #1', country: 'Bangladesh', type: 'video', filter: 'Glow Studio', text: 'Welcome to ZORA official launch! ✨', time: Date.now() - 1800000, comments: [] },
+    { user: '@minho_kr', tick: 'blue', badge: 'Weekly Top 100', country: 'Korea', type: 'video', filter: 'Bright Pop', text: 'Sweet romantic Seoul evening song', time: Date.now() - 5400000, comments: [] },
+    { user: '@alex_usa', tick: 'blue', badge: 'Weekly Top 100', country: 'USA', type: 'job', filter: 'Vintage', text: 'Hiring short video editor for 24h project', time: Date.now() - 7200000, comments: [] }
+  ];
 
-  function handleSignupAvatar(inp) {
-    const file = inp.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => { signupAvatar = e.target.result; };
-    reader.readAsDataURL(file);
-  }
+  const users = [
+    { name: '@jesmin_zora', country: 'Bangladesh', mutual: true, tick: 'gold', badge: 'Owner' },
+    { name: '@minho_kr', country: 'Korea', mutual: true, tick: 'blue', badge: 'Weekly Top' },
+    { name: '@hana_jp', country: 'Japan', mutual: false, tick: 'none', badge: 'Rising' }
+  ];
 
-  function finishSignUp() {
-    const name = document.getElementById('reg-name').value.trim();
-    const rawUser = document.getElementById('reg-user').value.trim();
-    const country = document.getElementById('reg-country').value;
-    if (!name || !country) return alert('Please enter your Name and select your Country.');
-    const username = rawUser.startsWith('@') ? rawUser : '@' + (rawUser || name.toLowerCase().replace(/\s+/g, ''));
-    const isOwner = (username.toLowerCase() === '@zora_owner');
-    const isCeleb = ['@leomessi', '@bts_official', '@cristiano'].includes(username.toLowerCase());
-
-    currentUser = {
-      name: name, username: username, country: country,
-      role: isOwner ? 'owner' : (isCeleb ? 'verified' : 'user'),
-      avatar: signupAvatar, bio: isOwner ? 'Official Founder of ZORA 👑' : '',
-      followers: isOwner ? 999900 : 0, likes: isOwner ? 5400000 : 0
-    };
-    localStorage.setItem('zora_user', JSON.stringify(currentUser));
-    document.getElementById('auth-screen').classList.add('hidden');
-    showCountryWelcome(country);
-    refreshAppUI();
-  }
-    let posts = JSON.parse(localStorage.getItem('zora_posts') || '[]');
-  if (!posts.length) {
-    posts = [{
-      id: 1, author: 'Jasmin Aktar', username: '@zora_owner', role: 'owner',
-      country: 'Bangladesh', mood: 'Romantic', hoursAgo: 1, song: '🎵 ZORA Original Sound',
-      filter: '', caption: 'Welcome to ZORA! Share your creativity globally ✨',
-      overlayText: '', zoom: 1, allowDownload: true, mediaUrl: '', mediaType: 'image',
-      likes: 1250, stars: 340, views: 680, comments: []
-    }];
-  }
-
-  function showCountryWelcome(country) {
-    const c = country.toLowerCase();
-    let title = '🎉 Welcome to ZORA!', body = 'Your account is ready! High views and likes earn you the 1-Week Golden Star Badge 🏆!';
-    if (c.includes('bangla')) {
-      title = '🎉 ZORA-তে স্বাগতম!';
-      body = 'আপনার আইডি সম্পূর্ণ খোলা হয়েছে! আপনার ভিডিওতে বেশি ভিউ ও ভালোবাসা হলে ১ সপ্তাহের জন্য রাজকীয় সোনালী ব্যাজ 🏆 পাবেন!';
-    } else if (c.includes('korea')) {
-      title = '🎉 ZORA에 오신 것을 환영합니다!';
-      body = '계정이 성공적으로 생성되었습니다! 높은 조회수와 좋아요를 받으면 1주일 동안 골든 스타 배지 🏆를 드립니다!';
-    } else if (c.includes('arab') || c.includes('saudi')) {
-      title = '🎉 مرحباً بك في ZORA!';
-      body = 'تم إنشاء حسابك بنجاح! احصل على مشاهدات عالية للفوز بالشارة الذهبية الأسبوعية 🏆!';
-    }
-    alert(title + '\n\n' + body);
-  }
-
-  function getBadgeHtml(role) {
-    if (role === 'owner') return '<span class="founder-badge">👑 ZORA FOUNDER</span>';
-    if (role === 'verified') return '<span style="color:#0ea5e9;font-weight:900;">☑️</span>';
+  function tickHtml(t) {
+    if (t === 'gold' || currentUser.handle === ownerHandle && t === 'gold') return '<span class="gold-tick">✔</span>';
+    if (t === 'blue') return '<span class="blue-tick">✔</span>';
     return '';
   }
 
-  function toggleSearchFilterBar() { document.getElementById('search-filter-box').classList.toggle('hidden'); }
-  function toggle24hOnly() {
-    show24hOnly = !show24hOnly;
-    document.getElementById('btn-24h').style.background = show24hOnly ? '#fee2e2' : '#f8fafc';
-    renderFeed();
-  }
+  function setMethod(m) { method = m; document.getElementById('contactInp').placeholder = 'Enter ' + m; }
 
-  function showPage(page) {
-    ['feed-container', 'profile-page', 'discover-page', 'inbox-page'].forEach(id => {
-      document.getElementById(id).classList.add('hidden');
-    });
-    if (page === 'home') document.getElementById('feed-container').classList.remove('hidden');
-    if (page === 'profile') { document.getElementById('profile-page').classList.remove('hidden'); refreshAppUI(); }
-    if (page === 'discover') { document.getElementById('discover-page').classList.remove('hidden'); renderDiscover(); }
-    if (page === 'inbox') { document.getElementById('inbox-page').classList.remove('hidden'); renderInbox(); }
-  }
-
-  function handleMediaFile(inp) {
-    const file = inp.files[0]; if (!file) return;
-    activeMediaType = file.type.startsWith('video') ? 'video' : 'image';
-    const reader = new FileReader();
-    reader.onload = e => {
-      activeMediaUrl = e.target.result;
-      openModal('video-editor-modal');
+  function completeSignup() {
+    const un = (document.getElementById('unInp').value.trim() || '@zora_user');
+    const cleanUn = un.startsWith('@') ? un : '@' + un;
+    const isOwner = cleanUn.toLowerCase() === ownerHandle;
+    const popularNames = ['bts', 'neymar', 'messi', 'ronaldo', 'viral'];
+    const isPopular = !isOwner && popularNames.some(k => cleanUn.toLowerCase().includes(k));
+    currentUser = {
+      name: document.getElementById('fnInp').value.trim() || 'ZORA User',
+      handle: cleanUn,
+      bio: document.getElementById('bioInp').value.trim() || 'Exploring ZORA',
+      isOwner, isPopular, weeklyBadge: true
     };
-    reader.readAsDataURL(file);
+    const file = document.getElementById('authPic').files[0];
+    if (file) document.getElementById('pfAvatar').src = URL.createObjectURL(file);
+    updateProfileUI();
+    document.getElementById('authBox').classList.remove('active');
+    goTab('home', document.querySelectorAll('.nav-btn')[0]);
   }
 
-  function updateVideoPreview() {
-    const z = document.getElementById('video-zoom').value;
-    document.getElementById('zoom-val').innerText = z + 'x';
-    document.getElementById('preview-box').style.transform = 'scale(' + z + ')';
-    document.getElementById('preview-overlay-text').innerText = document.getElementById('overlay-caption-inp').value;
+  function updateProfileUI() {
+    const t = currentUser.isOwner ? '<span class="gold-tick">✔</span>' : (currentUser.isPopular ? '<span class="blue-tick">✔</span>' : '');
+    document.getElementById('pfDisplay').innerHTML = `${currentUser.handle} ${t}`;
+    document.getElementById('pfBioDisplay').innerText = currentUser.bio;
+    document.getElementById('pfBadgeDisplay').innerText = currentUser.weeklyBadge ? '🏅 Weekly Top/Rising Badge Active' : '';
+  }
+
+  function goTab(id, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function toggle24h() {
+    only24h = !only24h;
+    document.getElementById('btn24').style.opacity = only24h ? '1' : '0.6';
+    runSearch();
+  }
+
+  function renderFeed(list) {
+    const feed = document.getElementById('feed');
+    feed.innerHTML = '';
+    list.forEach((p, i) => {
+      feed.innerHTML += `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>${p.user} ${tickHtml(p.tick)} <span style="font-size:11px;color:#999;">(${p.country})</span></b>
+          <span class="badge-wk">${p.badge}</span>
+        </div>
+        <div style="font-size:11px;color:#00d2ff;margin-top:2px;">${p.type.toUpperCase()} • ${p.filter}</div>
+        <p style="margin:7px 0;">${p.text}</p>
+        <div style="display:flex;gap:6px;">
+          <input id="cm_${i}" class="inp" style="margin:0;flex:1;" placeholder="Add comment...">
+          <button onclick="addComment(${i})" style="padding:0 12px;border:none;border-radius:8px;background:#ff007f;color:#fff;">Post</button>
+        </div>
+        <div style="font-size:12px;color:#ccc;margin-top:6px;">${p.comments.join('<br>')}</div>
+      </div>`;
+    });
+  }
+
+  function addComment(i) {
+    const inp = document.getElementById('cm_' + i);
+    const val = inp.value.trim();
+    if (!val) return;
+    if (blockedWords.some(w => val.toLowerCase().includes(w))) {
+      alert('Explicit or abusive words are blocked on ZORA. Romantic/friendly comments are allowed.');
+      return;
+    }
+    posts[i].comments.push(`${currentUser.handle}: ${val}`);
+    inp.value = '';
+    renderFeed(posts);
+  }
+
+  function runSearch() {
+    const q = document.getElementById('searchInp').value.toLowerCase().trim();
+    const now = Date.now();
+    const res = posts.filter(p => {
+      const match = !q || p.country.toLowerCase().includes(q) || p.text.toLowerCase().includes(q) || p.user.toLowerCase().includes(q);
+      const ok24 = !only24h || (p.type === 'job' && (now - p.time) <= 86400000);
+      return match && ok24;
+    });
+    renderFeed(res);
   }
 
   function publishPost() {
-    const cap = document.getElementById('post-caption').value.trim();
-    const overlay = document.getElementById('overlay-caption-inp').value.trim();
-    if (badWords.some(w => (cap + ' ' + overlay).toLowerCase().includes(w))) {
-      return alert('Adult or abusive content is strictly not allowed on ZORA.');
+    const txt = document.getElementById('postText').value.trim();
+    if (!txt) return;
+    if (blockedWords.some(w => txt.toLowerCase().includes(w))) {
+      alert('Explicit content is blocked on ZORA. Romantic & creative posts are allowed.');
+      return;
     }
-    if (!cap && !activeMediaUrl) return alert('Please select a video/photo or write a caption.');
-    const boostViews = Math.floor(500 + Math.random() * 201); // 500 to 700 instant views!
     posts.unshift({
-      id: Date.now(), author: currentUser.name, username: currentUser.username, role: currentUser.role,
-      country: currentUser.country, mood: 'Romantic', hoursAgo: 0.1,
-      song: document.getElementById('post-song').value, filter: document.getElementById('post-filter').value,
-      caption: cap, overlayText: overlay, zoom: document.getElementById('video-zoom').value || 1,
-      allowDownload: document.getElementById('allow-download-chk').checked,
-      mediaUrl: activeMediaUrl, mediaType: activeMediaType, likes: 1, stars: 1, views: boostViews, comments: []
+      user: currentUser.handle,
+      tick: currentUser.isOwner ? 'gold' : (currentUser.isPopular ? 'blue' : 'none'),
+      badge: 'Weekly Rising',
+      country: document.getElementById('postCountry').value,
+      type: document.getElementById('postType').value,
+      filter: document.getElementById('postFilter').value,
+      text: txt, time: Date.now(), comments: []
     });
-    localStorage.setItem('zora_posts', JSON.stringify(posts));
-    activeMediaUrl = ''; document.getElementById('post-caption').value = '';
-    closeModal('create-modal'); showPage('home'); renderFeed(); refreshAppUI();
+    document.getElementById('postText').value = '';
+    renderFeed(posts);
+    goTab('home', document.querySelectorAll('.nav-btn')[0]);
   }
 
-  function renderFeed() {
-    const q = (document.getElementById('search-input')?.value || '').toLowerCase();
-    const cFilter = document.getElementById('country-filter')?.value || 'all';
-    const mFilter = document.getElementById('mood-filter')?.value || 'all';
-    const blurStranger = document.getElementById('set-blur')?.checked;
-
-    const filtered = posts.filter(p => {
-      if (show24hOnly && p.hoursAgo > 24) return false;
-      if (cFilter !== 'all' && p.country !== cFilter) return false;
-      if (mFilter !== 'all' && p.mood !== mFilter) return false;
-      if (q && !(p.author + p.username + p.caption + p.country).toLowerCase().includes(q)) return false;
-      return true;
+  function renderFriends() {
+    const fl = document.getElementById('friendList');
+    fl.innerHTML = '';
+    users.forEach(u => {
+      fl.innerHTML += `<div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><b>${u.name} ${tickHtml(u.tick)}</b> <span style="font-size:12px;color:#aaa;">(${u.country})</span><div style="font-size:11px;color:#ff9f1c;">${u.badge}</div></div>
+        <button onclick="goTab('inbox',document.querySelectorAll('.nav-btn')[3]);setFolder('${u.mutual ? 'friends' : 'requests'}')" style="padding:6px 10px;border:none;border-radius:8px;background:#00d2ff;color:#000;font-weight:bold;">Chat</button>
+      </div>`;
     });
+  }
 
-    document.getElementById('feed-container').innerHTML = filtered.map(p => `
-      <article style="background:#ffffff;border:1px solid #f1f5f9;border-radius:18px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,0.03);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <div>
-            <div style="font-weight:800;font-size:13px;">${p.author} ${getBadgeHtml(p.role)}</div>
-            <div style="font-size:11px;color:#64748b;">🌍 ${p.country} • ${p.hoursAgo}h ago</div>
-          </div>
-          <button onclick="addFriend('${p.username}')" style="padding:5px 12px;border:none;border-radius:999px;background:#f1f5f9;font-size:11px;font-weight:700;">+ Follow</button>
+  function setFolder(f) {
+    folder = f;
+    const labels = { friends: 'Mutual Friends Chat (Unlimited)', requests: 'Non-Follow / Client Requests (300/day limit)', group: 'Group Chat Room' };
+    document.getElementById('chatBox').innerHTML = `<div style="color:#00d2ff;font-size:12px;margin-bottom:6px;">${labels[f]}</div>`;
+  }
+
+  function sendChat() {
+    const m = document.getElementById('msgInp');
+    const txt = m.value.trim();
+    if (!txt) return;
+    if (folder === 'requests') {
+      if (nonFollowSent >= 300) { alert('Daily 300 non-follow message limit reached. Resets tomorrow.'); return; }
+      nonFollowSent++;
+      document.getElementById('limitInfo').innerText = `Non-follow daily messages left: ${300 - nonFollowSent}/300`;
+    }
+    document.getElementById('chatBox').innerHTML += `<div><b>You:</b> ${txt}</div>`;
+    m.value = '';
+  }
+
+  function sendVoice() { document.getElementById('chatBox').innerHTML += `<div>🎤 Voice message sent</div>`; }
+  function audioCall() { alert('Starting ZORA Audio Call...'); }
+  function editAvatar() {
+    const f = document.getElementById('pfEditPic').files[0];
+    if (f) document.getElementById('pfAvatar').src = URL.createObjectURL(f);
+  }
+
+  renderFeed(posts);
+  renderFriends();
+  setFolder('friends');
+  <div id="moreHub" class="screen">
+    <h3 style="margin-bottom:10px;">ZORA All Options (TikTok • IG • FB)</h3>
+    <div class="card">
+      <b>🎬 TikTok Studio & Video Controls</b>
+      <div style="margin-top:8px;font-size:13px;">
+        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> Beauty & AR Face Filter</label>
+        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> Speed (0.3x–3x), Timer & Sound</label>
+        <label style="display:block;margin-bottom:5px;"><input type="checkbox"> Allow Duet, Stitch & Download</label>
+        <button onclick="saveDraftNote()" class="btn-g" style="padding:7px;margin-top:4px;">Save to Drafts</button>
+      </div>
+    </div>
+    <div class="card">
+      <b>📸 Instagram & 📘 Facebook Controls</b>
+      <div style="margin-top:8px;font-size:13px;">
+        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> 24h Story & Close Friends</label>
+        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> Pin Top Post on Profile</label>
+        <label style="display:block;margin-bottom:5px;"><input type="checkbox"> Hide Like & View Counts</label>
+        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> Online Activity Status & Focus Mode</label>
+        <input id="mbTarget" class="inp" style="margin-top:6px;" placeholder="Username to Mute / Restrict / Block...">
+        <div style="display:flex;gap:6px;">
+          <button onclick="applySafety('Muted')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#7928ca;color:#fff;">Mute</button>
+          <button onclick="applySafety('Restricted')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#ff8a00;color:#000;font-weight:bold;">Restrict</button>
+          <button onclick="applySafety('Blocked')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#ff2a6d;color:#fff;">Block</button>
         </div>
-        ${p.caption ? `<p style="font-size:13px;margin-bottom:6px;">${p.caption}</p>` : ''}
-        <div style="font-size:11px;font-weight:700;color:#e11d48;margin-bottom:6px;">${p.song}</div>
-        ${p.mediaUrl ? `
-          <div style="position:relative;border-radius:14px;overflow:hidden;background:#0f172a;margin-bottom:8px;">
-            ${p.mediaType === 'video'
-              ? `<video src="${p.mediaUrl}" controls class="${p.filter}" style="width:100%;max-height:360px;transform:scale(${p.zoom});${blurStranger && p.username !== currentUser?.username ? 'filter:blur(12px);' : ''}"></video>`
-              : `<img src="${p.mediaUrl}" class="${p.filter}" style="width:100%;max-height:360px;object-fit:cover;transform:scale(${p.zoom});${blurStranger && p.username !== currentUser?.username ? 'filter:blur(12px);' : ''}" />`}
-            ${p.overlayText ? `<div style="position:absolute;bottom:14px;left:10px;right:10px;text-align:center;background:rgba(0,0,0,0.65);color:#fff;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">${p.overlayText}</div>` : ''}
-          </div>` : ''}
-        <div style="display:flex;justify-content:space-around;align-items:center;padding-top:8px;border-top:1px solid #f1f5f9;font-size:12px;font-weight:700;">
-          <button onclick="likePost(${p.id})" style="background:none;border:none;">❤️ ${p.likes}</button>
-          <button onclick="starPost(${p.id})" style="background:none;border:none;">⭐ ${p.stars || 0}</button>
-          <span>👁️ ${p.views}</span>
-          <button onclick="commentPost(${p.id})" style="background:none;border:none;">💬 ${p.comments.length}</button>
-          ${p.allowDownload ? `<button onclick="alert('Video saved to your device!')" style="background:none;border:none;">⬇️</button>` : `<span style="color:#cbd5e1;">🚫</span>`}
-        </div>
-      </article>`).join('') || '<p style="text-align:center;color:#94a3b8;padding:30px 0;">No videos found for this filter.</p>';
+      </div>
+    </div>
+    <div class="card">
+      <b>🔒 Account Privacy & Saved Vault</b>
+      <div style="margin-top:8px;font-size:13px;">
+        <select id="privMode" class="inp"><option>Public Account</option><option>Private Account</option></select>
+        <select id="cmtPerm" class="inp"><option>Comments: Everyone</option><option>Comments: Followers Only</option><option>Comments: Off</option></select>
+        <button onclick="unsendLastChat()" style="width:100%;padding:7px;border:none;border-radius:8px;background:#00d2ff;color:#000;font-weight:bold;">Unsend Last Inbox Message</button>
+        <div id="vaultList" style="margin-top:8px;color:#ffd700;font-size:12px;">Saved Vault: Ready</div>
+      </div>
+    </div>
+  </div>
+    <script>
+  function saveDraftNote() {
+    const t = document.getElementById('postText') ? document.getElementById('postText').value.trim() : '';
+    const v = document.getElementById('vaultList');
+    if (v) v.innerHTML += `<div>📌 Draft/Saved: ${t || 'Video & Filter Preset'}</div>`;
+    alert('Saved to Drafts & Vault!');
   }
-
-  function likePost(id) { const p = posts.find(x => x.id === id); if (p) { p.likes++; renderFeed(); } }
-  function starPost(id) { const p = posts.find(x => x.id === id); if (p) { p.stars = (p.stars || 0) + 1; alert('You sent a Super Star ⭐!'); renderFeed(); } }
-  function commentPost(id) {
-    if (!document.getElementById('set-comments').checked) return alert('Comments are disabled.');
-    const t = prompt('Write a comment:'); if (!t) return;
-    if (badWords.some(w => t.toLowerCase().includes(w))) return alert('Abusive language is not allowed.');
-    const p = posts.find(x => x.id === id); if (p) { p.comments.push(t); renderFeed(); }
+  function applySafety(act) {
+    const u = document.getElementById('mbTarget').value.trim() || '@user';
+    const v = document.getElementById('vaultList');
+    if (v) v.innerHTML += `<div>🛡️ ${act}: ${u}</div>`;
+    alert(`${act} applied to ${u}`);
+    document.getElementById('mbTarget').value = '';
   }
-
-  function addFriend(u) { alert('Following ' + u + '! You can now chat directly in Friends Inbox.'); }
-  function renderDiscover() {
-    const uniqueUsers = [...new Map(posts.map(p => [p.username, p])).values()];
-    document.getElementById('discover-list').innerHTML = uniqueUsers.map(u => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border-radius:14px;">
-        <div><b>${u.author} ${getBadgeHtml(u.role)}</b><div style="font-size:11px;color:#64748b;">🌍 ${u.country}</div></div>
-        <button onclick="showPage('inbox')" class="zora-grad" style="padding:6px 14px;border:none;border-radius:999px;font-size:11px;font-weight:700;">Message</button>
-      </div>`).join('');
+  function unsendLastChat() {
+    const box = document.getElementById('chatBox');
+    if (box && box.lastElementChild && box.children.length > 1) {
+      box.removeChild(box.lastElementChild);
+      alert('Last message unsent.');
+    }
   }
-
-  function switchInboxTab(t) {
-    inboxTab = t;
-    document.getElementById('tab-friends').style.background = t === 'friends' ? '#fff' : 'transparent';
-    document.getElementById('tab-requests').style.background = t === 'requests' ? '#fff' : 'transparent';
-    renderInbox();
+  const bar = document.querySelector('.bottombar');
+  if (bar && !document.getElementById('moreNavBtn')) {
+    const b = document.createElement('button');
+    b.id = 'moreNavBtn';
+    b.className = 'nav-btn';
+    b.innerText = 'More';
+    b.onclick = function() { goTab('moreHub', this); };
+    bar.appendChild(b);
   }
-  function renderInbox() {
-    const box = document.getElementById('chat-box');
-    if (inboxTab === 'friends') {
-      box.innerHTML = friendsMessages.map(m => `<div style="padding:8px 12px;border-radius:12px;background:#1e1b4b;color:#fff;align-self:flex-end;font-size:12px;"><b>${m.sender}:</b> ${m.text}</div>`).join('')
-  || 'Mutual followers chat appears here.';
-} else {
-box.innerHTML = requestMessages.map((r, i) => `
-
-${r.sender} (Message Request)
-${r.text}
-Follow & Accept
-`).join('') || 'No pending requests.';
-}
-}
-function sendMessage() {
-if (!document.getElementById('set-inbox').checked) return alert('Direct messages are turned off.');
-const inp = document.getElementById('chat-input'); if (!inp.value.trim()) return;
-if (inboxTab === 'friends') friendsMessages.push({ sender: 'You', text: inp.value.trim() });
-else requestMessages.push({ sender: currentUser.username, text: inp.value.trim() });
-inp.value = ''; renderInbox();
-}
-function startAudioCall() {
-if (!document.getElementById('set-calls').checked) return alert('Audio calls are disabled in Settings.');
-document.getElementById('call-banner').classList.remove('hidden');
-  }
-  function endAudioCall() { document.getElementById('call-banner').classList.add('hidden'); }
-function changeProfilePhoto(inp) {
-const f = inp.files[0]; if (!f) return;
-const r = new FileReader();
-r.onload = e => { currentUser.avatar = e.target.result; localStorage.setItem('zora_user', JSON.stringify(currentUser)); refreshAppUI(); };
-r.readAsDataURL(f);
-}
-function saveProfileEdits() {
-const n = document.getElementById('edit-name').value.trim();
-const b = document.getElementById('edit-bio').value.trim();
-if (n) currentUser.name = n; if (b) currentUser.bio = b;
-localStorage.setItem('zora_user', JSON.stringify(currentUser));
-closeModal('settings-modal'); refreshAppUI();
-}
-function deleteAccountForever() {
-if (confirm('Permanently delete your account? You can create a new one anytime.')) {
-localStorage.removeItem('zora_user'); location.reload();
-}
-  
-  function refreshAppUI() {
-if (!currentUser) return;
-document.getElementById('auth-screen').classList.add('hidden');
-document.getElementById('prof-username').innerText = currentUser.username;
-document.getElementById('prof-name-badge').innerHTML = currentUser.name + ' ' + getBadgeHtml(currentUser.role);
-document.getElementById('prof-bio').innerText = currentUser.bio || '';
-if (currentUser.avatar) document.getElementById('prof-avatar').src = currentUser.avatar;
-if (currentUser.role === 'owner') document.getElementById('prof-ring').classList.add('founder-ring');
-document.getElementById('prof-followers').innerText = currentUser.followers >= 1000 ? (currentUser.followers / 1000).toFixed(1) + 'K' : currentUser.followers;
-document.getElementById('prof-likes').innerText = currentUser.likes >= 1000 ? (currentUser.likes / 1000).toFixed(1) + 'K' : currentUser.likes;
-const myVideos = posts.filter(p => p.username === currentUser.username);
-document.getElementById('prof-videos-grid').innerHTML = myVideos.map(v =>  <div class="zora-grad" style="aspect-ratio:3/4;border-radius:10px;padding:6px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;font-weight:700;"> <span>▶ ${v.views}</span> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${v.caption || 'Video'}</span> </div>).join('');
-}
-if (currentUser) { refreshAppUI(); }
-renderFeed();
-            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js").then(async ({ initializeApp }) => {
-              
-      const { getAuth, RecaptchaVerifier, signInWithPhoneNumber, createUserWithEmailAndPassword, sendEmailVerification } = await import("https://www. gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-      
-      const app = initializeApp({
-        apiKey: "AIzaSyDiN-6GpcRin7ezoznWp_OwNQ2n2vAu0rE",
-        authDomain: "zora-official-df321.firebaseapp.com",
-        projectId: "zora-official-df321",
-        storageBucket: "zora-official-df321.firebasestorage.app",
-        messagingSenderId: "1044775696059",
-        appId: "1:1044775696059:web:c40603d7dff29e9cde5b9e"
-      });
-      const auth = getAuth(app);
-
-      // ক্যাপচা বক্স তৈরি
-      const recaptchaDiv = document.createElement('div');
-      recaptchaDiv.id = 'recaptcha-container';
-      document.getElementById('step-1').appendChild(recaptchaDiv);
-
-      window.sendVerifyCode = async function() {
-        const contact = document.getElementById('reg-contact').value.trim();
-        if (!contact) return alert("মোবাইল নাম্বার অথবা জিমেইল দিন!");
-
-        try {
-          if (contact.includes('@')) {
-            // জিমেইল দিয়ে অ্যাকাউন্ট খোলা ও জিমেইলে নক পাঠানো
-            const tempPass = "Zora@" + Math.floor(100000 + Math.random() * 900000);
-            const res = await createUserWithEmailAndPassword(auth, contact, tempPass);
-            await sendEmailVerification(res.user);
-            alert("আপনার জিমেইলে একটি ভেরিফিকেশন লিংক/নক পাঠানো হয়েছে! ইনবক্স চেক করে নিচের বাটনে চাপ দিন।");
-            document.getElementById('step-1').classList.add('hidden');
-            document.getElementById('step-2').classList.remove('hidden');
-            document.getElementById('reg-code').placeholder = "জিমেইল চেক করে Continue চাপুন";
-          } else {
-            // মোবাইল নাম্বারে আসল ৬ সংখ্যার OTP কোড পাঠানো
-            const phone = contact.startsWith('+') ? contact : '+88' + contact;
-            if (!window.recaptchaVerifier) {
-              window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'normal' });
-            }
-            window.confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
-            alert("আপনার মোবাইলে ৬ সংখ্যার কোড পাঠানো হয়েছে!");
-            document.getElementById('step-1').classList.add('hidden');
-            document.getElementById('step-2').classList.remove('hidden');
-            document.getElementById('reg-code').placeholder = "৬ সংখ্যার কোড লিখুন";
-          }
-        } catch (err) {
-          alert("সমস্যা হয়েছে: " + err.message);
-        }
-      };
-
-      window.verifyCodeStep = async function() {
-        const contact = document.getElementById('reg-contact').value.trim();
-        const code = document.getElementById('reg-code').value.trim();
-        try {
-          if (contact.includes('@')) {
-            document.getElementById('step-2').classList.add('hidden');
-            document.getElementById('step-3').classList.remove('hidden');
-          } else {
-            if (!code) return alert("মোবাইলে আসা ৬ সংখ্যার কোডটি দিন!");
-            await window.confirmationResult.confirm(code);
-            document.getElementById('step-2').classList.add('hidden');
-            document.getElementById('step-3').classList.remove('hidden');
-          }
-        } catch (err) {
-          alert("ভুল কোড দিয়েছেন! আবার সঠিক কোড দিন।");
-        }
-      };
-    });
-  
-  
+</script>
+  <script>
+  (function() {
+    const authCard = document.querySelector('#authBox .card');
+    if (authCard && !document.getElementById('countrySelect')) {
+      const sel = document.createElement('select');
+      sel.id = 'countrySelect';
+      sel.className = 'inp';
+      sel.innerHTML = '<option value="Bangladesh">Select Country: Bangladesh</option><option value="USA">United States</option><option value="Korea">South Korea</option><option value="Japan">Japan</option><option value="India">India</option>';
+      authCard.insertBefore(sel, document.getElementById('fnInp'));
+    }
+    const msgs = {
+      Bangladesh: 'অভিনন্দন, আপনার অ্যাপটি সম্পূর্ণভাবে খোলা হয়েছে। নিয়মিত ভিডিও পোস্ট করলে আপনার জন্য এক সপ্তাহের জন্য দারুণ একটি ব্যাজ উঠবে।',
+      USA: 'Congratulations, your app is fully set up! Post videos regularly to earn an awesome weekly badge.',
+      Korea: '축하합니다! 앱 설정이 완료되었습니다. 꾸준히 영상을 올리면 멋진 주간 배지를 받을 수 있습니다.',
+      Japan: 'おめでとうございます！アプリの設定が完了しました。定期的に動画を投稿すると素敵な週間バッジがもらえます。',
+      India: 'बधाई हो, आपका ऐप पूरी तरह खुल गया है! नियमित रूप से वीडियो पोस्ट करने पर आपको एक शानदार वीकली बैज मिलेगा।'
+    };
+    const oldSignup = window.completeSignup;
+    window.completeSignup = function() {
+      if (oldSignup) oldSignup();
+      const c = (document.getElementById('countrySelect') && document.getElementById('countrySelect').value) || 'Bangladesh';
+      const seenKey = 'zora_welcome_seen_' + (currentUser ? currentUser.handle : 'user');
+      if (!localStorage.getItem(seenKey)) {
+        const box = document.createElement('div');
+        box.style = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+        box.innerHTML = `<div style="background:#141422;border:1px solid #00d2ff;border-radius:14px;padding:18px;max-width:340px;text-align:center;color:#fff;"><p style="margin-bottom:14px;line-height:1.5;">${msgs[c] || msgs.USA}</p><button id="zoraOkBtn" style="padding:8px 24px;border:none;border-radius:8px;background:linear-gradient(45deg,#ff007f,#00d2ff);color:#fff;font-weight:bold;cursor:pointer;">OK</button></div>`;
+        document.body.appendChild(box);
+        document.getElementById('zoraOkBtn').onclick = function() { localStorage.setItem(seenKey, '1'); box.remove(); };
+      }
+    };
+  })();
   </script>
+  
 </body>
 </html>
 
