@@ -1,950 +1,969 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZORA</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-  body { background: #090912; color: #fff; padding-bottom: 72px; }
-  .zora-box {
-    width: 72px; height: 72px; border-radius: 20px; margin: 0 auto 10px;
-    background: linear-gradient(145deg, #1b1734, #0d0d1a);
-    box-shadow: 0 0 25px rgba(255,42,110,0.35), 0 0 25px rgba(0,210,255,0.25);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .zora-z {
-    font-size: 40px; font-weight: 900;
-    background: linear-gradient(135deg, #ff2a6d, #ff9f1c, #3a86ff);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .gold-tick { color: #ffd700; font-weight: bold; }
-  .blue-tick { color: #00d2ff; font-weight: bold; }
-  .badge-wk { background: #261942; color: #ff9f1c; padding: 2px 7px; border-radius: 10px; font-size: 11px; }
-  .screen { display: none; padding: 14px; }
-  .screen.active { display: block; }
-  .card { background: #141422; border: 1px solid #26263d; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-  .btn-g { width: 100%; padding: 10px; border: none; border-radius: 10px; color: #fff; font-weight: bold; cursor: pointer; background: linear-gradient(45deg, #ff007f, #ff8a00, #00d2ff); }
-  .inp { width: 100%; padding: 9px; margin-bottom: 8px; border-radius: 8px; border: 1px solid #2e2e48; background: #0e0e18; color: #fff; }
-  .bottombar { position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: #10101b; border-top: 1px solid #24243a; display: flex; justify-content: space-around; align-items: center; }
-  .nav-btn { background: none; border: none; color: #9a9ab8; font-size: 12px; cursor: pointer; }
-  .nav-btn.active { color: #ff2a6d; font-weight: bold; }
-  .plus-btn { width: 42px; height: 32px; border-radius: 10px; border: none; background: linear-gradient(45deg, #00d2ff, #ff007f); color: #fff; font-size: 20px; font-weight: bold; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZORA (Z) — Shimmering Short Video & Safe Social</title>
+  <style>
+    :root {
+      --bg: #07080f;
+      --card: #121626;
+      --card2: #191f36;
+      --line: rgba(255, 255, 255, 0.11);
+      --text: #f7f9ff;
+      --muted: #9da7c7;
+      --pink: #ff2a6d;
+      --cyan: #00d2ff;
+      --gold: #ffd700;
+      --red: #ff3b5c;
+      --green: #00e676;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #17122e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+    .hidden { display: none !important; }
+       * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #17122e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+    .hidden { display: none !important; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 14px; background: rgba(7, 8, 15, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .z-shimmer-logo {
+      position: relative; width: 38px; height: 38px; border-radius: 13px;
+      display: grid; place-items: center; font-weight: 900; font-size: 20px; color: #fff;
+      background: linear-gradient(135deg, var(--pink), #8b5cf6, var(--cyan));
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.45), 0 0 26px rgba(255, 42, 109, 0.35);
+      animation: zPulse 2.6s ease-in-out infinite;
+    }    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #17122e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+    .hidden { display: none !important; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 14px; background: rgba(7, 8, 15, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .z-shimmer-logo {
+      position: relative; width: 38px; height: 38px; border-radius: 13px;
+      display: grid; place-items: center; font-weight: 900; font-size: 20px; color: #fff;
+      background: linear-gradient(135deg, var(--pink), #8b5cf6, var(--cyan));
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.45), 0 0 26px rgba(255, 42, 109, 0.35);
+      animation: zPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes zPulse {
+      0%, 100% { filter: brightness(1); transform: scale(1); }
+      50% { filter: brightness(1.22); transform: scale(1.04); }
+    }
+    .brand-title {
+      font-size: 18px; font-weight: 900; letter-spacing: 1px;
+         }
+    .brand-title {
+      font-size: 18px; font-weight: 900; letter-spacing: 1px;
+      background: linear-gradient(90deg, #fff, var(--cyan), var(--gold), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .pill {
+      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--card2); border: 1px solid var(--line); color: var(--text); cursor: pointer;
+    }
+    .gold-tick {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; color: var(--gold);
+      background: rgba(255, 215, 0, 0.14); border: 1px solid rgba(255, 215, 0, 0.45);
+    }
+    .sovereign-badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; color: #160c00;
+      background: linear-gradient(90deg, #ffd700, #ff9f1c);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+    }
+    .viral-red-tick {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; color: #ff6b81;
+      background: rgba(255, 59, 92, 0.16); border: 1px solid rgba(255, 59, 92, 0.45);
+    }
+    .container { max-width: 700px; margin: 0 auto; padding: 14px; }
+       .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; margin-top: 6px; margin-bottom: 10px;
+      border-radius: 12px; border: 1px solid var(--line); background: var(--card2);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      width: 100%; padding: 11px 14px; border: none; border-radius: 12px;
+      font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 6px;
+    }
+    .btn-shimmer { background: linear-gradient(90deg, var(--pink), #8b5cf6, var(--cyan)); color: #fff; }
+    .btn-cyan { background: var(--cyan); color: #051018; }
+    .btn-green { background: var(--green); color: #05180d; }
+    .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+    .btn-danger { background: #c9184a; color: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+    .chip {
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: var(--card2); border: 1px solid var(--line); color: var(--muted);
+        }    .chip.active { background: rgba(0, 210, 255, 0.16); color: var(--cyan); border-color: var(--cyan); }
+    .post-card {
+      background: var(--card2); border: 1px solid var(--line);
+      border-radius: 15px; padding: 12px; margin-top: 10px;
+    }
+    .pinned-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-top: 8px; }
+    .pinned-item {
+      background: rgba(255, 215, 0, 0.08); border: 1px dashed rgba(255, 215, 0, 0.5);
+      border-radius: 12px; padding: 10px;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      background: rgba(9, 11, 20, 0.96); border-top: 1px solid var(--line); padding: 6px 4px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 5px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .nav-btn.active { color: #fff; }
+    .plus-box {
+      width: 44px; height: 30px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(90deg, var(--pink), var(--cyan)); color: #fff; font-size: 18px; font-weight: 900;
+      box-shadow: 0 0 14px rgba(255, 42, 109, 0.45);
+    }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.75);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+       .modal-panel {
+      width: 100%; max-width: 700px; max-height: 86vh; overflow-y: auto;
+      background: var(--card); border-top-left-radius: 22px; border-top-right-radius: 22px;
+      padding: 16px; border-top: 1px solid var(--line);
+    }
+    .toggle-line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+    }
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 80;
+      background: #172038; color: #fff; border: 1px solid var(--cyan);
+      padding: 9px 14px; border-radius: 12px; font-size: 13px; max-width: 92vw;
+    }
+  </style>
 </head>
 <body>
-    <div id="authBox" class="screen active">
-    <div style="text-align:center;margin-top:20px;">
-      <div class="zora-box"><div class="zora-z">Z</div></div>
-      <h2>Welcome to ZORA</h2>
-      <p style="color:#aaa;font-size:13px;margin-bottom:14px;">Global Short Video & Safe Social Network</p>
-    </div>
-    <div class="card">
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <button onclick="setMethod('Gmail')" class="btn-g" style="padding:8px;">Gmail</button>
-        <button onclick="setMethod('Phone')" class="btn-g" style="padding:8px;">Phone</button>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="z-shimmer-logo">Z</div>
+      <div>
+        <div class="brand-title">ZORA</div>
       </div>
-      <input id="contactInp" class="inp" placeholder="Enter Gmail or Phone number">
-      <input id="codeInp" class="inp" placeholder="Verification Code (e.g. 1234)">
-      <input id="fnInp" class="inp" placeholder="First Name">
-      <input id="lnInp" class="inp" placeholder="Last Name">
-      <input id="unInp" class="inp" placeholder="Username (e.g. @jesmin)">
-      <input id="bioInp" class="inp" placeholder="Bio">
-      <input type="file" id="authPic" accept="image/*" style="margin-bottom:8px;font-size:12px;">
-      <button onclick="completeSignup()" class="btn-g">Continue (or Skip Photo & Finish)</button>
+      <span id="topGoldTick" class="gold-tick hidden">✦ Gold</span>
+      <span id="topUniqueBadge" class="sovereign-badge hidden">👑 Zora Queen</span>
     </div>
-  </div>
-
-  <div id="home" class="screen">
-    <div style="display:flex;gap:6px;margin-bottom:8px;">
-      <input id="searchInp" oninput="runSearch()" class="inp" style="margin:0;flex:1;" placeholder="Search country, video or job...">
-      <button id="btn24" onclick="toggle24h()" style="padding:0 10px;border-radius:8px;border:none;background:#ff8a00;color:#000;font-weight:bold;opacity:0.6;">24h Job</button>
+    <div style="display:flex;gap:7px;align-items:center;">
+      <button type="button" class="pill" id="openAuraBtn">✨ Aura</button>
+      <button type="button" class="pill" id="openVaultBtn">🔐 Vault</button>
+      <button type="button" class="pill" id="openSettingsBtn">⋮</button>
     </div>
-    <div class="card" style="display:flex;justify-content:space-between;font-size:11px;color:#00d2ff;">
-      <span>📌 Pinned: Glow Filter</span>
-      <span>📌 Pinned: Drafts & Vault</span>
-      <span>📌 Pinned: Focus Mode</span>
-    </div>
-    <div id="feed"></div>
-  </div>
+  </header>
+   <div id="toast" class="toast hidden"></div>
 
-  <div id="friends" class="screen">
-    <h3 style="margin-bottom:10px;">Friends & Creators</h3>
-    <div id="friendList"></div>
-  </div>
-    <div id="upload" class="screen">
-    <h3 style="margin-bottom:10px;">Create Post / Job</h3>
-    <div class="card">
-      <select id="postType" class="inp">
-        <option value="video">Short Video / Romantic Clip</option>
-        <option value="job">24h Job Post</option>
-      </select>
-      <select id="postCountry" class="inp">
-        <option value="Bangladesh">Bangladesh</option>
-        <option value="Korea">Korea</option>
-        <option value="USA">USA</option>
-        <option value="Japan">Japan</option>
-      </select>
-      <select id="postFilter" class="inp">
-        <option value="Glow Studio">Filter: Glow Studio</option>
-        <option value="Vintage">Filter: Vintage</option>
-        <option value="Bright Pop">Filter: Bright Pop</option>
-      </select>
-      <input id="postText" class="inp" placeholder="Write caption or job details...">
-      <button onclick="publishPost()" class="btn-g">Publish on ZORA</button>
-    </div>
-  </div>
+  <main class="container">
+    <section id="authCard" class="card">
+      <div class="title">Join or Restore ZORA (Z)</div>
+      <p class="sub">Sign up with Gmail or Phone (1 active account per contact). Restore deleted accounts within 20–30 days.</p>
 
-  <div id="inbox" class="screen">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <h3>Inbox</h3>
-      <button onclick="audioCall()" style="padding:6px 11px;border-radius:50%;border:none;background:#00d2ff;color:#000;font-size:15px;">📞</button>
-    </div>
-    <div style="display:flex;gap:6px;margin-bottom:8px;">
-      <button onclick="setFolder('friends')" class="btn-g" style="padding:6px;font-size:12px;">Friends</button>
-      <button onclick="setFolder('requests')" class="btn-g" style="padding:6px;font-size:12px;">Requests (300/day)</button>
-      <button onclick="setFolder('group')" class="btn-g" style="padding:6px;font-size:12px;">Group</button>
-    </div>
-    <div id="limitInfo" style="font-size:12px;color:#ffd700;margin-bottom:6px;">Non-follow daily messages left: 300/300</div>
-    <div id="chatBox" class="card" style="min-height:160px;"></div>
-    <div style="display:flex;gap:6px;">
-      <input id="msgInp" class="inp" style="margin:0;flex:1;" placeholder="Type message...">
-      <button onclick="sendVoice()" style="padding:8px 10px;border-radius:50%;border:none;background:#7928ca;color:#fff;">🎤</button>
-      <button onclick="sendChat()" style="padding:8px 12px;border-radius:10px;border:none;background:#ff007f;color:#fff;font-weight:bold;">Send</button>
-    </div>
-  </div>
+      <label class="sub">Gmail or Phone Number</label>
+      <input id="contactInp" type="text" placeholder="e.g. jesmin@gmail.com or +8801..." />
 
-  <div id="profile" class="screen">
-    <div class="card" style="text-align:center;">
-      <img id="pfAvatar" src="" alt="Z" style="width:74px;height:74px;border-radius:50%;background:#1e1938;object-fit:cover;display:inline-block;">
-      <h3 id="pfDisplay" style="margin-top:8px;">@zora_owner <span class="gold-tick">✔</span></h3>
-      <p id="pfBioDisplay" style="font-size:13px;color:#bbb;margin:4px 0 8px;">Founder of ZORA</p>
-      <div id="pfBadgeDisplay" class="badge-wk" style="display:inline-block;">🏆 Weekly Top Creator Badge</div>
-      <div style="margin-top:10px;"><input type="file" id="pfEditPic" accept="image/*" onchange="editAvatar()" style="font-size:12px;"></div>
-    </div>
-  </div>
+      <button type="button" class="btn btn-cyan" id="sendOtpBtn">Send 4-Digit Code</button>
+      <label class="sub">Verification Code</label>
+      <input id="codeInp" type="text" maxlength="4" placeholder="4-digit code" />
 
-  <div class="bottombar">
-    <button class="nav-btn active" onclick="goTab('home',this)">Home</button>
-    <button class="nav-btn" onclick="goTab('friends',this)">Friends</button>
-    <button class="plus-btn" onclick="goTab('upload',this)">+</button>
-    <button class="nav-btn" onclick="goTab('inbox',this)">Inbox</button>
-    <button class="nav-btn" onclick="goTab('profile',this)">Profile</button>
-  </div>
-  <script>
-  let method = 'Gmail', only24h = false, folder = 'friends', nonFollowSent = 0;
-  const ownerHandle = '@jesmin_zora';
-  const blockedWords = ['sex', 'nude', 'xxx', 'fuck', 'bitch', 'magi', 'khanki', 'chuda', 'porn'];
-  let currentUser = { name: 'Jesmin Akter', handle: ownerHandle, bio: 'ZORA Owner', isOwner: true, isPopular: false, weeklyBadge: true };
-
-  let posts = [
-    { user: '@jesmin_zora', tick: 'gold', badge: 'Weekly #1', country: 'Bangladesh', type: 'video', filter: 'Glow Studio', text: 'Welcome to ZORA official launch! ✨', time: Date.now() - 1800000, comments: [] },
-    { user: '@minho_kr', tick: 'blue', badge: 'Weekly Top 100', country: 'Korea', type: 'video', filter: 'Bright Pop', text: 'Sweet romantic Seoul evening song', time: Date.now() - 5400000, comments: [] },
-    { user: '@alex_usa', tick: 'blue', badge: 'Weekly Top 100', country: 'USA', type: 'job', filter: 'Vintage', text: 'Hiring short video editor for 24h project', time: Date.now() - 7200000, comments: [] }
-  ];
-
-  const users = [
-    { name: '@jesmin_zora', country: 'Bangladesh', mutual: true, tick: 'gold', badge: 'Owner' },
-    { name: '@minho_kr', country: 'Korea', mutual: true, tick: 'blue', badge: 'Weekly Top' },
-    { name: '@hana_jp', country: 'Japan', mutual: false, tick: 'none', badge: 'Rising' }
-  ];
-
-  function tickHtml(t) {
-    if (t === 'gold' || currentUser.handle === ownerHandle && t === 'gold') return '<span class="gold-tick">✔</span>';
-    if (t === 'blue') return '<span class="blue-tick">✔</span>';
-    return '';
-  }
-
-  function setMethod(m) { method = m; document.getElementById('contactInp').placeholder = 'Enter ' + m; }
-
-  function completeSignup() {
-    const un = (document.getElementById('unInp').value.trim() || '@zora_user');
-    const cleanUn = un.startsWith('@') ? un : '@' + un;
-    const isOwner = cleanUn.toLowerCase() === ownerHandle;
-    const popularNames = ['bts', 'neymar', 'messi', 'ronaldo', 'viral'];
-    const isPopular = !isOwner && popularNames.some(k => cleanUn.toLowerCase().includes(k));
-    currentUser = {
-      name: document.getElementById('fnInp').value.trim() || 'ZORA User',
-      handle: cleanUn,
-      bio: document.getElementById('bioInp').value.trim() || 'Exploring ZORA',
-      isOwner, isPopular, weeklyBadge: true
-    };
-    const file = document.getElementById('authPic').files[0];
-    if (file) document.getElementById('pfAvatar').src = URL.createObjectURL(file);
-    updateProfileUI();
-    document.getElementById('authBox').classList.remove('active');
-    goTab('home', document.querySelectorAll('.nav-btn')[0]);
-  }
-
-  function updateProfileUI() {
-    const t = currentUser.isOwner ? '<span class="gold-tick">✔</span>' : (currentUser.isPopular ? '<span class="blue-tick">✔</span>' : '');
-    document.getElementById('pfDisplay').innerHTML = `${currentUser.handle} ${t}`;
-    document.getElementById('pfBioDisplay').innerText = currentUser.bio;
-    document.getElementById('pfBadgeDisplay').innerText = currentUser.weeklyBadge ? '🏅 Weekly Top/Rising Badge Active' : '';
-  }
-
-  function goTab(id, btn) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-  }
-
-  function toggle24h() {
-    only24h = !only24h;
-    document.getElementById('btn24').style.opacity = only24h ? '1' : '0.6';
-    runSearch();
-  }
-
-  function renderFeed(list) {
-    const feed = document.getElementById('feed');
-    feed.innerHTML = '';
-    list.forEach((p, i) => {
-      feed.innerHTML += `<div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b>${p.user} ${tickHtml(p.tick)} <span style="font-size:11px;color:#999;">(${p.country})</span></b>
-          <span class="badge-wk">${p.badge}</span>
+      <div class="grid-2">
+        <div>
+          <label class="sub">First Name</label>
+          <input id="firstInp" type="text" placeholder="First name" />
         </div>
-        <div style="font-size:11px;color:#00d2ff;margin-top:2px;">${p.type.toUpperCase()} • ${p.filter}</div>
-        <p style="margin:7px 0;">${p.text}</p>
-        <div style="display:flex;gap:6px;">
-          <input id="cm_${i}" class="inp" style="margin:0;flex:1;" placeholder="Add comment...">
-          <button onclick="addComment(${i})" style="padding:0 12px;border:none;border-radius:8px;background:#ff007f;color:#fff;">Post</button>
-        </div>
-        <div style="font-size:12px;color:#ccc;margin-top:6px;">${p.comments.join('<br>')}</div>
-      </div>`;
-    });
-  }
-
-  function addComment(i) {
-    const inp = document.getElementById('cm_' + i);
-    const val = inp.value.trim();
-    if (!val) return;
-    if (blockedWords.some(w => val.toLowerCase().includes(w))) {
-      alert('Explicit or abusive words are blocked on ZORA. Romantic/friendly comments are allowed.');
-      return;
-    }
-    posts[i].comments.push(`${currentUser.handle}: ${val}`);
-    inp.value = '';
-    renderFeed(posts);
-  }
-
-  function runSearch() {
-    const q = document.getElementById('searchInp').value.toLowerCase().trim();
-    const now = Date.now();
-    const res = posts.filter(p => {
-      const match = !q || p.country.toLowerCase().includes(q) || p.text.toLowerCase().includes(q) || p.user.toLowerCase().includes(q);
-      const ok24 = !only24h || (p.type === 'job' && (now - p.time) <= 86400000);
-      return match && ok24;
-    });
-    renderFeed(res);
-  }
-
-  function publishPost() {
-    const txt = document.getElementById('postText').value.trim();
-    if (!txt) return;
-    if (blockedWords.some(w => txt.toLowerCase().includes(w))) {
-      alert('Explicit content is blocked on ZORA. Romantic & creative posts are allowed.');
-      return;
-    }
-    posts.unshift({
-      user: currentUser.handle,
-      tick: currentUser.isOwner ? 'gold' : (currentUser.isPopular ? 'blue' : 'none'),
-      badge: 'Weekly Rising',
-      country: document.getElementById('postCountry').value,
-      type: document.getElementById('postType').value,
-      filter: document.getElementById('postFilter').value,
-      text: txt, time: Date.now(), comments: []
-    });
-    document.getElementById('postText').value = '';
-    renderFeed(posts);
-    goTab('home', document.querySelectorAll('.nav-btn')[0]);
-  }
-
-  function renderFriends() {
-    const fl = document.getElementById('friendList');
-    fl.innerHTML = '';
-    users.forEach(u => {
-      fl.innerHTML += `<div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-        <div><b>${u.name} ${tickHtml(u.tick)}</b> <span style="font-size:12px;color:#aaa;">(${u.country})</span><div style="font-size:11px;color:#ff9f1c;">${u.badge}</div></div>
-        <button onclick="goTab('inbox',document.querySelectorAll('.nav-btn')[3]);setFolder('${u.mutual ? 'friends' : 'requests'}')" style="padding:6px 10px;border:none;border-radius:8px;background:#00d2ff;color:#000;font-weight:bold;">Chat</button>
-      </div>`;
-    });
-  }
-
-  function setFolder(f) {
-    folder = f;
-    const labels = { friends: 'Mutual Friends Chat (Unlimited)', requests: 'Non-Follow / Client Requests (300/day limit)', group: 'Group Chat Room' };
-    document.getElementById('chatBox').innerHTML = `<div style="color:#00d2ff;font-size:12px;margin-bottom:6px;">${labels[f]}</div>`;
-  }
-
-  function sendChat() {
-    const m = document.getElementById('msgInp');
-    const txt = m.value.trim();
-    if (!txt) return;
-    if (folder === 'requests') {
-      if (nonFollowSent >= 300) { alert('Daily 300 non-follow message limit reached. Resets tomorrow.'); return; }
-      nonFollowSent++;
-      document.getElementById('limitInfo').innerText = `Non-follow daily messages left: ${300 - nonFollowSent}/300`;
-    }
-    document.getElementById('chatBox').innerHTML += `<div><b>You:</b> ${txt}</div>`;
-    m.value = '';
-  }
-
-  function sendVoice() { document.getElementById('chatBox').innerHTML += `<div>🎤 Voice message sent</div>`; }
-  function audioCall() { alert('Starting ZORA Audio Call...'); }
-  function editAvatar() {
-    const f = document.getElementById('pfEditPic').files[0];
-    if (f) document.getElementById('pfAvatar').src = URL.createObjectURL(f);
-  }
-
-  renderFeed(posts);
-  renderFriends();
-  setFolder('friends');
-  <div id="moreHub" class="screen">
-    <h3 style="margin-bottom:10px;">ZORA All Options (TikTok • IG • FB)</h3>
-    <div class="card">
-      <b>🎬 TikTok Studio & Video Controls</b>
-      <div style="margin-top:8px;font-size:13px;">
-        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> Beauty & AR Face Filter</label>
-        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> Speed (0.3x–3x), Timer & Sound</label>
-        <label style="display:block;margin-bottom:5px;"><input type="checkbox"> Allow Duet, Stitch & Download</label>
-        <button onclick="saveDraftNote()" class="btn-g" style="padding:7px;margin-top:4px;">Save to Drafts</button>
-      </div>
-    </div>
-    <div class="card">
-      <b>📸 Instagram & 📘 Facebook Controls</b>
-      <div style="margin-top:8px;font-size:13px;">
-        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> 24h Story & Close Friends</label>
-        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> Pin Top Post on Profile</label>
-        <label style="display:block;margin-bottom:5px;"><input type="checkbox"> Hide Like & View Counts</label>
-        <label style="display:block;margin-bottom:5px;"><input type="checkbox" checked> Online Activity Status & Focus Mode</label>
-        <input id="mbTarget" class="inp" style="margin-top:6px;" placeholder="Username to Mute / Restrict / Block...">
-        <div style="display:flex;gap:6px;">
-          <button onclick="applySafety('Muted')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#7928ca;color:#fff;">Mute</button>
-          <button onclick="applySafety('Restricted')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#ff8a00;color:#000;font-weight:bold;">Restrict</button>
-          <button onclick="applySafety('Blocked')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#ff2a6d;color:#fff;">Block</button>
+        <div>
+          <label class="sub">Last Name</label>
+          <input id="lastInp" type="text" placeholder="Last name" />
         </div>
       </div>
-    </div>
-    <div class="card">
-      <b>🔒 Account Privacy & Saved Vault</b>
-      <div style="margin-top:8px;font-size:13px;">
-        <select id="privMode" class="inp"><option>Public Account</option><option>Private Account</option></select>
-        <select id="cmtPerm" class="inp"><option>Comments: Everyone</option><option>Comments: Followers Only</option><option>Comments: Off</option></select>
-        <button onclick="unsendLastChat()" style="width:100%;padding:7px;border:none;border-radius:8px;background:#00d2ff;color:#000;font-weight:bold;">Unsend Last Inbox Message</button>
-        <div id="vaultList" style="margin-top:8px;color:#ffd700;font-size:12px;">Saved Vault: Ready</div>
+
+      <label class="sub">Username (@handle)</label>
+      <input id="handleInp" type="text" placeholder="e.g. jesmin_zora, zora_official, zohra_official" />
+           <label class="sub">Select Country (Worldwide)</label>
+      <select id="countrySel"></select>
+
+      <label class="sub">Profile Photo (Optional — skip or add later)</label>
+      <input id="avatarInp" type="file" accept="image/*" />
+
+      <button type="button" class="btn btn-shimmer" id="continueBtn">Continue (or Skip Photo & Enter ZORA)</button>
+    </section>
+
+    <section id="mainApp" class="hidden">
+      <div id="tab-home">
+        <div class="card">
+          <div class="title">Global & Local Feed • Moods • 24h Jobs</div>
+          <div class="grid-2">
+            <select id="filterCountry"></select>
+            <select id="filterSize">
+              <option value="all">All Creators (Small & Big)</option>
+              <option value="small">Small Accounts (&lt; 10k)</option>
+              <option value="big">Big / Viral Accounts (≥ 10k)</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <select id="filterTime">
+              <option value="any">Any Time</option>
+              <option value="1h">Last 1 Hour</option>
+              <option value="24h">Last 24 Hours</option>
+            </select>
+            <input id="searchInp" type="text" placeholder="Search country, video, 24h job..." />
+          </div>
+                   <div class="chips" id="moodFilterChips">
+            <span class="chip active" data-mood="all">All</span>
+            <span class="chip" data-mood="Romantic">Romantic</span>
+            <span class="chip" data-mood="24h Job">24h Job & Skill</span>
+            <span class="chip" data-mood="Clean">Clean & Vibes</span>
+          </div>
+        </div>
+        <div id="feedContainer"></div>
       </div>
+
+      <div id="tab-friends" class="hidden">
+        <div class="card">
+          <div class="title">Friends & Creators by Country</div>
+          <p class="sub">Discover small & big creators worldwide and match skills.</p>
+          <div id="friendsContainer" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div id="tab-create" class="hidden">
+        <div class="card">
+          <div class="title">Create Post / Short Video</div>
+          <p class="sub">Clean & romantic posts allowed. Explicit open media or public abusive words are blocked.</p>
+          <input id="postTitleInp" type="text" placeholder="Title or Skill (e.g. 24h Editor Wanted, Romantic Reel)" />
+          <textarea id="postCaptionInp" placeholder="Write caption..."></textarea>
+          <div class="grid-2">
+            <select id="postMoodSel">
+              <option value="Clean">Clean & Vibes</option>
+                           <option value="Romantic">Romantic</option>
+              <option value="24h Job">24h Job & Skill</option>
+            </select>
+            <select id="postCountrySel"></select>
+          </div>
+          <button type="button" class="btn btn-shimmer" id="publishBtn">Publish to ZORA</button>
+        </div>
+      </div>
+
+      <div id="tab-inbox" class="hidden">
+        <div class="card">
+          <div class="title">Inbox, Voice, Audio Call & Daily Limit</div>
+          <p id="inboxStatusTxt" class="sub"></p>
+          <select id="peerSel"></select>
+          <div class="grid-2">
+            <button type="button" class="btn btn-ghost" id="callBtn">📞 Audio Call</button>
+            <button type="button" class="btn btn-ghost" id="voiceBtn">🎙️ Voice Note</button>
+          </div>
+          <input id="msgInp" type="text" placeholder="Send message (up to 2 new people/day limit)..." />
+          <button type="button" class="btn btn-cyan" id="sendMsgBtn">Send Message</button>
+          <div id="msgList" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div id="tab-profile" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div style="display:flex;gap:12px;align-items:center;">
+                           <img id="profAvatar" src="" alt="Profile" style="width:60px;height:60px;border-radius:50%;object-fit:cover;background:#222;" />
+              <div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                  <strong id="profFullName">Zora Creator</strong>
+                  <span id="profGoldTick" class="gold-tick hidden">✦ Gold</span>
+                  <span id="profUniqueBadge" class="sovereign-badge hidden">👑 Zora Queen</span>
+                  <span id="profRedTick" class="viral-red-tick hidden">🔴 Viral</span>
+                </div>
+                <div id="profHandleTxt" class="sub">@zora_official</div>
+                <div id="profMetaTxt" class="sub">Bangladesh • Clean Trust: 99/100</div>
+              </div>
+            </div>
+            <button type="button" class="pill" id="profMenuBtn">☰ Settings</button>
+          </div>
+          <p id="profBioTxt" class="sub" style="margin-top:10px;">Shimmering ZORA profile & custom view.</p>
+        </div>
+
+        <div class="card">
+          <div class="title">📌 Top 3 Pinned Videos</div>
+          <div id="pinnedGrid" class="pinned-row"></div>
+        </div>
+
+        <div class="card">
+          <div class="title">Edit Name, Username, View & Bio</div>
+          <div class="grid-2">
+            <input id="editFirstInp" type="text" placeholder="First Name" />
+            <input id="editLastInp" type="text" placeholder="Last Name" />
+          </div>
+          <input id="editHandleInp" type="text" placeholder="Username (e.g. jesmin_zora)" />
+          <input id="editBioInp" type="text" placeholder="Bio / View..." />
+                   <label class="sub">Update Profile Photo</label>
+          <input id="editAvatarInp" type="file" accept="image/*" />
+          <button type="button" class="btn btn-green" id="saveProfBtn">Save Profile</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav hidden" id="bottomBar">
+    <button type="button" class="nav-btn active" data-tab="home">🏠<span>Home</span></button>
+    <button type="button" class="nav-btn" data-tab="friends">👥<span>Friends</span></button>
+    <button type="button" class="nav-btn" data-tab="create"><span class="plus-box">+</span><span>Create</span></button>
+    <button type="button" class="nav-btn" data-tab="inbox">💬<span>Inbox</span></button>
+    <button type="button" class="nav-btn" data-tab="profile">👤<span>Profile</span></button>
+  </nav>
+
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="title" style="margin:0;">ZORA Settings & Privacy</div>
+        <button type="button" class="pill" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="toggle-line"><span>Allow Video Downloads</span><input type="checkbox" id="optDownload" checked style="width:auto;margin:0;" /></div>
+      <div class="toggle-line"><span>Allow Audio Calls</span><input type="checkbox" id="optAudio" checked style="width:auto;margin:0;" /></div>
+      <div class="toggle-line"><span>Allow Voice Messages</span><input type="checkbox" id="optVoice" checked style="width:auto;margin:0;" /></div>
+      <div class="toggle-line"><span>Allow Inbox Messages</span><input type="checkbox" id="optInbox" checked style="width:auto;margin:0;" /></div>
+      <div class="toggle-line"><span>Approve First Message From New Users</span><input type="checkbox" id="optApprove" checked style="width:auto;margin:0;" /></div>
+           <div class="toggle-line"><span>Allow Duets</span><input type="checkbox" id="optDuet" checked style="width:auto;margin:0;" /></div>
+      <div class="toggle-line"><span>Allow Commenting</span><input type="checkbox" id="optComment" checked style="width:auto;margin:0;" /></div>
+      <div class="toggle-line"><span>Who Can View Liked Videos</span>
+        <select id="optLikesView" style="width:auto;margin:0;">
+          <option value="everyone">Everyone</option>
+          <option value="friends">Friends Only</option>
+          <option value="only_me">Only Me</option>
+        </select>
+      </div>
+      <div class="toggle-line"><span>Hide Watch History / Activity Status</span><input type="checkbox" id="optHideActivity" style="width:auto;margin:0;" /></div>
+      <div class="toggle-line"><span>Show Public Follower & Following List</span><input type="checkbox" id="optShowFollows" checked style="width:auto;margin:0;" /></div>
+      <div class="toggle-line"><span>Allow Small-Account Creator Boost</span><input type="checkbox" id="optBoost" checked style="width:auto;margin:0;" /></div>
+
+      <button type="button" class="btn btn-cyan" id="saveSettingsBtn">Save Privacy Settings</button>
+      <button type="button" class="btn btn-ghost" id="tempDeactivateBtn">Temporary Deactivate Account</button>
+      <button type="button" class="btn btn-danger" id="deleteAccBtn">Delete Account (20–30 Day Restore)</button>
     </div>
   </div>
-    <script>
-  function saveDraftNote() {
-    const t = document.getElementById('postText') ? document.getElementById('postText').value.trim() : '';
-    const v = document.getElementById('vaultList');
-    if (v) v.innerHTML += `<div>📌 Draft/Saved: ${t || 'Video & Filter Preset'}</div>`;
-    alert('Saved to Drafts & Vault!');
-  }
-  function applySafety(act) {
-    const u = document.getElementById('mbTarget').value.trim() || '@user';
-    const v = document.getElementById('vaultList');
-    if (v) v.innerHTML += `<div>🛡️ ${act}: ${u}</div>`;
-    alert(`${act} applied to ${u}`);
-    document.getElementById('mbTarget').value = '';
-  }
-  function unsendLastChat() {
-    const box = document.getElementById('chatBox');
-    if (box && box.lastElementChild && box.children.length > 1) {
-      box.removeChild(box.lastElementChild);
-      alert('Last message unsent.');
-    }
-  }
-  const bar = document.querySelector('.bottombar');
-  if (bar && !document.getElementById('moreNavBtn')) {
-    const b = document.createElement('button');
-    b.id = 'moreNavBtn';
-    b.className = 'nav-btn';
-    b.innerText = 'More';
-    b.onclick = function() { goTab('moreHub', this); };
-    bar.appendChild(b);
-  }
-</script>
-  <script>
-  (function() {
-    const authCard = document.querySelector('#authBox .card');
-    if (authCard && !document.getElementById('countrySelect')) {
-      const sel = document.createElement('select');
-      sel.id = 'countrySelect';
-      sel.className = 'inp';
-      sel.innerHTML = '<option value="Bangladesh">Select Country: Bangladesh</option><option value="USA">United States</option><option value="Korea">South Korea</option><option value="Japan">Japan</option><option value="India">India</option>';
-      authCard.insertBefore(sel, document.getElementById('fnInp'));
-    }
-    const msgs = {
-      Bangladesh: 'অভিনন্দন, আপনার অ্যাপটি সম্পূর্ণভাবে খোলা হয়েছে। নিয়মিত ভিডিও পোস্ট করলে আপনার জন্য এক সপ্তাহের জন্য দারুণ একটি ব্যাজ উঠবে।',
-      USA: 'Congratulations, your app is fully set up! Post videos regularly to earn an awesome weekly badge.',
-      Korea: '축하합니다! 앱 설정이 완료되었습니다. 꾸준히 영상을 올리면 멋진 주간 배지를 받을 수 있습니다.',
-      Japan: 'おめでとうございます！アプリの設定が完了しました。定期的に動画を投稿すると素敵な週間バッジがもらえます。',
-      India: 'बधाई हो, आपका ऐप पूरी तरह खुल गया है! नियमित रूप से वीडियो पोस्ट करने पर आपको एक शानदार वीकली बैज मिलेगा।'
-    };
-    const oldSignup = window.completeSignup;
-    window.completeSignup = function() {
-      if (oldSignup) oldSignup();
-      const c = (document.getElementById('countrySelect') && document.getElementById('countrySelect').value) || 'Bangladesh';
-      const seenKey = 'zora_welcome_seen_' + (currentUser ? currentUser.handle : 'user');
-      if (!localStorage.getItem(seenKey)) {
-        const box = document.createElement('div');
-        box.style = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
-        box.innerHTML = `<div style="background:#141422;border:1px solid #00d2ff;border-radius:14px;padding:18px;max-width:340px;text-align:center;color:#fff;"><p style="margin-bottom:14px;line-height:1.5;">${msgs[c] || msgs.USA}</p><button id="zoraOkBtn" style="padding:8px 24px;border:none;border-radius:8px;background:linear-gradient(45deg,#ff007f,#00d2ff);color:#fff;font-weight:bold;cursor:pointer;">OK</button></div>`;
-        document.body.appendChild(box);
-        document.getElementById('zoraOkBtn').onclick = function() { localStorage.setItem(seenKey, '1'); box.remove(); };
-      }
-    };
-  })();
-  </script>
-  <script>
-  (function() {
-    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-    const goldHandles = ['jesmin_zora', 'zora_official', 'zohra_official'];
-    let generatedOtp = '';
 
-    function cleanHandle(h) {
-      return (h || '').trim().toLowerCase().replace(/^@+/, '').replace(/\s+/g, '_');
-    }
-
-    function hasGoldBadge(h) {
-      return goldHandles.includes(cleanHandle(h));
-    }
-
-    function getAccounts() {
-      const accs = JSON.parse(localStorage.getItem('zora_accounts_v2') || '{}');
-      const now = Date.now();
-      let changed = false;
-
-      Object.keys(accs).forEach(key => {
-        const item = accs[key];
-        if (item && item.pendingDeleteAt && now >= item.pendingDeleteAt) {
-          delete accs[key];
-          changed = true;
-        }
-      });
-
-      if (changed) {
-        localStorage.setItem('zora_accounts_v2', JSON.stringify(accs));
-      }
-      return accs;
-    }
-
-    function saveAccounts(accs) {
-      localStorage.setItem('zora_accounts_v2', JSON.stringify(accs));
-    }
-
-    const authCard = document.querySelector('#authBox .card');
-    if (authCard && !document.getElementById('sendOtpBtn')) {
-      const contactInp = document.getElementById('contactInp');
-      const codeInp = document.getElementById('codeInp');
-      if (contactInp && codeInp) {
-        const btn = document.createElement('button');
-        btn.id = 'sendOtpBtn';
-        btn.type = 'button';
-        btn.innerText = 'Send Verification Code';
-        btn.style = 'width:100%;padding:8px;margin-bottom:8px;border:none;border-radius:8px;background:#00d2ff;color:#000;font-weight:bold;cursor:pointer;';
-        btn.onclick = function() {
-          const val = contactInp.value.trim().toLowerCase();
-          if (!val) return alert('Please enter Gmail or Phone number first.');
-          const accs = getAccounts();
-          const existing = accs[val];
-          if (existing && !existing.pendingDeleteAt) {
-            return alert('This Gmail or Phone number already has an active account.');
-          }
-          generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
-          codeInp.value = generatedOtp;
-          alert('Verification Code: ' + generatedOtp);
-        };
-        codeInp.parentNode.insertBefore(btn, codeInp);
-      }
-    }
-
-    const prevSignup = window.completeSignup;
-    window.completeSignup = function() {
-      const contactInp = document.getElementById('contactInp');
-      const codeInp = document.getElementById('codeInp');
-      const uInp = document.getElementById('unInp');
-      const bioInp = document.getElementById('bioInp');
-
-      const contactVal = contactInp ? contactInp.value.trim().toLowerCase() : '';
-      const codeVal = codeInp ? codeInp.value.trim() : '';
-
-      if (generatedOtp && codeVal !== generatedOtp) {
-        return alert('Invalid verification code!');
-      }
-
-      const accs = getAccounts();
-      const now = Date.now();
-      let restoring = null;
-
-      if (contactVal && accs[contactVal]) {
-        const existing = accs[contactVal];
-        if (existing.pendingDeleteAt && now < existing.pendingDeleteAt) {
-          restoring = existing;
-          existing.pendingDeleteAt = null;
-          existing.deactivated = false;
-          saveAccounts(accs);
-          alert('Welcome back! Your account has been restored within the 30-day window.');
-        } else if (!existing.pendingDeleteAt) {
-          return alert('This number or Gmail already has an active account. Delete it permanently first to open a new one.');
-        }
-      }
-
-      if (prevSignup) prevSignup();
-
-      const rawHandle = restoring ? cleanHandle(restoring.handle) : (cleanHandle(uInp && uInp.value) || 'jesmin_zora');
-      if (window.currentUser) {
-        window.currentUser.handle = '@' + rawHandle;
-        window.currentUser.goldVerified = hasGoldBadge(rawHandle);
-        if (restoring && restoring.bio) window.currentUser.bio = restoring.bio;
-        if (restoring && restoring.avatar) window.currentUser.avatar = restoring.avatar;
-      }
-
-      if (contactVal) {
-        accs[contactVal] = {
-          handle: '@' + rawHandle,
-          bio: (window.currentUser && window.currentUser.bio) || (bioInp && bioInp.value.trim()) || '',
-          avatar: (window.currentUser && window.currentUser.avatar) || '',
-          pendingDeleteAt: null,
-          deactivated: false
-        };
-        saveAccounts(accs);
-      }
-
-      renderProfileManager(contactVal);
-    };
-
-    function renderProfileManager(activeContact) {
-      const profScreen = document.getElementById('profileScreen') || document.getElementById('profileTab') || document.querySelector('[id*="profile"]');
-      if (!profScreen || document.getElementById('zoraAccountManager')) return;
-
-      const panel = document.createElement('div');
-      panel.id = 'zoraAccountManager';
-      panel.className = 'card';
-      panel.style.marginTop = '12px';
-      panel.innerHTML = `
-        <b>⚙️ Profile & 30-Day Account Delete</b>
-        <div style="margin-top:8px;font-size:13px;">
-          <input id="editHandleInp" class="inp" placeholder="New Username (e.g. zora_official, zohra_official, jesmin_zora)">
-          <input id="editBioInp" class="inp" placeholder="Update Bio...">
-          <label style="display:block;margin-bottom:6px;">Change Profile Photo: <input id="editAvatarInp" type="file" accept="image/*"></label>
-          <button type="button" id="saveProfileEditBtn" class="btn-g" style="width:100%;padding:7px;margin-bottom:8px;">Save Profile Changes</button>
-          <div id="goldBadgeStatus" style="margin-bottom:8px;color:#ffd700;font-size:12px;"></div>
-          <button type="button" id="permDelete30Btn" style="width:100%;padding:8px;border:none;border-radius:8px;background:#ff2a6d;color:#fff;font-weight:bold;cursor:pointer;">Request Permanent Delete (30 Days)</button>
-        </div>
-      `;
-      profScreen.appendChild(panel);
-
-      document.getElementById('saveProfileEditBtn').onclick = function() {
-        const newH = cleanHandle(document.getElementById('editHandleInp').value);
-        const newB = document.getElementById('editBioInp').value.trim();
-        const fileEl = document.getElementById('editAvatarInp');
-        const cKey = activeContact || ((document.getElementById('contactInp') && document.getElementById('contactInp').value.trim().toLowerCase()) || '');
-        const accs = getAccounts();
-
-        if (newH && window.currentUser) {
-          window.currentUser.handle = '@' + newH;
-          window.currentUser.goldVerified = hasGoldBadge(newH);
-        }
-        if (newB && window.currentUser) {
-          window.currentUser.bio = newB;
-        }
-
-        const finishSave = function() {
-          const curH = window.currentUser ? window.currentUser.handle : '@zora_official';
-          const isGold = hasGoldBadge(curH);
-          document.getElementById('goldBadgeStatus').innerText = isGold
-            ? '🥇 Gold Verified Badge Active for ' + curH
-            : 'Updated handle: ' + curH;
-
-          document.querySelectorAll('#profHandle, .user-handle').forEach(el => {
-            el.innerHTML = curH + (isGold ? ' <span style="color:#ffd700;">✔</span>' : '');
-          });
-          if (newB) {
-            document.querySelectorAll('#profBio, .user-bio').forEach(el => { el.innerText = newB; });
-          }
-          if (cKey && accs[cKey]) {
-            accs[cKey].handle = curH;
-            if (window.currentUser) {
-              accs[cKey].bio = window.currentUser.bio || '';
-              accs[cKey].avatar = window.currentUser.avatar || '';
-            }
-            saveAccounts(accs);
-          }
-          alert('Profile saved!');
-        };
-
-        if (fileEl && fileEl.files && fileEl.files[0]) {
-          const reader = new FileReader();
-          reader.onload = function(ev) {
-            if (window.currentUser) window.currentUser.avatar = ev.target.result;
-            document.querySelectorAll('img[id*="av"], .avatar-img, #profAvatar').forEach(img => {
-              img.src = ev.target.result;
-            });
-            finishSave();
-          };
-          reader.readAsDataURL(fileEl.files[0]);
-        } else {
-          finishSave();
-        }
-      };
-
-      document.getElementById('permDelete30Btn').onclick = function() {
-        if (!confirm('Start 30-day permanent deletion? Logging in within 30 days restores this account; after 30 days the number can open a new account.')) return;
-        const cKey = activeContact || ((document.getElementById('contactInp') && document.getElementById('contactInp').value.trim().toLowerCase()) || '');
-        const accs = getAccounts();
-        if (cKey) {
-          accs[cKey] = Object.assign(accs[cKey] || {}, {
-            pendingDeleteAt: Date.now() + THIRTY_DAYS_MS
-          });
-          saveAccounts(accs);
-        }
-        alert('30-day permanent deletion started. Log in within 30 days to restore.');
-        location.reload();
-      };
-    }
-
-    setTimeout(() => renderProfileManager(''), 500);
-  })();
-  </script>
- <script>
-  (function() {
-    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-    const goldHandles = ['jesmin_zora', 'zora_official', 'zohra_official'];
-    const allCountries = [
-      'Bangladesh', 'United States', 'United Kingdom', 'Canada', 'Australia',
-      'India', 'Pakistan', 'Nepal', 'Bhutan', 'Sri Lanka', 'Maldives',
-      'South Korea', 'Japan', 'China', 'Singapore', 'Malaysia', 'Thailand',
-      'Indonesia', 'Vietnam', 'Philippines', 'Hong Kong', 'Taiwan',
-      'Saudi Arabia', 'United Arab Emirates', 'Qatar', 'Kuwait', 'Oman', 'Bahrain',
-      'Turkey', 'Egypt', 'Jordan', 'Lebanon', 'Iraq', 'Iran', 'Israel',
-      'Germany', 'France', 'Italy', 'Spain', 'Portugal', 'Netherlands',
-      'Belgium', 'Switzerland', 'Austria', 'Sweden', 'Norway', 'Denmark',
-      'Finland', 'Poland', 'Greece', 'Ireland', 'Russia', 'Ukraine',
-      'Brazil', 'Argentina', 'Mexico', 'Colombia', 'Chile', 'Peru',
-      'South Africa', 'Nigeria', 'Kenya', 'Ghana', 'Morocco', 'Algeria',
-      'Ethiopia', 'Tanzania', 'Uganda', 'New Zealand', 'Fiji'
+  <div id="extraModal" class="modal-bg hidden">
+    <div class="modal-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div id="extraTitle" class="title" style="margin:0;">ZORA</div>
+        <button type="button" class="pill" id="closeExtraBtn">✕</button>
+      </div>
+      <div id="extraBody"></div>
+    </div>
+  </div>
+   <script>
+    const DB_KEY = 'ZORA_APP_V1';
+    const COUNTRIES = [
+      'Bangladesh', 'India', 'United States', 'United Kingdom', 'Canada',
+      'Saudi Arabia', 'United Arab Emirates', 'Qatar', 'Malaysia', 'Singapore',
+      'Australia', 'Germany', 'France', 'Italy', 'Japan', 'South Korea', 'Global'
     ];
-    let generatedOtp = '';
+    const BAD_WORDS = ['sex', 'nude', 'porn', 'xxx', 'fuck', 'bitch', 'slut', 'whore'];
 
-    function cleanHandle(h) {
-      return (h || '').trim().toLowerCase().replace(/^@+/, '').replace(/\s+/g, '_');
+    function defaultState() {
+      return {
+        currentUser: null,
+        accounts: [],
+        deletedAccounts: [],
+        otpPending: '',
+        activeTab: 'home',
+        mood: 'all',
+        posts: [
+          {
+            id: 'p1', author: 'Zora Official', handle: 'zora_official',
+            country: 'Bangladesh', mood: 'Clean', followers: 24500,
+            title: 'Welcome to ZORA (Z) Shimmer',
+            caption: 'Gold & Sovereign Zora Queen badges active for official ZORA handles!',
+            createdAt: Date.now() - 1800000, likes: 320, comments: ['So shiny! ✨']
+          },
+          {
+            id: 'p2', author: 'Nadia Rahman', handle: 'nadia_cuts',
+            country: 'Bangladesh', mood: '24h Job', followers: 1800,
+                       title: '24h Video Editor Needed',
+            caption: 'Short-form reel editor needed within 24 hours. Fair & clean gig.',
+            createdAt: Date.now() - 5400000, likes: 64, comments: ['Interested!']
+          },
+          {
+            id: 'p3', author: 'Aarav Sen', handle: 'aarav_vibes',
+            country: 'India', mood: 'Romantic', followers: 15200,
+            title: 'Evening Sky & Acoustic Notes',
+            caption: 'Soft sunset aesthetic & calm melodies.',
+            createdAt: Date.now() - 1200000, likes: 215, comments: ['Peaceful ❤️']
+          }
+        ],
+        messages: [],
+        dailyNewChats: { date: new Date().toISOString().slice(0, 10), peers: [] },
+        vaultNotes: ['Private ZORA Vault note — safe & personal.'],
+        auraStatus: 'Shimmering Calm ✨'
+      };
     }
 
-    function hasGoldBadge(h) {
-      return goldHandles.includes(cleanHandle(h));
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultState();
+      }
     }
-
-    function getAccounts() {
-      const accs = JSON.parse(localStorage.getItem('zora_accounts_v3') || '{}');
+        function saveState() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+    }
+    function notify(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+    function hasBadWord(txt) {
+      const low = String(txt || '').toLowerCase();
+      return BAD_WORDS.some(w => low.includes(w));
+    }
+    function normHandle(h) {
+      return String(h || '').trim().toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '');
+    }
+    function isSovereignHandle(h) {
+      const n = normHandle(h);
+      return ['zora_official', 'zohra_official', 'jesmin_zora', 'jara_jara_official'].includes(n);
+    }
+    function isGoldHandle(h) {
+      return normHandle(h).includes('zora') || normHandle(h).includes('zohra') || normHandle(h).includes('official');
+    }
+    function fillCountrySelects() {
+      const html = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('countrySel').innerHTML = html;
+      document.getElementById('postCountrySel').innerHTML = html;
+      document.getElementById('filterCountry').innerHTML = `<option value="all">All Countries</option>` + html;
+    }
+        function defaultAvatar(name) {
+      const ch = encodeURIComponent((name || 'Z')[0].toUpperCase());
+      return `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%231d2542"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-size="34" font-family="sans-serif">${ch}</text></svg>`;
+    }
+    function readImageFile(file, cb) {
+      if (!file) return cb(null);
+      const reader = new FileReader();
+      reader.onload = () => cb(reader.result);
+      reader.readAsDataURL(file);
+    }
+    function syncBadges(user) {
+      const n = normHandle(user?.handle);
+      const sov = isSovereignHandle(n);
+      const gold = sov || isGoldHandle(n);
+      const red = (user?.followers || 0) >= 10000;
+      document.getElementById('topGoldTick').classList.toggle('hidden', !gold);
+      document.getElementById('topUniqueBadge').classList.toggle('hidden', !sov);
+      document.getElementById('profGoldTick').classList.toggle('hidden', !gold);
+      document.getElementById('profUniqueBadge').classList.toggle('hidden', !sov);
+      document.getElementById('profRedTick').classList.toggle('hidden', !red);
+    }
+    function getDeletedWithinWindow(contact) {
+      const c = String(contact || '').trim().toLowerCase();
       const now = Date.now();
-      let changed = false;
-
-      Object.keys(accs).forEach(key => {
-        const item = accs[key];
-        if (item && item.pendingDeleteAt && now >= item.pendingDeleteAt) {
-          delete accs[key];
-          changed = true;
-        }
-      });
-
-      if (changed) {
-        localStorage.setItem('zora_accounts_v3', JSON.stringify(accs));
+      return state.deletedAccounts.find(d => d.contact.toLowerCase() === c && now <= d.restoreUntil);
+    }
+    document.getElementById('sendOtpBtn').addEventListener('click', () => {
+      const contact = document.getElementById('contactInp').value.trim();
+           if (!contact) return notify('Gmail অথবা ফোন নম্বর দিন।');
+      const restorable = getDeletedWithinWindow(contact);
+      state.otpPending = String(Math.floor(1000 + Math.random() * 9000));
+      saveState();
+      if (restorable) {
+        notify(`4-digit code: ${state.otpPending} (Deleted account restore available!)`);
+      } else {
+        notify(`4-digit verification code: ${state.otpPending}`);
       }
-      return accs;
-    }
-
-    function saveAccounts(accs) {
-      localStorage.setItem('zora_accounts_v3', JSON.stringify(accs));
-    }
-
-    function populateAllCountries() {
-      const selects = Array.from(document.querySelectorAll('select'));
-      const countrySelect = selects.find(sel => /country|bangladesh|india|japan|korea|states/i.test(sel.innerText || sel.id || sel.name || ''));
-      if (!countrySelect) return;
-
-      const currentVal = countrySelect.value || 'Bangladesh';
-      const existingVals = new Set(Array.from(countrySelect.options).map(o => (o.value || o.text || '').trim()));
-
-      allCountries.forEach(cName => {
-        if (!existingVals.has(cName)) {
-          const opt = document.createElement('option');
-          opt.value = cName;
-          opt.textContent = cName;
-          countrySelect.appendChild(opt);
-        }
-      });
-
-      if (Array.from(countrySelect.options).some(o => o.value === currentVal)) {
-        countrySelect.value = currentVal;
+    });
+    document.getElementById('continueBtn').addEventListener('click', () => {
+      const contact = document.getElementById('contactInp').value.trim();
+      const code = document.getElementById('codeInp').value.trim();
+      const first = document.getElementById('firstInp').value.trim() || 'Zora';
+      const last = document.getElementById('lastInp').value.trim() || 'Creator';
+      const handle = normHandle(document.getElementById('handleInp').value) || 'jesmin_zora';
+      const country = document.getElementById('countrySel').value || 'Bangladesh';
+      if (!contact) return notify('Gmail বা ফোন নম্বর দিন।');
+      if (!state.otpPending || code !== state.otpPending) return notify('সঠিক ৪-ডিজিট কোড দিন (আগে Send 4-Digit Code চাপুন)।');
+      const restorable = getDeletedWithinWindow(contact);
+      if (restorable) {
+        state.deletedAccounts = state.deletedAccounts.filter(d => d.contact.toLowerCase() !== contact.toLowerCase());
+        const restored = { ...restorable.account, active: true, restoredAt: Date.now() };
+        state.accounts.push(restored);
+        state.currentUser = restored;
+        saveState();
+        enterApp();
+        return notify('ডিলিট হওয়া অ্যাকাউন্ট সফলভাবে রিস্টোর হয়েছে! ✨');
       }
-    }
-
-    function findContactInput() {
-      return document.getElementById('contactInp') ||
-             document.querySelector('input[placeholder*="Gmail"], input[placeholder*="Phone"], input[placeholder*="phone"], input[placeholder*="gmail"]');
-    }
-
-    function findCodeInput() {
-      return document.getElementById('codeInp') ||
-             document.querySelector('input[placeholder*="Code"], input[placeholder*="code"], input[placeholder*="1234"]');
-    }
-
-    function findUsernameInput() {
-      return document.getElementById('unInp') ||
-             document.querySelector('input[placeholder*="Username"], input[placeholder*="username"], input[placeholder*="@"]');
-    }
-
-    function findBioInput() {
-      return document.getElementById('bioInp') ||
-             document.querySelector('input[placeholder*="Bio"], textarea[placeholder*="Bio"], input[placeholder*="bio"], textarea[placeholder*="bio"]');
-    }
-
-    function findContinueButton() {
-      if (document.getElementById('continueBtn')) return document.getElementById('continueBtn');
-      const btns = Array.from(document.querySelectorAll('button, input[type="button"], input[type="submit"], div[role="button"]'));
-      return btns.find(el => /continue|skip photo|finish/i.test((el.innerText || el.value || '').trim()));
-    }
-
-    function openMainAppView() {
-      const authBox = document.getElementById('authBox') || document.querySelector('[id*="auth"]');
-      if (authBox) authBox.style.display = 'none';
-
-      const mainApp = document.getElementById('appScreen') ||
-                      document.getElementById('mainApp') ||
-                      document.getElementById('homeScreen') ||
-                      document.querySelector('[id*="main"], [id*="home"], [id*="app"]');
-      if (mainApp) {
-        mainApp.style.display = 'block';
-        mainApp.classList.remove('hidden');
-      }
-    }
-
-    function setupOtpButton() {
-      if (document.getElementById('sendOtpBtn')) return;
-      const contactInp = findContactInput();
-      const codeInp = findCodeInput();
-      if (!contactInp || !codeInp) return;
-
-      const btn = document.createElement('button');
-      btn.id = 'sendOtpBtn';
-      btn.type = 'button';
-      btn.innerText = 'Send Verification Code';
-      btn.style.cssText = 'width:100%;padding:10px;margin:6px 0 10px 0;border:none;border-radius:10px;background:#00d2ff;color:#000;font-weight:bold;cursor:pointer;';
-
-      btn.addEventListener('click', function() {
-        const val = contactInp.value.trim().toLowerCase();
-        if (!val) {
-          alert('Please enter Gmail or Phone number first.');
-          return;
-        }
-        const accs = getAccounts();
-        const existing = accs[val];
-        if (existing && !existing.pendingDeleteAt) {
-          alert('This Gmail or Phone number already has an active account.');
-          return;
-        }
-        generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
-        codeInp.value = generatedOtp;
-        codeInp.dispatchEvent(new Event('input', { bubbles: true }));
-        alert('Verification Code: ' + generatedOtp);
-      });
-
-      codeInp.parentNode.insertBefore(btn, codeInp);
-    }
-
-    function bindContinueAction() {
-      const contBtn = findContinueButton();
-      if (!contBtn || contBtn.dataset.zoraBound === '1') return;
-      contBtn.dataset.zoraBound = '1';
-
-      contBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        const contactInp = findContactInput();
-        const codeInp = findCodeInput();
-        const unInp = findUsernameInput();
-        const bioInp = findBioInput();
-
-        const contactVal = contactInp ? contactInp.value.trim().toLowerCase() : '';
-        const codeVal = codeInp ? codeInp.value.trim() : '';
-
-        if (!contactVal) {
-          alert('Please enter your Gmail or Phone number.');
-          return;
-        }
-
-        if (!codeVal) {
-          alert('Please tap "Send Verification Code" or enter a 4-digit code.');
-          return;
-        }
-
-        if (generatedOtp && codeVal !== generatedOtp) {
-          alert('Verification code does not match. Please check.');
-          return;
-        }
-
-        const accs = getAccounts();
-        const now = Date.now();
-        let restoring = null;
-
-        if (accs[contactVal]) {
-          const existing = accs[contactVal];
-          if (existing.pendingDeleteAt && now < existing.pendingDeleteAt) {
-            restoring = existing;
-            existing.pendingDeleteAt = null;
-            saveAccounts(accs);
-            alert('Welcome back! Your account has been restored within 30 days.');
-          } else if (!existing.pendingDeleteAt) {
-            alert('This Gmail or Phone number already has an active account. Delete it permanently first to open a new account.');
-            return;
+           const dupContact = state.accounts.find(a => a.contact.toLowerCase() === contact.toLowerCase());
+      if (dupContact) return notify('এই Gmail বা ফোন নম্বরে ইতিমধ্যে একটি সক্রিয় অ্যাকাউন্ট আছে।');
+      const dupHandle = state.accounts.find(a => normHandle(a.handle) === handle);
+      if (dupHandle) return notify('এই @username ইতিমধ্যে নেওয়া হয়েছে, অন্যটি দিন।');
+      readImageFile(document.getElementById('avatarInp').files[0], (imgData) => {
+        const user = {
+          id: 'u_' + Date.now(),
+          contact, first, last, handle, country,
+          bio: 'Shimmering ZORA profile & custom view.',
+          avatar: imgData || defaultAvatar(first),
+          followers: isSovereignHandle(handle) ? 25000 : 120,
+          trust: 99, active: true,
+          pinned: ['p1', 'p2', 'p3'],
+          settings: {
+            download: true, audio: true, voice: true, inbox: true,
+            approve: true, duet: true, comment: true, likesView: 'everyone',
+            hideActivity: false, showFollows: true, boost: true
           }
-        }
-
-        const rawHandle = restoring
-          ? cleanHandle(restoring.handle)
-          : (cleanHandle(unInp && unInp.value) || 'jesmin_zora');
-        const isGold = hasGoldBadge(rawHandle);
-        const bioText = restoring
-          ? (restoring.bio || '')
-          : (bioInp ? bioInp.value.trim() : '');
-
-        window.currentUser = Object.assign({}, window.currentUser || {}, {
-          contact: contactVal,
-          handle: '@' + rawHandle,
-          goldVerified: isGold,
-          bio: bioText
-        });
-
-        accs[contactVal] = {
-          handle: '@' + rawHandle,
-          bio: bioText,
-          avatar: (restoring && restoring.avatar) || (window.currentUser && window.currentUser.avatar) || '',
-          pendingDeleteAt: null
         };
-        saveAccounts(accs);
-
-        if (typeof window.completeSignup === 'function') {
-          try { window.completeSignup(); } catch (err) {}
-        }
-
-        openMainAppView();
-        renderProfileManager(contactVal);
-        alert('Account created successfully! Welcome to ZORA.');
-      }, true);
+        state.accounts.push(user);
+        state.currentUser = user;
+        state.otpPending = '';
+        saveState();
+        enterApp();
+        notify('ZORA (Z)-এ স্বাগতম! ✨');
+      });
+    });
+        function enterApp() {
+      document.getElementById('authCard').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('bottomBar').classList.remove('hidden');
+      renderProfile();
+      renderFeed();
+      renderFriends();
+      renderInbox();
+      switchTab(state.activeTab || 'home');
     }
-
-    function renderProfileManager(activeContact) {
-      const profScreen = document.getElementById('profileScreen') ||
-                         document.getElementById('profileTab') ||
-                         document.querySelector('[id*="profile"]');
-      if (!profScreen || document.getElementById('zoraAccountManager')) return;
-
-      const panel = document.createElement('div');
-      panel.id = 'zoraAccountManager';
-      panel.style.cssText = 'margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,0.06);';
-      panel.innerHTML = `
-        <b>⚙️ Edit Profile & 30-Day Account Delete</b>
-        <div style="margin-top:8px;font-size:13px;">
-          <input id="editHandleInp" placeholder="New Username (e.g. zora_official, zohra_official, jesmin_zora)" style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;">
-          <input id="editBioInp" placeholder="Update Bio..." style="width:100%;padding:8px;margin-bottom:6px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;">
-          <label style="display:block;margin-bottom:8px;">Change Profile Photo: <input id="editAvatarInp" type="file" accept="image/*"></label>
-          <button type="button" id="saveProfileEditBtn" style="width:100%;padding:8px;margin-bottom:8px;border:none;border-radius:8px;background:#00e676;color:#000;font-weight:bold;cursor:pointer;">Save Profile Changes</button>
-          <div id="goldBadgeStatus" style="margin-bottom:8px;color:#ffd700;font-size:12px;"></div>
-          <button type="button" id="permDelete30Btn" style="width:100%;padding:8px;border:none;border-radius:8px;background:#ff2a6d;color:#fff;font-weight:bold;cursor:pointer;">Request Permanent Delete (30 Days)</button>
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      ['home', 'friends', 'create', 'inbox', 'profile'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('moodFilterChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      state.mood = chip.dataset.mood;
+      document.querySelectorAll('#moodFilterChips .chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      renderFeed();
+    });
+        ['filterCountry', 'filterSize', 'filterTime', 'searchInp'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderFeed);
+      document.getElementById(id).addEventListener('change', renderFeed);
+    });
+    function renderFeed() {
+      const box = document.getElementById('feedContainer');
+      const fc = document.getElementById('filterCountry').value;
+      const fs = document.getElementById('filterSize').value;
+      const ft = document.getElementById('filterTime').value;
+      const q = document.getElementById('searchInp').value.trim().toLowerCase();
+      const now = Date.now();
+      let list = state.posts.filter(p => {
+        if (state.mood !== 'all' && p.mood !== state.mood) return false;
+        if (fc !== 'all' && p.country !== fc) return false;
+        if (fs === 'small' && (p.followers || 0) >= 10000) return false;
+        if (fs === 'big' && (p.followers || 0) < 10000) return false;
+        if (ft === '1h' && now - p.createdAt > 3600000) return false;
+        if (ft === '24h' && now - p.createdAt > 86400000) return false;
+        const hay = `${p.author} ${p.handle} ${p.country} ${p.mood} ${p.title} ${p.caption}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+      if (state.currentUser?.settings?.boost) {
+        list = [...list].sort((a, b) => ((a.followers || 0) < 10000 ? -1 : 1) - ((b.followers || 0) < 10000 ? -1 : 1));
+      }
+           box.innerHTML = list.length ? list.map(p => {
+        const isBig = (p.followers || 0) >= 10000;
+        const badge = isSovereignHandle(p.handle)
+          ? '<span class="sovereign-badge">👑 Zora Queen</span>'
+          : (isBig ? '<span class="viral-red-tick">🔴 Viral</span>' : '<span class="pill">🌱 Rising</span>');
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div><strong>${p.author}</strong> <span class="sub">@${normHandle(p.handle)} • ${p.country}</span></div>
+              ${badge}
+            </div>
+            <div style="margin-top:6px;"><strong>${p.title}</strong> <span class="pill">${p.mood}</span></div>
+            <p class="sub" style="margin-top:4px;">${p.caption}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+              <button type="button" class="pill" onclick="likePost('${p.id}')">❤️ ${p.likes}</button>
+              <button type="button" class="pill" onclick="commentPost('${p.id}')">💬 ${p.comments.length}</button>
+              <button type="button" class="pill" onclick="pinPost('${p.id}')">📌 Pin</button>
+              <button type="button" class="pill" onclick="duetPost('${p.id}')">🎭 Duet</button>
+              <button type="button" class="pill" onclick="downloadPost('${p.id}')">⬇️ Save</button>
+            </div>
+          </div>`;
+      }).join('') : '<div class="card"><p class="sub">এই ফিল্টারে কোনো পোস্ট পাওয়া যায়নি।</p></div>';
+    }
+        function likePost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.likes += 1;
+      saveState();
+      renderFeed();
+    }
+    function commentPost(id) {
+      if (state.currentUser?.settings?.comment === false) return notify('আপনার কমেন্ট সেটিংস বন্ধ আছে।');
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      const txt = prompt('একটি সুন্দর কমেন্ট লিখুন:');
+      if (!txt || !txt.trim()) return;
+      if (hasBadWord(txt)) return notify('অশ্লীল বা আপত্তিকর শব্দ অনুমোদিত নয়।');
+      p.comments.push(txt.trim());
+      saveState();
+      renderFeed();
+      notify('কমেন্ট যুক্ত হয়েছে ✨');
+    }
+    function pinPost(id) {
+      if (!state.currentUser) return;
+      const list = state.currentUser.pinned || [];
+      if (list.includes(id)) return notify('এই পোস্টটি ইতিমধ্যে পিন করা আছে।');
+      state.currentUser.pinned = [id, ...list].slice(0, 3);
+      syncCurrentAccount();
+      saveState();
+      renderProfile();
+      notify('Top 3 Pinned Videos-এ যুক্ত হয়েছে 📌');
+    }
+        function duetPost(id) {
+      if (state.currentUser?.settings?.duet === false) return notify('আপনার Duet সেটিংস বন্ধ আছে।');
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      state.posts.unshift({
+        id: 'p_' + Date.now(),
+        author: `${state.currentUser.first} ${state.currentUser.last}`,
+        handle: state.currentUser.handle,
+        country: state.currentUser.country,
+        mood: p.mood,
+        followers: state.currentUser.followers || 120,
+        title: `Duet with @${normHandle(p.handle)}: ${p.title}`,
+        caption: `Created a clean duet reaction to "${p.title}".`,
+        createdAt: Date.now(),
+        likes: 1,
+        comments: []
+      });
+      saveState();
+      renderFeed();
+      notify('Duet পোস্ট ফিডে যুক্ত হয়েছে 🎭');
+    }
+    function downloadPost(id) {
+      if (state.currentUser?.settings?.download === false) return notify('Download সেটিংস বন্ধ আছে।');
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      notify(`"${p.title}" সংরক্ষণের জন্য প্রস্তুত করা হয়েছে ⬇️`);
+    }
+        document.getElementById('publishPostBtn').addEventListener('click', () => {
+      const title = document.getElementById('postTitleInp').value.trim();
+      const caption = document.getElementById('postCaptionInp').value.trim();
+      const mood = document.getElementById('postMoodSel').value;
+      const country = document.getElementById('postCountrySel').value;
+      if (!title) return notify('পোস্ট বা ভিডিওর একটি শিরোনাম দিন।');
+      if (hasBadWord(title) || hasBadWord(caption)) return notify('অশ্লীল বা আপত্তিকর শব্দ অনুমোদিত নয়।');
+      const u = state.currentUser;
+      state.posts.unshift({
+        id: 'p_' + Date.now(),
+        author: `${u.first} ${u.last}`,
+        handle: u.handle,
+        country,
+        mood,
+        followers: u.followers || 120,
+        title,
+        caption: caption || 'Shimmering ZORA upload.',
+        createdAt: Date.now(),
+        likes: 0,
+        comments: []
+      });
+      document.getElementById('postTitleInp').value = '';
+      document.getElementById('postCaptionInp').value = '';
+      saveState();
+      renderFeed();
+      renderProfile();
+      switchTab('home');
+      notify('নতুন পোস্ট ZORA ফিডে প্রকাশিত হয়েছে! ✨');
+    });
+        function renderFriends() {
+      const box = document.getElementById('friendsList');
+      const others = state.accounts.filter(a => a.id !== state.currentUser?.id && a.active !== false);
+      const demo = [
+        { id: 'd1', first: 'Zora', last: 'Official', handle: 'zora_official', country: 'Bangladesh', followers: 24500 },
+        { id: 'd2', first: 'Nadia', last: 'Rahman', handle: 'nadia_cuts', country: 'Bangladesh', followers: 1800 },
+        { id: 'd3', first: 'Aarav', last: 'Sen', handle: 'aarav_vibes', country: 'India', followers: 15200 }
+      ];
+      const pool = [...others, ...demo];
+      box.innerHTML = pool.map(u => {
+        const sov = isSovereignHandle(u.handle);
+        const gold = sov || isGoldHandle(u.handle);
+        const red = (u.followers || 0) >= 10000;
+        return `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>${u.first} ${u.last}</strong>
+              ${gold ? '<span class="gold-tick">✦ Gold</span>' : ''}
+              ${sov ? '<span class="sovereign-badge">👑 Zora Queen</span>' : ''}
+              ${red ? '<span class="viral-red-tick">🔴 Viral</span>' : ''}
+              <div class="sub">@${normHandle(u.handle)} • ${u.country}</div>
+            </div>
+            <button type="button" class="pill" onclick="startChatWith('${normHandle(u.handle)}')">💬 Message</button>
+          </div>`;
+      }).join('');
+             function startChatWith(handle) {
+      if (state.currentUser?.settings?.inbox === false) return notify('আপনার Inbox সেটিংস বন্ধ আছে।');
+      const target = normHandle(handle);
+      if (!target) return;
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.dailyNewChats.date !== today) {
+        state.dailyNewChats = { date: today, peers: [] };
+      }
+      const existingPeer = state.messages.some(m => m.peer === target);
+      if (!existingPeer && !state.dailyNewChats.peers.includes(target)) {
+        if (state.dailyNewChats.peers.length >= 2) {
+          return notify('আজকের নতুন চ্যাট সীমা (সর্বোচ্চ ২ জন) পূর্ণ হয়েছে।');
+        }
+        state.dailyNewChats.peers.push(target);
+      }
+      document.getElementById('chatPeerInp').value = target;
+      saveState();
+      switchTab('inbox');
+      renderInbox();
+    }
+    document.getElementById('sendMsgBtn').addEventListener('click', () => {
+      if (state.currentUser?.settings?.inbox === false) return notify('আপনার Inbox সেটিংস বন্ধ আছে।');
+      const peer = normHandle(document.getElementById('chatPeerInp').value);
+      const text = document.getElementById('chatMsgInp').value.trim();
+      if (!peer || !text) return notify('প্রাপকের @username এবং মেসেজ লিখুন।');
+      if (hasBadWord(text)) return notify('অশ্লীল বা আপত্তিকর শব্দ অনুমোদিত নয়।');
+      startChatWith(peer);
+    }
+         state.messages.push({
+        id: 'm_' + Date.now(),
+        from: normHandle(state.currentUser?.handle || 'me'),
+        peer,
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      document.getElementById('chatMsgInp').value = '';
+      saveState();
+      renderInbox();
+    });
+    function renderInbox() {
+      const box = document.getElementById('inboxList');
+      const peerFilter = normHandle(document.getElementById('chatPeerInp').value);
+      const list = peerFilter ? state.messages.filter(m => m.peer === peerFilter || m.from === peerFilter) : state.messages;
+      box.innerHTML = list.length ? list.map(m => `
+        <div class="card" style="padding:10px;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>@${m.from} → @${m.peer}</strong>
+            <span class="sub">${m.time}</span>
+          </div>
+          <div style="margin-top:4px;">${m.text}</div>
         </div>
-      `;
-      profScreen.appendChild(panel);
-
-      document.getElementById('saveProfileEditBtn').addEventListener('click', function() {
-        const newH = cleanHandle(document.getElementById('editHandleInp').value);
-        const newB = document.getElementById('editBioInp').value.trim();
-        const fileEl = document.getElementById('editAvatarInp');
-        const cKey = activeContact || (window.currentUser && window.currentUser.contact) || '';
-        const accs = getAccounts();
-
-        if (newH && window.currentUser) {
-          window.currentUser.handle = '@' + newH;
-          window.currentUser.goldVerified = hasGoldBadge(newH);
-        }
-        if (newB && window.currentUser) {
-          window.currentUser.bio = newB;
-        }
-
-        const finishSave = function() {
-          const curH = (window.currentUser && window.currentUser.handle) || '@zora_official';
-          const isGold = hasGoldBadge(curH);
-          document.getElementById('goldBadgeStatus').innerText = isGold
-            ? '🥇 Gold Verified Badge Active for ' + curH
-            : 'Updated handle: ' + curH;
-
-          document.querySelectorAll('#profHandle, .user-handle').forEach(el => {
-            el.innerHTML = curH + (isGold ? ' <span style="color:#ffd700;">✔</span>' : '');
-          });
-          if (newB) {
-            document.querySelectorAll('#profBio, .user-bio').forEach(el => { el.innerText = newB; });
-          }
-          if (cKey && accs[cKey]) {
-            accs[cKey].handle = curH;
-            if (window.currentUser) {
-              accs[cKey].bio = window.currentUser.bio || '';
-              accs[cKey].avatar = window.currentUser.avatar || '';
-            }
-            saveAccounts(accs);
-          }
-          alert('Profile updated!');
-        };
-
-        if (fileEl && fileEl.files && fileEl.files[0]) {
-          const reader = new FileReader();
-          reader.onload = function(ev) {
-            if (window.currentUser) window.currentUser.avatar = ev.target.result;
-            document.querySelectorAll('img[id*="av"], .avatar-img, #profAvatar').forEach(img => {
-              img.src = ev.target.result;
-            });
-            finishSave();
-          };
-          reader.readAsDataURL(fileEl.files[0]);
-        } else {
-          finishSave();
-        }
+      `).join('') : '<div class="card"><p class="sub">এখনো কোনো মেসেজ নেই। উপরে @username লিখে কথা শুরু করো।</p></div>';
+    }
+        function syncCurrentAccount() {
+      if (!state.currentUser) return;
+      const idx = state.accounts.findIndex(a => a.id === state.currentUser.id);
+      if (idx >= 0) state.accounts[idx] = { ...state.currentUser };
+    }
+    function renderProfile() {
+      const u = state.currentUser;
+      if (!u) return;
+      document.getElementById('profAvatar').src = u.avatar || defaultAvatar(u.first);
+      document.getElementById('profName').textContent = `${u.first} ${u.last}`;
+      document.getElementById('profHandle').textContent = `@${normHandle(u.handle)} • ${u.country}`;
+      document.getElementById('profBio').textContent = u.bio || '';
+      document.getElementById('statFollowers').textContent = u.followers ?? 120;
+      document.getElementById('statTrust').textContent = `${u.trust ?? 99}%`;
+      document.getElementById('statPosts').textContent = state.posts.filter(p => normHandle(p.handle) === normHandle(u.handle)).length;
+      document.getElementById('auraBadge').textContent = `✨ ${state.auraStatus || 'Shimmering Calm ✨'}`;
+      syncBadges(u);
+      const pinnedIds = u.pinned || [];
+      const pinnedPosts = state.posts.filter(p => pinnedIds.includes(p.id));
+      document.getElementById('pinnedList').innerHTML = pinnedPosts.length
+        ? pinnedPosts.map(p => `<div class="card" style="padding:10px;"><strong>📌 ${p.title}</strong><div class="sub">@${normHandle(p.handle)} • ${p.mood}</div></div>`).join('')
+        : '<p class="sub">কোনো পিন করা ভিডিও নেই।</p>';
+      renderVault();
+      renderSettingsToggles();
+    }
+        function renderVault() {
+      const box = document.getElementById('vaultList');
+      const notes = state.vaultNotes || [];
+      box.innerHTML = notes.map((n, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+          <span>• ${n}</span>
+          <button type="button" class="pill" onclick="delVaultNote(${i})">✕</button>
+        </div>
+      `).join('') || '<p class="sub">Vault খালি।</p>';
+    }
+    function delVaultNote(i) {
+      state.vaultNotes.splice(i, 1);
+      saveState();
+      renderVault();
+    }
+    document.getElementById('addVaultBtn').addEventListener('click', () => {
+      const txt = document.getElementById('vaultInp').value.trim();
+      if (!txt) return notify('Vault নোট লিখুন।');
+      if (hasBadWord(txt)) return notify('অশ্লীল শব্দ অনুমোদিত নয়।');
+      state.vaultNotes.unshift(txt);
+      document.getElementById('vaultInp').value = '';
+      saveState();
+      renderVault();
+      notify('Vault-এ নোট সেভ হয়েছে 🔒');
+    });
+        function renderSettingsToggles() {
+      const s = state.currentUser?.settings || {};
+      const items = [
+        ['download', 'Allow Video Download'],
+        ['audio', 'Allow Original Audio Reuse'],
+        ['voice', 'Allow Voice Message'],
+        ['inbox', 'Allow Direct Inbox'],
+        ['approve', 'Approve Comments Manually'],
+        ['duet', 'Allow Duet & Reaction'],
+        ['comment', 'Allow Comments on Posts'],
+        ['hideActivity', 'Hide Active Status'],
+        ['showFollows', 'Show Following & Followers'],
+        ['boost', 'Small Creator Boost (10k Rules)']
+      ];
+      document.getElementById('settingsList').innerHTML = items.map(([k, label]) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);">
+          <span>${label}</span>
+          <input type="checkbox" ${s[k] !== false && !(k === 'hideActivity' && !s[k]) ? 'checked' : ''} onchange="toggleSetting('${k}', this.checked)">
+        </div>
+      `).join('');
+    }
+    function toggleSetting(key, val) {
+      if (!state.currentUser) return;
+      state.currentUser.settings = state.currentUser.settings || {};
+      state.currentUser.settings[key] = val;
+      syncCurrentAccount();
+      saveState();
+      notify('সেটিংস আপডেট হয়েছে ⚙️');
+    }
+        document.getElementById('saveBioBtn').addEventListener('click', () => {
+      if (!state.currentUser) return;
+      const newBio = document.getElementById('bioEditInp').value.trim();
+      const newHandle = normHandle(document.getElementById('handleEditInp').value);
+      if (newBio && hasBadWord(newBio)) return notify('Bio-তে অশ্লীল শব্দ অনুমোদিত নয়।');
+      if (newHandle) {
+        const dup = state.accounts.find(a => a.id !== state.currentUser.id && normHandle(a.handle) === newHandle);
+        if (dup) return notify('এই @username ইতিমধ্যে অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।');
+        state.currentUser.handle = newHandle;
+      }
+      if (newBio) state.currentUser.bio = newBio;
+      readImageFile(document.getElementById('editAvatarInp').files[0], (imgData) => {
+        if (imgData) state.currentUser.avatar = imgData;
+        syncCurrentAccount();
+        saveState();
+        renderProfile();
+        renderFeed();
+        notify('প্রোফাইল আপডেট হয়েছে! ✨');
       });
-
-      document.getElementById('permDelete30Btn').addEventListener('click', function() {
-        if (!confirm('Start 30-day permanent deletion? Logging in within 30 days restores this account; after 30 days the number/Gmail can open a new account.')) return;
-        const cKey = activeContact || (window.currentUser && window.currentUser.contact) || '';
-        const accs = getAccounts();
-        if (cKey) {
-          accs[cKey] = Object.assign(accs[cKey] || {}, {
-            pendingDeleteAt: Date.now() + THIRTY_DAYS_MS
-          });
-          saveAccounts(accs);
-        }
-        alert('30-day permanent deletion started. Log in within 30 days to restore.');
-        location.reload();
-      });
+    });
+    document.getElementById('auraSelectBtn').addEventListener('click', () => {
+      const val = document.getElementById('auraSel').value;
+      if (!val) return;
+      state.auraStatus = val;
+      saveState();
+      renderProfile();
+      notify(`Aura Status সেট হয়েছে: ${val}`);
+    });
+        document.getElementById('auraCustomBtn').addEventListener('click', () => {
+      const val = document.getElementById('auraCustomInp').value.trim();
+      if (!val) return notify('নিজের Aura Status লিখুন।');
+      if (hasBadWord(val)) return notify('অশ্লীল শব্দ অনুমোদিত নয়।');
+      state.auraStatus = val;
+      document.getElementById('auraCustomInp').value = '';
+      saveState();
+      renderProfile();
+      notify(`কাস্টম Aura Status সেট হয়েছে: ${val}`);
+    });
+    document.getElementById('deactivateBtn').addEventListener('click', () => {
+      if (!state.currentUser) return;
+      state.currentUser.active = false;
+      syncCurrentAccount();
+      state.currentUser = null;
+      saveState();
+      location.reload();
+    });
+    document.getElementById('deleteAccountBtn').addEventListener('click', () => {
+      if (!state.currentUser) return;
+      const u = state.currentUser;
+      u.active = false;
+      u.deletedAt = Date.now();
+      u.recoveryUntil = Date.now() + 30 * 24 * 3600 * 1000;
+      syncCurrentAccount();
+      state.currentUser = null;
+      saveState();
+      notify('অ্যাকাউন্ট মুছে ফেলার অনুরোধ গৃহীত হয়েছে। ১ মাস (৩০ দিন) রিকভারির সুযোগ রয়েছে।');
+      setTimeout(() => location.reload(), 900);
+    });
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+      state.currentUser = null;
+      saveState();
+      location.reload();
+    });
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
     }
-
-    function init() {
-      populateAllCountries();
-      setupOtpButton();
-      bindContinueAction();
-      renderProfileManager('');
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
     }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+    document.getElementById('openRulesBtn').addEventListener('click', () => openModal('rulesModal'));
+    document.getElementById('openSupportBtn').addEventListener('click', () => openModal('supportModal'));
+    document.getElementById('sendSupportBtn').addEventListener('click', () => {
+      const txt = document.getElementById('supportInp').value.trim();
+      if (!txt) return notify('সাপোর্ট বার্তা লিখুন।');
+      if (hasBadWord(txt)) return notify('অশ্লীল বা আপত্তিকর শব্দ অনুমোদিত নয়।');
+      document.getElementById('supportInp').value = '';
+      closeModal('supportModal');
+      notify('আপনার সাপোর্ট মেসেজ ZORA টিমে পাঠানো হয়েছে 💌');
+    });
+    if (state.currentUser) {
+      enterApp();
     }
-    setTimeout(init, 600);
-  })( );  </script>
- 
+  </script>
 </body>
 </html>
 
+   
+   
