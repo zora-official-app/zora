@@ -961,9 +961,39 @@
     if (state.currentUser) {
       enterApp();
     }
-  </script>
+    const ALL_COUNTRIES = [
+      'Bangladesh', 'India', 'Pakistan', 'United States', 'United Kingdom',
+      'Canada', 'Australia', 'Saudi Arabia', 'United Arab Emirates', 'Qatar',
+      'Kuwait', 'Oman', 'Malaysia', 'Singapore', 'Indonesia', 'Turkey',
+      'Germany', 'France', 'Italy', 'Spain', 'Brazil', 'Japan', 'South Korea',
+      'Nepal', 'Sri Lanka', 'Maldives', 'Thailand', 'Philippines', 'Egypt'
+    ];
+    function populateCountries() {
+      const selects = document.querySelectorAll('select');
+      selects.forEach(sel => {
+        if (sel.id && sel.id.toLowerCase().includes('country')) {
+          sel.innerHTML = '<option value="">Select Country</option>' +
+            ALL_COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+      });
+    }
+    populateCountries();
+    let generatedOtp = '';
+    const sendCodeBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Send 4-Digit Code'));
+    if (sendCodeBtn) {
+      sendCodeBtn.addEventListener('click', () => {
+        generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        const otpInp = document.querySelector('input[placeholder*="4-digit"], input[placeholder*="code" i]');
+        if (otpInp) otpInp.value = generatedOtp;
+        if (typeof notify === 'function') notify(`Verification Code: ${generatedOtp}`);
+        else alert(`Verification Code: ${generatedOtp}`);
+      });
+    }
+       </script>
 </body>
 </html>
+
+
 
    
    
