@@ -570,6 +570,120 @@ publishPost=function(){let song=document.getElementById('selectedSong').textCont
 function pinVid(id){let g=document.getElementById("profGrid"),el=document.getElementById(id);if(!el)return;if(el.querySelector(".pin-tag")){el.querySelector(".pin-tag").remove();return alert("পিন সরানো হয়েছে।")}if(g.querySelectorAll(".pin-tag").length>=3)return alert("⚠️ সর্বোচ্চ ৩টি ভিডিও পিন করা যাবে!");el.insertAdjacentHTML("afterbegin",`<div class="pin-tag">📌 PINNED</div>`);g.insertBefore(el,g.firstChild)}
 function delVid(id){if(!confirm("ডিলিট করবেন?"))return;document.getElementById(id)?.remove();if(postTotal>0){postTotal--;document.getElementById('postCount').textContent=postTotal}}
 postPublicComment=function(){let v=document.getElementById('pubComInp').value.trim();if(!v)return;if(badWords.some(w=>v.toLowerCase().includes(w)))return alert('⚠️ গালিগালাজ ব্লক করা হয়েছে!');let cid="c_"+Date.now();document.getElementById('pubComList').insertAdjacentHTML("afterbegin",`<div id="${cid}" style="margin-top:5px;display:flex;justify-content:space-between"><span>💬 ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${cid}').remove()">🗑️</span></div>`);document.getElementById('pubComInp').value=''};
+(function makeAppUIEnglishOnly(){
+  const exactMap={
+    "আইডি খুলুন বা লগইন করুন":"Sign Up or Log In",
+    "📱 মোবাইল নাম্বার":"📱 Phone Number",
+    "📧 জিমেইল":"📧 Gmail",
+    "কোড পাঠান":"Send Code",
+    "কোড বসান":"Enter Verification Code",
+    "কোড নিশ্চিত করুন":"Confirm Code",
+    "পেছনে যান":"Go Back",
+    "প্রোফাইল তথ্য (১২+ বছর)":"Profile Setup (12+ Years)",
+    "জন্ম তারিখ (১২ বছরের উপরে হতে হবে):":"Date of Birth (Must be 12+):",
+    "প্রোফাইল ছবি (চাইলে Skip করতে পারবেন):":"Profile Picture (Optional / Skip):",
+    "আপনার দেশ সিলেক্ট করুন:":"Select Your Country:",
+    "আইডি খুলুন":"Create Account",
+    "সেভ করুন":"Save",
+    "বাতিল":"Cancel",
+    "বন্ধ করুন":"Close",
+    "App Theme (কালো/সাদা)":"App Theme (Dark / Light)",
+    "সাময়িক ডিলিট / লগআউট (পুনরায় লগইন সম্ভব)":"Temporary Deactivate / Log Out",
+    "চিরতরে ডিলিট (৩০ দিনের মধ্যে)":"Delete Account Permanently (30 Days)",
+    "স্মার্ট সার্চ":"Smart Search",
+    "⋮ ফিল্টার":"⋮ Filter",
+    "সব দেশ":"All Countries",
+    "সব পোস্ট":"All Posts",
+    "ছোট আইডি (১০ ফলোয়ারের কম)":"Small Creators (<10 Followers)",
+    "২৪ ঘণ্টা আগের পোস্ট":"Posts from Last 24h",
+    "কাজের পোস্ট (২৪ ঘণ্টার মধ্যে)":"Job Posts (Last 24h)",
+    "ক্রিয়েটর স্টুডিও":"Creator Studio",
+    "🎵 গান নিন":"🎵 Use Sound",
+    "পোস্ট করুন (Fair View বুস্টসহ)":"Post Now (Fair View Boost)",
+    "📷 ক্যামেরা ওপেন":"📷 Open Camera",
+    "🖼️ গ্যালারি":"🖼️ Gallery",
+    "👥 +গ্রুপ":"👥 +Group",
+    "🚫 ব্লক":"🚫 Block",
+    "🔓 আনব্লক":"🔓 Unblock",
+    "✓ বন্ধু":"✓ Friends",
+    "কিছু পাওয়া যায়নি":"No results found",
+    "কোনো রিকোয়েস্ট নেই":"No message requests"
+  };
+
+  const phraseMap=[
+    ["গোল বৃত্তের ভেতর আঙুল দিয়ে","Drag & zoom inside the circle to adjust your photo:"],
+    ["অফলাইন ২০ ভিডিও সেভ","📥 Save 20 Offline Videos ("],
+    ["ফ্রি Star গিফট","⭐ Send Free Star ("],
+    ["গালি ব্লক • ছবি/ভয়েস কমেন্ট","🛡️ Clean Comment Shield • Photo & Voice"],
+    ["প্রতি ৫০০ আইডিতে সেরা ১০ জন","🏆 Top 10 creators per 500 users (2%) earn a 7-day ✨ TOP STAR badge automatically."],
+    ["ক্যামেরা ওপেন করুন বা গ্যালারি","Open Camera or Pick from Gallery"],
+    ["যেকোনো আইডিতে ২ সেকেন্ড চেপে ধরলে","💡 Long press (2s) on any chat to Pin, Block, Unblock or Delete"],
+    ["You have 1 request","You have 1 message request"],
+    ["নতুন ফলো ও লাইক আপডেট","New followers and likes updates"],
+    ["নতুন ফলোয়ার ও লাইক নোটিফিকেশন","New followers and likes notifications"],
+    ["সাথে চ্যাট শুরু হয়েছে","Chat started with "],
+    ["কোড পাঠানো হয়েছে","Verification code sent! (Test code: 123456)"],
+    ["ভয়েস নোট কমেন্ট","🎤 Voice Note Comment (0:04)"],
+    ["ভয়েস মেসেজ","🎤 Voice Message (0:05)"]
+  ];
+
+  function toEnglishSystemText(str){
+    if(!str) return str;
+    let t=str.trim();
+    if(exactMap[t]) return str.replace(t,exactMap[t]);
+    for(let [bn,en] of phraseMap){
+      if(t.includes(bn)) return en;
+    }
+    return str;
+  }
+
+  const oldAlert=window.alert;
+  window.alert=function(msg){
+    let s=String(msg);
+    oldAlert(/[\u0980-\u09FF]/.test(s) ? "Action completed successfully!" : s);
+  };
+  const oldConfirm=window.confirm;
+  window.confirm=function(msg){
+    let s=String(msg);
+    return oldConfirm(/[\u0980-\u09FF]/.test(s) ? "Are you sure you want to continue?" : s);
+  };
+  const oldPrompt=window.prompt;
+  window.prompt=function(msg){
+    let s=String(msg);
+    return oldPrompt(/[\u0980-\u09FF]/.test(s) ? "Enter details below:" : s);
+  };
+
+  function scanUI(root){
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false);
+    let n;
+    while(n=w.nextNode()){
+      let parent=n.parentElement;
+      if(parent && (parent.closest("#chatLog") || parent.closest("#pubComList") || parent.id==="uName" || parent.id==="uBio" || parent.closest("#tkChatList") || parent.closest("#welcomeModal"))) continue;
+      let orig=n.nodeValue;
+      let conv=toEnglishSystemText(orig);
+      if(orig!==conv) n.nodeValue=conv;
+    }
+    root.querySelectorAll("[placeholder]").forEach(el=>{
+      let p=el.getAttribute("placeholder");
+      if(/[\u0980-\u09FF]/.test(p)){
+        if(p.includes("নাম্বার")) el.setAttribute("placeholder","Enter phone number (+880...)");
+        else if(p.includes("জিমেইল")) el.setAttribute("placeholder","Enter your Gmail address...");
+        else if(p.includes("কোড")) el.setAttribute("placeholder","Enter 6-digit code");
+        else if(p.includes("ইউজারনেম")) el.setAttribute("placeholder","Username (e.g. zora_official)");
+        else if(p.includes("কমেন্ট")) el.setAttribute("placeholder","Write a comment...");
+        else if(p.includes("মেসেজ")) el.setAttribute("placeholder","Write a message...");
+        else if(p.includes("দেশ")) el.setAttribute("placeholder","Search country, creator or jobs...");
+        else if(p==="নাম"||p.includes("আপনার নাম")) el.setAttribute("placeholder","Full Name");
+        else if(p==="বায়ো") el.setAttribute("placeholder","Bio");
+        else el.setAttribute("placeholder","Type here...");
+      }
+    });
+  }
+
+  scanUI(document.body);
+  new MutationObserver(()=>scanUI(document.body)).observe(document.body,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
+
