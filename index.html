@@ -683,7 +683,90 @@ postPublicComment=function(){let v=document.getElementById('pubComInp').value.tr
   scanUI(document.body);
   new MutationObserver(()=>scanUI(document.body)).observe(document.body,{childList:true,subtree:true});
 })();
+inboxChats = [];
+reqChats = [];
+let activityList = [];
+
+const stRow = document.querySelector(".tk-stories");
+if (stRow) {
+  stRow.innerHTML = `<label class="tk-st"><div class="tk-st-c"><div class="tk-st-in">➕</div></div><span>Create</span><input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)"></label>`;
+}
+
+const actRow = document.querySelector("#tkInboxMain .tk-row");
+if (actRow) {
+  actRow.innerHTML = `
+    <div class="tk-ico" style="background:#ff0050">⚡</div>
+    <div style="flex:1"><b>Activity & new followers</b><div class="tk-sub" id="actSubTxt">No new notifications yet</div></div>
+    <span id="actBadge" style="display:none;background:#ff0050;color:#fff;font-size:11px;padding:2px 7px;border-radius:12px">0</span>
+  `;
+  actRow.onclick = function() {
+    if (activityList.length === 0) return alert("No new likes, comments, or follower notifications yet.");
+    alert("Recent Notifications:\n\n" + activityList.join("\n"));
+    document.getElementById("actBadge").style.display = "none";
+  };
+}
+
+function pushActivity(msg) {
+  activityList.unshift(msg);
+  const sub = document.getElementById("actSubTxt");
+  const bdg = document.getElementById("actBadge");
+  if (sub) sub.textContent = msg;
+  if (bdg) {
+    bdg.textContent = activityList.length;
+    bdg.style.display = "inline-block";
+  }
+}
+
+const prevTogLike = togLike;
+togLike = function() {
+  prevTogLike();
+  if (isLiked) pushActivity("❤️ Someone liked your video • Just now");
+};
+
+const prevTogFollow = togFollow;
+togFollow = function(name) {
+  prevTogFollow(name);
+  if (followState[name] === "mutual") pushActivity("👤 " + name + " started following you • Just now");
+};
+
+const prevRenderTkInbox = renderTkInbox;
+renderTkInbox = function() {
+  prevRenderTkInbox();
+  const reqSub = document.getElementById("reqSubTxt");
+  if (reqSub) reqSub.textContent = reqChats.length > 0 ? `You have ${reqChats.length} message request(s)` : "No new message requests";
+  const chatList = document.getElementById("tkChatList");
+  if (chatList && inboxChats.length === 0) {
+    chatList.innerHTML = `<div style="text-align:center;color:#777;font-size:13px;padding:35px 15px">No messages yet. When someone sends you a message, it will appear here.</div>`;
+  }
+};
+renderTkInbox();
+
+viewStory = function(targetName = "Your Story", goProfileFn = null) {
+  if (!hasStory) return;
+  const ov = document.createElement("div");
+  ov.className = "modal active";
+  ov.style.zIndex = "200";
+  ov.innerHTML = `
+    <div style="width:100%;max-width:410px;height:88vh;background:#000;border-radius:16px;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid #2e2e40">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(to bottom,rgba(0,0,0,0.85),transparent);z-index:2">
+        <span style="font-weight:700;font-size:14px;color:#fff">✨ ${targetName} (24h)</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="goProfFromStory" class="f-btn" style="background:#00f2fe;color:#000;font-size:11px">View Profile →</button>
+          <span onclick="this.closest('.modal').remove()" style="color:#fff;font-size:20px;cursor:pointer;padding:0 4px">✕</span>
+        </div>
+      </div>
+      <img src="${storyImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:auto">
+    </div>
+  `;
+  document.body.appendChild(ov);
+  document.getElementById("goProfFromStory").onclick = function() {
+    ov.remove();
+    if (goProfileFn) goProfileFn();
+    else go("Profile");
+  };
+};
 </script>
 </body>
 </html>
+
 
