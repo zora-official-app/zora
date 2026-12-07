@@ -307,9 +307,255 @@ function togFilter(){let f=document.getElementById('filterBox');f.style.display=
 function runSearch(){let q=document.getElementById('srchInp').value.toLowerCase(),c=document.getElementById('fCountry').value,t=document.getElementById('fType').value,res=sampleData.filter(d=>(c==='All'||d.country===c)&&(t==='all'||(t==='small'&&d.followers<=10)||(t==='24h')||(t==='job'&&d.type==='job'))&&(d.name.toLowerCase().includes(q)||d.title.toLowerCase().includes(q)||d.country.toLowerCase().includes(q)));document.getElementById('srchRes').innerHTML=res.map(d=>`<div class="card-item"><div><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#ccc;margin-top:3px">${d.title} • ${d.country}</div></div></div>`).join('')||'<div style="color:#888;font-size:12px;text-align:center">কিছু পাওয়া যায়নি</div>'}
 function renderFriends(){document.getElementById('friendList').innerHTML=sampleData.map((d,i)=>`<div class="card-item"><div><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#9ca3af">${d.user} • ${d.country}</div></div><button class="f-btn" id="fb${i}" onclick="addFr(${i})">+ Add Friend</button></div>`).join('')}
 function addFr(i){let b=document.getElementById('fb'+i);if(b.classList.contains('added'))return;b.classList.add('added');b.textContent='✓ বন্ধু';friendsAdded++;document.getElementById('frCount').textContent=friendsAdded}
+const extraCss=document.createElement("style");
+extraCss.textContent=`
+body.light,body.light .app,body.light .top,body.light .nav{background:#f4f5f7!important;color:#111!important;border-color:#ddd!important}
+body.light .m-card,body.light .card,body.light #homeFeedBox,body.light .card-item,body.light .v-box{background:#fff!important;color:#111!important;border-color:#ddd!important}
+body.light .inp,body.light .sel,body.light #chatLog,body.light #pubComInp{background:#f0f2f5!important;color:#111!important;border-color:#ccc!important}
+body.light .nb,body.light .uname,body.light .bio,body.light .st span{color:#555!important}
+body.light .nb.active,body.light .brand,body.light .icon-btn{color:#000!important}
+.act-col{display:flex;justify-content:space-around;padding:8px 0;border-block:1px solid #262638;margin-bottom:8px}
+.act-b{background:none;border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px}
+body.light .act-b{color:#111}
+.pin-tag{position:absolute;top:5px;left:5px;background:#ff0050;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px}
+.del-vid{position:absolute;top:5px;right:5px;background:#000b;color:#ff4d6d;border:none;border-radius:4px;font-size:10px;padding:2px 5px;cursor:pointer}
+.story-ring{box-shadow:0 0 0 3px #00f2fe,0 0 14px #ff0050!important}
+.story-add{position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;background:#00f2fe;color:#000;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;border:2px solid #0a0a0e}
+.msg-row{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#14141f;border-radius:10px;margin-bottom:6px;border:1px solid #262638}
+`;
+document.head.appendChild(extraCss);
+      let likesCnt=42,repostsCnt=5,isLiked=false,isReposted=false,hasStory=false,storyImg="",zoomVal=1,posY=0,curChatUser="Popular Creator",curChatMutual=true;
+let inboxChats=[{name:"Popular Creator",last:"হ্যালো! ZORA অ্যাপ দারুণ হয়েছে।",mutual:true,time:"2m"}];
+let reqChats=[{name:"New Fan",last:"হাই, আমাকে ফলো ব্যাক দিবেন?",mutual:false,time:"10m"}];
+let followState={};
+
+(function upgradeUI(){
+  const menuCard=document.querySelector("#menuModal .m-card");
+  if(menuCard){
+    const themeRow=document.createElement("div");
+    themeRow.className="s-item";
+    themeRow.innerHTML=`<span>🌓 App Theme (কালো/সাদা)</span><button class="sw" id="swTheme" onclick="toggleTheme()">Dark</button>`;
+    menuCard.insertBefore(themeRow,menuCard.firstChild.nextSibling);
+  }
+  const feedScreen=document.getElementById("feedScreen");
+  if(feedScreen){
+    const act=document.createElement("div");
+    act.className="act-col";
+    act.innerHTML=`
+      <button class="act-b" onclick="togLike()"><span id="lkIco">🤍</span> <span id="lkTxt">${likesCnt}</span></button>
+      <button class="act-b" onclick="document.getElementById('pubComInp').focus()">💬 Comment</button>
+      <button class="act-b" onclick="togRepost()"><span id="rpIco">🔁</span> <span id="rpTxt">${repostsCnt}</span></button>
+      <button class="act-b" onclick="navigator.clipboard?.writeText(location.href);alert('ভিডিও লিংক শেয়ার করার জন্য কপি হয়েছে!')">↗️ Share</button>
+    `;
+    feedScreen.insertAdjacentElement("afterend",act);
+  }
+  const picRing=document.querySelector(".pic-ring");
+  if(picRing){
+    picRing.style.position="relative";
+    const addSt=document.createElement("label");
+    addSt.className="story-add";
+    addSt.title="Add Story (24h)";
+    addSt.innerHTML=`+<input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)">`;
+    addSt.onclick=e=>e.stopPropagation();
+    picRing.appendChild(addSt);
+    picRing.onclick=function(){if(hasStory)viewStory();else openEdit()};
+  }
+  const editCard=document.querySelector("#modal .m-card");
+  if(editCard){
+    const zBox=document.createElement("div");
+    zBox.style.cssText="margin-bottom:10px;background:#09090e;padding:8px;border-radius:8px;border:1px solid #2a2a38";
+    zBox.innerHTML=`
+      <div style="font-size:11px;color:#00f2fe;margin-bottom:4px">ছবি জুম ও উপরে-নিচে সেট করুন:</div>
+      <input type="range" min="1" max="2.5" step="0.1" value="1" style="width:100%" oninput="adjZoom(this.value)">
+      <input type="range" min="-40" max="40" step="2" value="0" style="width:100%" oninput="adjPos(this.value)">
+    `;
+    editCard.insertBefore(zBox,editCard.querySelector(".btn-s"));
+  }
+  const inboxPage=document.querySelector("#pInbox > div");
+  if(inboxPage){
+    const listWrap=document.createElement("div");
+    listWrap.innerHTML=`
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <button class="f-btn" style="flex:1" id="tabMainMsg" onclick="showInboxTab('main')">📥 মেসেজ (Mutual)</button>
+        <button class="f-btn" style="flex:1;background:#262638;color:#fff" id="tabReqMsg" onclick="showInboxTab('req')">📩 Requests (<span id="reqCnt">1</span>)</button>
+      </div>
+      <div id="inboxListArea"></div>
+    `;
+    inboxPage.insertBefore(listWrap,inboxPage.firstChild);
+    renderInboxList("main");
+  }
+})();
+      let blockedUsers=[];
+
+(function addBlockMenu(){
+  const menuCard=document.querySelector("#menuModal .m-card");
+  if(menuCard){
+    const blkRow=document.createElement("div");
+    blkRow.className="s-item";
+    blkRow.style.cursor="pointer";
+    blkRow.innerHTML=`<span>🚫 Blocked Users (<b id="blkCnt">0</b>)</span><span>›</span>`;
+    blkRow.onclick=openBlockedList;
+    menuCard.insertBefore(blkRow,menuCard.lastElementChild);
+  }
+  const chatTop=document.querySelector("#pInbox .f-btn[onclick='tryAudioCall()']")?.parentElement;
+  if(chatTop){
+    const bBtn=document.createElement("button");
+    bBtn.className="f-btn";
+    bBtn.id="chatBlkBtn";
+    bBtn.style.cssText="background:#262638;color:#ff4d6d";
+    bBtn.textContent="🚫 ব্লক";
+    bBtn.onclick=()=>toggleBlock(curChatUser);
+    chatTop.appendChild(bBtn);
+  }
+})();
+
+function toggleBlock(name){
+  if(!name)return;
+  if(blockedUsers.includes(name)){
+    blockedUsers=blockedUsers.filter(u=>u!==name);
+    alert("✅ "+name+"-এর ব্লক খুলে দেওয়া হয়েছে!");
+  }else{
+    blockedUsers.push(name);
+    alert("🚫 "+name+"-কে ব্লক করা হয়েছে! সে আর মেসেজ বা কল করতে পারবে না।");
+  }
+  document.getElementById("blkCnt").textContent=blockedUsers.length;
+  const cb=document.getElementById("chatBlkBtn");
+  if(cb&&curChatUser===name)cb.textContent=blockedUsers.includes(name)?"🔓 আনব্লক":"🚫 ব্লক";
+  renderFriends();
+}
+
+function openBlockedList(){
+  if(blockedUsers.length===0)return alert("আপনার ব্লক লিস্টে এখনো কেউ নেই।");
+  let u=prompt("ব্লক লিস্ট:\n"+blockedUsers.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nযার ব্লক খুলতে চান তার নাম লিখুন:");
+  if(u&&blockedUsers.includes(u.trim()))toggleBlock(u.trim());
+}
+
+function toggleTheme(){
+  const isLight=document.body.classList.toggle("light");
+  const sw=document.getElementById("swTheme");
+  sw.textContent=isLight?"White":"Dark";
+  sw.classList.toggle("off",isLight);
+}
+
+function togLike(){
+  isLiked=!isLiked;likesCnt+=isLiked?1:-1;
+  document.getElementById("lkIco").textContent=isLiked?"❤️":"🤍";
+  document.getElementById("lkTxt").textContent=likesCnt;
+}
+
+function togRepost(){
+  isReposted=!isReposted;repostsCnt+=isReposted?1:-1;
+  document.getElementById("rpIco").textContent=isReposted?"✅":"🔁";
+  document.getElementById("rpTxt").textContent=repostsCnt;
+  if(isReposted)alert("🔁 ভিডিওটি আপনার প্রোফাইলে রিপোস্ট হয়েছে!");
+}
+
+function uploadStory(e){
+  let f=e.target.files[0];if(!f)return;
+  let r=new FileReader();
+  r.onload=ev=>{storyImg=ev.target.result;hasStory=true;document.querySelector(".pic-ring").classList.add("story-ring");alert("✨ ২৪ ঘণ্টার স্টোরি যুক্ত হয়েছে! প্রোফাইল ছবিতে চাপ দিয়ে দেখুন।")};
+  r.readAsDataURL(f);
+}
+function viewStory(){
+  if(!hasStory)return;
+  const w=window.open("","_blank","width=360,height=600");
+  if(w)w.document.write(`<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center"><img src="${storyImg}" style="max-width:100%;max-height:100vh"></body>`);
+  else alert("✨ আপনার ২৪ ঘণ্টার স্টোরি চলছে!");
+}
+
+function adjZoom(v){zoomVal=v;let im=document.querySelector("#picBox img");if(im)im.style.transform=`scale(${zoomVal}) translateY(${posY}px)`}
+function adjPos(v){posY=v;let im=document.querySelector("#picBox img");if(im)im.style.transform=`scale(${zoomVal}) translateY(${posY}px)`}
+const oldSaveEdit=saveEdit;
+saveEdit=function(){oldSaveEdit();let im=document.querySelector("#picBox img");if(im)im.style.transform=`scale(${zoomVal}) translateY(${posY}px)`};
+
+const oldPublishPost=publishPost;
+publishPost=function(){
+  let song=document.getElementById('selectedSong').textContent;
+  postTotal++;document.getElementById('postCount').textContent=postTotal;
+  let id="vid_"+Date.now();
+  let mediaHtml=curMediaUrl?`<img src="${curMediaUrl}" style="filter:${curFilter}">`:`<div style="padding:8px;text-align:center">🎬<br>${song}</div>`;
+  document.getElementById('profGrid').insertAdjacentHTML('afterbegin',`<div class="v-box" id="${id}">${mediaHtml}<button class="del-vid" onclick="delVid('${id}')">🗑️</button><div class="views" onclick="pinVid('${id}')" style="cursor:pointer">📌 Pin • ▷ 1</div></div>`);
+  document.getElementById('feedTitle').textContent=`নতুন পোস্ট (Fair View Boost) • ${song}`;
+  alert('পোস্ট সফল হয়েছে! ভিডিওর নিচে 📌 Pin বা উপরে 🗑️ Delete করতে পারবেন।');go('Profile');
+};
+function pinVid(id){
+  let grid=document.getElementById("profGrid"),el=document.getElementById(id);
+  if(!el)return;
+  if(el.querySelector(".pin-tag")){el.querySelector(".pin-tag").remove();return alert("পিন সরানো হয়েছে।")}
+  if(grid.querySelectorAll(".pin-tag").length>=3)return alert("⚠️ সর্বোচ্চ ৩টি ভিডিও পিন করে উপরে রাখতে পারবেন!");
+  el.insertAdjacentHTML("afterbegin",`<div class="pin-tag">📌 PINNED</div>`);
+  grid.insertBefore(el,grid.firstChild);
+}
+function delVid(id){
+  if(!confirm("ভিডিওটি ডিলিট করতে চান?"))return;
+  document.getElementById(id)?.remove();
+  if(postTotal>0){postTotal--;document.getElementById('postCount').textContent=postTotal}
+}
+
+postPublicComment=function(){
+  let v=document.getElementById('pubComInp').value.trim();if(!v)return;
+  if(badWords.some(w=>v.toLowerCase().includes(w)))return alert('⚠️ অশ্লীল গালিগালাজ ব্লক করা হয়েছে!');
+  let cid="c_"+Date.now();
+  document.getElementById('pubComList').insertAdjacentHTML("afterbegin",`<div id="${cid}" style="margin-top:5px;display:flex;justify-content:space-between"><span>💬 ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${cid}').remove()">🗑️</span></div>`);
+  document.getElementById('pubComInp').value='';
+};
+
+renderFriends=function(){
+  document.getElementById('friendList').innerHTML=sampleData.map((d,i)=>{
+    let st=followState[d.name]||"none";
+    let fTxt=st==="mutual"?"✓ Friends":st==="following"?"Following":"+ Follow";
+    let isBlk=blockedUsers.includes(d.name);
+    return `<div class="card-item"><div><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#9ca3af">${d.user} • ${d.country}</div></div><div style="display:flex;gap:4px"><button class="f-btn ${st!=='none'?'added':''}" onclick="togFollow('${d.name}')">${fTxt}</button><button class="f-btn" style="background:#262638;color:#fff" onclick="openDirectChat('${d.name}')">💬</button><button class="f-btn" style="background:#191218;color:#ff4d6d" onclick="toggleBlock('${d.name}')">${isBlk?'🔓':'🚫'}</button></div></div>`;
+  }).join('');
+};
+function togFollow(name){
+  if(blockedUsers.includes(name))return alert("আগে ব্লক খুলুন!");
+  let cur=followState[name]||"none";
+  if(cur==="none"){followState[name]="mutual";friendsAdded++;alert("✅ ফলো ও ফলো ব্যাক সম্পন্ন! এখন মেসেজ সরাসরি ইনবক্সে যাবে।")}
+  else{followState[name]="none";if(friendsAdded>0)friendsAdded--;alert("আনফলো করা হয়েছে।")}
+  document.getElementById('frCount').textContent=friendsAdded;
+  renderFriends();
+}
+function openDirectChat(name){
+  if(blockedUsers.includes(name))return alert("🚫 এই আইডি ব্লক করা আছে! আগে ব্লক খুলুন।");
+  curChatUser=name;curChatMutual=(followState[name]==="mutual");
+  go("Inbox");
+  document.getElementById("chatHeaderTitle").textContent=name+(curChatMutual?"":" (Request)");
+  const cb=document.getElementById("chatBlkBtn");
+  if(cb)cb.textContent=blockedUsers.includes(name)?"🔓 আনব্লক":"🚫 ব্লক";
+  document.getElementById("chatLog").innerHTML=`<div style="color:#00f2fe">${name}-এর সাথে চ্যাট শুরু হয়েছে।</div>`;
+}
+function showInboxTab(tab){
+  document.getElementById("tabMainMsg").style.background=tab==="main"?"#00f2fe":"#262638";
+  document.getElementById("tabMainMsg").style.color=tab==="main"?"#000":"#fff";
+  document.getElementById("tabReqMsg").style.background=tab==="req"?"#00f2fe":"#262638";
+  document.getElementById("tabReqMsg").style.color=tab==="req"?"#000":"#fff";
+  renderInboxList(tab);
+}
+function renderInboxList(tab){
+  let arr=tab==="main"?inboxChats:reqChats;
+  document.getElementById("inboxListArea").innerHTML=arr.map((c,i)=>`<div class="msg-row"><div onclick="openDirectChat('${c.name}')" style="cursor:pointer;flex:1"><b>${c.name}</b> <span style="font-size:10px;color:#888">${c.time}</span><div style="font-size:11px;color:#ccc">${c.last}</div></div><span style="color:#ff4d6d;cursor:pointer;padding:4px" onclick="delChatRow('${tab}',${i})">🗑️</span></div>`).join("")||`<div style="font-size:12px;color:#777;text-align:center;padding:8px">কোনো চ্যাট নেই</div>`;
+}
+function delChatRow(tab,i){if(tab==="main")inboxChats.splice(i,1);else reqChats.splice(i,1);renderInboxList(tab)}
+
+sendTxt=function(){
+  if(blockedUsers.includes(curChatUser))return alert("🚫 ব্লক করা আইডিতে মেসেজ পাঠানো যাবে না!");
+  if(document.getElementById('swMsg').textContent==='Off')return alert('মেসেজ বন্ধ আছে!');
+  let v=document.getElementById('chatInp').value.trim();if(!v)return;
+  let mid="m_"+Date.now();
+  document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div id="${mid}" style="margin-top:6px;display:flex;justify-content:space-between;color:#fff"><span>💬 আপনি: ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${mid}').remove()">🗑️</span></div>`);
+  document.getElementById('chatInp').value='';
+  if(curChatMutual){inboxChats=inboxChats.filter(x=>x.name!==curChatUser);inboxChats.unshift({name:curChatUser,last:v,mutual:true,time:"Just now"});renderInboxList("main")}
+};
+tryAudioCall=function(){
+  if(blockedUsers.includes(curChatUser))return alert("🚫 ব্লক করা আইডিতে কল করা যাবে না!");
+  if(document.getElementById('swCall').textContent==='OFF')return alert('অডিও কল বন্ধ আছে!');
+  alert('📞 '+curChatUser+'-কে অডিও কল সংযোগ হচ্ছে...');
+};
 </script>
 </body>
 </html>
+
 
     
   
