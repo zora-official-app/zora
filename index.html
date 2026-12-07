@@ -472,9 +472,242 @@ function tryAudioCall(){if(blockedUsers.includes(curChatUser))return alert("🚫
 function sendTxt(){if(blockedUsers.includes(curChatUser))return alert("🚫 User is blocked!");if(document.getElementById('swMsg').textContent==='Off')return alert('Messages are turned OFF.');let v=document.getElementById('chatInp').value.trim();if(!v)return;let mid="m_"+Date.now();document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div id="${mid}" style="margin-top:6px;display:flex;justify-content:space-between;color:#fff"><span>💬 You: ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${mid}').remove()">🗑️</span></div>`);document.getElementById('chatInp').value='';inboxChats=inboxChats.filter(x=>x.name!==curChatUser);inboxChats.unshift({name:curChatUser,last:v+" • Just now",pinned:false});renderTkInbox()}
 function sendVoice(){if(blockedUsers.includes(curChatUser))return alert("🚫 User is blocked!");document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div style="margin-top:6px;color:#00f2fe">🎤 Voice Message (0:05)</div>`)}
 function sendInboxPhoto(e){if(blockedUsers.includes(curChatUser))return alert("🚫 User is blocked!");let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div style="margin-top:6px"><img src="${ev.target.result}" style="max-width:130px;border-radius:8px"></div>`)};r.readAsDataURL(f)}
+const proEdCss = document.createElement("style");
+proEdCss.textContent = `
+.ed-overlay{pointer-events:auto!important;touch-action:none;cursor:grab;user-select:none}
+.ed-panel{position:absolute;bottom:64px;left:8px;right:68px;background:rgba(10,12,20,0.92);backdrop-filter:blur(8px);padding:10px;border-radius:12px;border:1px solid #00f2fe44;z-index:8;color:#fff;font-size:12px}
+.dot-menu{background:#14141f;border:1px solid #2e2e40;border-radius:14px 14px 0 0;padding:14px;width:100%;max-width:430px;position:fixed;bottom:0;z-index:250}
+.dot-item{display:flex;align-items:center;gap:12px;padding:11px 8px;border-bottom:1px solid #1f1f2c;font-size:14px;cursor:pointer}
+`;
+document.head.appendChild(proEdCss);
+
+let txtColor="#ffffff",txtBgOn=true,txtSize=16,txtPos={x:0,y:0},txtDrag=null;
+let vidScale=1,vidRatio="cover",trimStart=0,trimEnd=100;
+
+(function initTouchTextDrag(){
+  const ov = document.getElementById("edOverlayArea");
+  if(!ov) return;
+  ov.addEventListener("pointerdown", e => { txtDrag = {x: e.clientX - txtPos.x, y: e.clientY - txtPos.y}; });
+  window.addEventListener("pointermove", e => {
+    if(!txtDrag) return;
+    txtPos.x = e.clientX - txtDrag.x;
+    txtPos.y = e.clientY - txtDrag.y;
+    ov.style.transform = `translate(calc(-50% + ${txtPos.x}px), calc(-50% + ${txtPos.y}px))`;
+  });
+  window.addEventListener("pointerup", () => { txtDrag = null; });
+})();
+(function buildVisualEditorPanels(){
+  const s2 = document.getElementById("step2Edit");
+  if(!s2) return;
+  const panel = document.createElement("div");
+  panel.id = "visualToolPanel";
+  panel.className = "ed-panel";
+  panel.style.display = "none";
+  s2.appendChild(panel);
+})();
+
+function openToolPanel(html){
+  const p = document.getElementById("visualToolPanel");
+  const fb = document.getElementById("step2FilterBar");
+  if(fb) fb.style.display = "none";
+  p.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="color:#00f2fe">Editor Control</b><span onclick="this.closest('.ed-panel').style.display='none'" style="cursor:pointer">✕</span></div>` + html;
+  p.style.display = "block";
+}
+
+edTextTool = function(){
+  let t = prompt("Write text on video:", edText);
+  if(t !== null){ edText = t.trim(); updateOverlayStyle(); }
+  openToolPanel(`
+    <div style="margin-bottom:6px">Size: <input type="range" min="12" max="36" value="${txtSize}" oninput="txtSize=this.value;updateOverlayStyle()"></div>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+      <span>Color:</span>
+      ${["#ffffff","#ff0050","#00f2fe","#ffe600","#00ff66"].map(c=>`<span onclick="txtColor='${c}';updateOverlayStyle()" style="width:20px;height:20px;border-radius:50%;background:${c};display:inline-block;cursor:pointer;border:1px solid #fff"></span>`).join("")}
+      <button class="chip" onclick="txtBgOn=!txtBgOn;updateOverlayStyle()">BG On/Off</button>
+    </div>
+    <div style="font-size:10px;color:#aaa">💡 Drag text with finger to move anywhere</div>
+  `);
+};
+
+function updateOverlayStyle(){
+  const ov = document.getElementById("edOverlayArea");
+  if(!ov) return;
+  if(!edText){ ov.style.display = "none"; return; }
+  ov.textContent = edText;
+  ov.style.display = "block";
+  ov.style.color = txtColor;
+  ov.style.fontSize = txtSize + "px";
+  ov.style.background = txtBgOn ? "rgba(0,0,0,0.65)" : "transparent";
+  ov.style.border = txtBgOn ? "1px solid #00f2fe" : "none";
+}
+
+edCutTool = function(){
+  openToolPanel(`
+    <div style="margin-bottom:6px">Trim Start: <input type="range" min="0" max="50" value="${trimStart}" oninput="trimStart=this.value;updEdInfo()"> Trim End: <input type="range" min="50" max="100" value="${trimEnd}" oninput="trimEnd=this.value;updEdInfo()"></div>
+    <div style="margin-bottom:6px">Zoom: <input type="range" min="1" max="2.5" step="0.1" value="${vidScale}" oninput="vidScale=this.value;applyVidTransform()"></div>
+    <div style="display:flex;gap:6px">
+      <button class="chip" onclick="vidRatio='cover';applyVidTransform()">9:16 Full</button>
+      <button class="chip" onclick="vidRatio='contain';applyVidTransform()">1:1 Square</button>
+    </div>
+  `);
+};
+
+function applyVidTransform(){
+  ["editImgPreview","editVidPreview"].forEach(id=>{
+    let el = document.getElementById(id);
+    if(el){ el.style.objectFit = vidRatio; el.style.transform = `scale(${vidScale})`; }
+  });
+}
+function updEdInfo(){
+  document.getElementById("edBadgeInfo").textContent = `${edSpeed} • Cut ${trimStart}%-${trimEnd}%`;
+  }
+  let mySavedPosts = JSON.parse(localStorage.getItem("zora_my_posts") || "[]");
+
+function savePostsToStorage(){
+  try { localStorage.setItem("zora_my_posts", JSON.stringify(mySavedPosts)); } catch(e){}
+}
+
+function renderProfileGrid(){
+  const grid = document.getElementById("profGrid");
+  if(!grid) return;
+  const sorted = [...mySavedPosts].sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0));
+  document.getElementById("postCount").textContent = sorted.length;
+  grid.innerHTML = sorted.map(p => `
+    <div class="v-box" onclick="openMyVideoPlayer('${p.id}')" style="cursor:pointer">
+      ${p.pinned ? `<div class="pin-tag">📌 PINNED</div>` : ``}
+      ${p.media ? (p.mediaType==='vid' ? `<video src="${p.media}" style="width:100%;height:100%;object-fit:cover;filter:${p.filter}"></video>` : `<img src="${p.media}" style="filter:${p.filter}">`) : `<div style="padding:8px;text-align:center">🎬<br>${p.song}</div>`}
+      <div class="views">▷ ${p.views || 1}</div>
+    </div>
+  `).join("");
+}
+
+(function loadSavedVideosOnStart(){
+  if(mySavedPosts.length > 0){
+    feedVideos = [...mySavedPosts, ...feedVideos];
+    renderFullScreenFeed(feedVideos);
+    renderProfileGrid();
+  }
+})();
+
+finalPublishNow = function(){
+  let cap = document.getElementById("finalCaptionInp").value.trim() || "New ZORA Video ✨";
+  let song = document.getElementById("selectedSong").textContent;
+  let uName = document.getElementById("uName").textContent;
+  let uHandle = document.getElementById("uHandle").textContent;
+  let uCountry = document.getElementById("uCountryBadge").textContent.replace("🌍 ","");
+
+  let newPost = {
+    id: "v_" + Date.now(), name: uName, user: uHandle, country: uCountry, badge: "gold",
+    song: song, caption: cap, overlayText: edText, overlayColor: txtColor, overlayBg: txtBgOn,
+    likes: 0, stars: 0, reposts: 0, views: 1, pinned: false,
+    media: curMediaUrl, mediaType: curMediaType, filter: curFilter, isFresh: true
+  };
+
+  mySavedPosts.unshift(newPost);
+  savePostsToStorage();
+  feedVideos.unshift(newPost);
+  renderFullScreenFeed(feedVideos);
+  renderProfileGrid();
+
+  edText = "";
+  document.getElementById("edOverlayArea").style.display = "none";
+  document.getElementById("finalCaptionInp").value = "";
+  document.getElementById("step3Post").style.display = "none";
+  document.getElementById("step1Capture").style.display = "flex";
+  alert("✅ Video posted! Tap your video in Profile to watch or open ⋮ options.");
+  go("Profile");
+};
+
+const origRenderFeed = renderFullScreenFeed;
+renderFullScreenFeed = function(list){
+  origRenderFeed(list);
+  const slides = document.querySelectorAll("#fsFeedContainer .fs-slide");
+  list.forEach((v, idx) => {
+    if(v.overlayText && slides[idx]){
+      const tag = document.createElement("div");
+      tag.style.cssText = `position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);color:${v.overlayColor||'#fff'};background:${v.overlayBg?'rgba(0,0,0,0.65)':'transparent'};padding:6px 12px;border-radius:8px;font-weight:800;font-size:16px;z-index:5;pointer-events:none`;
+      tag.textContent = v.overlayText;
+      slides[idx].appendChild(tag);
+    }
+  });
+};
+
+function openMyVideoPlayer(startId){
+  const sorted = [...mySavedPosts].sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0));
+  const startIdx = Math.max(0, sorted.findIndex(x => x.id === startId));
+  const modal = document.createElement("div");
+  modal.className = "modal active";
+  modal.style.cssText = "padding:0;background:#000;z-index:220";
+  modal.innerHTML = `
+    <div style="width:100%;max-width:430px;height:100vh;position:relative;background:#000">
+      <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:10">
+        <span onclick="this.closest('.modal').remove()" style="font-size:22px;cursor:pointer;background:#0008;padding:4px 10px;border-radius:50%">←</span>
+        <span style="font-size:12px;color:#00f2fe;background:#0008;padding:6px 10px;border-radius:12px">Swipe up/down for next</span>
+      </div>
+      <div id="myPlayerFeed" style="height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory">
+        ${sorted.map(v => `
+          <div style="height:100vh;scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center">
+            ${v.media ? (v.mediaType==='vid' ? `<video src="${v.media}" autoplay loop playsinline controls style="width:100%;height:100%;object-fit:cover;filter:${v.filter}"></video>` : `<img src="${v.media}" style="width:100%;height:100%;object-fit:cover;filter:${v.filter}">`) : `<div style="text-align:center"><div style="font-size:54px">🎬</div><div>${v.song}</div></div>`}
+            ${v.overlayText ? `<div style="position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);color:${v.overlayColor||'#fff'};background:${v.overlayBg?'rgba(0,0,0,0.65)':'transparent'};padding:6px 12px;border-radius:8px;font-weight:800;font-size:16px;pointer-events:none">${v.overlayText}</div>` : ``}
+            <div style="position:absolute;left:14px;right:60px;bottom:26px;text-shadow:0 1px 4px #000">
+              <b>${v.name}</b>
+              <div style="font-size:13px;margin:4px 0">${v.caption}</div>
+              <div style="font-size:12px;color:#00f2fe">${v.song}</div>
+            </div>
+            <button onclick="openThreeDotMenu('${v.id}')" style="position:absolute;right:14px;bottom:28px;width:42px;height:42px;border-radius:50%;background:rgba(20,20,30,0.85);border:1px solid #00f2fe;color:#fff;font-size:20px;cursor:pointer">⋮</button>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  const container = document.getElementById("myPlayerFeed");
+  if(container && startIdx > 0) container.scrollTop = startIdx * window.innerHeight;
+}
+
+function openThreeDotMenu(vidId){
+  const post = mySavedPosts.find(x => x.id === vidId);
+  if(!post) return;
+  const sheet = document.createElement("div");
+  sheet.className = "modal active";
+  sheet.style.zIndex = "260";
+  sheet.innerHTML = `
+    <div class="dot-menu">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>Video Options</b><span onclick="this.closest('.modal').remove()" style="cursor:pointer">✕</span></div>
+      <div class="dot-item" onclick="togglePinPost('${vidId}');this.closest('.modal').remove()">📌 <span>${post.pinned ? 'Unpin from Top' : 'Pin to Top (Max 3)'}</span></div>
+      <div class="dot-item" onclick="alert('⬇️ Downloading video to device...');this.closest('.modal').remove()">⬇️ <span>Download Video</span></div>
+      <div class="dot-item" onclick="alert('🔁 Reposted to your profile!');this.closest('.modal').remove()">🔁 <span>Repost</span></div>
+      <div class="dot-item" onclick="navigator.clipboard?.writeText(location.href);alert('🔗 Video link copied!');this.closest('.modal').remove()">🔗 <span>Copy Link</span></div>
+      <div class="dot-item" onclick="alert('↗️ Ready to share with friends!');this.closest('.modal').remove()">↗️ <span>Share</span></div>
+      <div class="dot-item" style="color:#ff4d6d" onclick="deleteMyPost('${vidId}');this.closest('.modal').remove()">🗑️ <span>Delete Video</span></div>
+    </div>
+  `;
+  document.body.appendChild(sheet);
+}
+
+function togglePinPost(vidId){
+  const post = mySavedPosts.find(x => x.id === vidId);
+  if(!post) return;
+  if(!post.pinned && mySavedPosts.filter(x => x.pinned).length >= 3) return alert("⚠️ You can pin up to 3 videos only!");
+  post.pinned = !post.pinned;
+  savePostsToStorage();
+  renderProfileGrid();
+  alert(post.pinned ? "📌 Pinned to top!" : "Unpinned.");
+}
+
+function deleteMyPost(vidId){
+  if(!confirm("Delete this video permanently?")) return;
+  mySavedPosts = mySavedPosts.filter(x => x.id !== vidId);
+  feedVideos = feedVideos.filter(x => x.id !== vidId);
+  savePostsToStorage();
+  renderProfileGrid();
+  renderFullScreenFeed(feedVideos);
+  document.querySelectorAll(".modal").forEach(m => m.remove());
+  alert("🗑️ Video deleted!");
+}
 </script>
 </body>
 </html>
+
 
       
       
