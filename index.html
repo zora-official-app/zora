@@ -981,9 +981,19 @@ function publishProPost(){
   renderFullScreenFeed(feedVideos);
   publishPost();
 }
+feedVideos = [];
+renderFullScreenFeed(feedVideos);
+const fixBox = document.getElementById("fsFeedContainer");
+if (fixBox) {
+  fixBox.innerHTML = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9ca3af;padding:24px;text-align:center"><div style="font-size:48px;margin-bottom:10px">🎬</div><b style="color:#fff;font-size:16px;margin-bottom:6px">No Videos Yet</b><div style="font-size:12px">Tap the + button below to post your first video!</div></div>`;
+}
+const fixPosCss = document.createElement("style");
+fixPosCss.textContent = `.fs-right{bottom:74px!important;gap:8px!important}.fs-bottom{bottom:68px!important}`;
+document.head.appendChild(fixPosCss);
 </script>
 </body>
 </html>
+
 
 
 
