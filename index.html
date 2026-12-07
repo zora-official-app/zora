@@ -9,24 +9,24 @@
 body{background:#050507;color:#fff;display:flex;justify-content:center}
 .app{width:100%;max-width:430px;min-height:100vh;background:#0a0a0e;padding-bottom:68px;border-inline:1px solid #1a1a24}
 .top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #1a1a24;background:#050507;position:sticky;top:0;z-index:10}
-.top-l{display:flex;align-items:center;gap:12px}
-.z{width:38px;height:38px;border-radius:11px;background:#050507;border:1.5px solid #1f1f2b;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;background-image:linear-gradient(135deg,#00f2fe,#ff0050,#ffe600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px #00f2fe) drop-shadow(0 0 12px #ff0050);box-shadow:inset 0 0 10px #000}
-.brand{font-size:19px;font-weight:800;letter-spacing:2px}
-.menu-btn{font-size:24px;cursor:pointer;padding:4px 8px;color:#fff}
+.top-l,.top-r{display:flex;align-items:center;gap:11px}
+.z{width:36px;height:36px;border-radius:10px;background:#050507;border:1.5px solid #1f1f2b;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;background-image:linear-gradient(135deg,#00f2fe,#ff0050,#ffe600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px #00f2fe) drop-shadow(0 0 12px #ff0050)}
+.brand{font-size:18px;font-weight:800;letter-spacing:2px}
+.icon-btn{font-size:21px;cursor:pointer;padding:4px 6px;color:#fff}
 .page{display:none;flex-direction:column}
 .page.active{display:flex}
-.empty{padding:95px 20px;text-align:center;color:#9ca3af}
+.empty{padding:80px 20px;text-align:center;color:#9ca3af}
 .p-head{display:flex;flex-direction:column;align-items:center;padding:18px 14px 12px}
-.pic-ring{width:90px;height:90px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff0050,#00f2fe);margin-bottom:10px;cursor:pointer}
-.pic-box{width:100%;height:100%;border-radius:50%;background:#14141d;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:36px}
+.pic-ring{width:88px;height:88px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff0050,#00f2fe);margin-bottom:10px;cursor:pointer}
+.pic-box{width:100%;height:100%;border-radius:50%;background:#14141d;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:35px}
 .pic-box img{width:100%;height:100%;object-fit:cover}
   .name{font-size:18px;font-weight:700}
 .uname{font-size:13px;color:#9ca3af;margin-top:2px}
 .bio{font-size:13px;color:#d1d5db;margin-top:6px;text-align:center;max-width:280px}
-.stats{display:flex;width:100%;margin-top:15px;padding:10px 0;border-block:1px solid #1a1a24}
+.stats{display:flex;width:100%;margin-top:14px;padding:10px 0;border-block:1px solid #1a1a24}
 .st{flex:1;text-align:center;border-right:1px solid #1a1a24}
 .st:last-child{border:none}
-.st b{display:block;font-size:16px}
+.st b{display:block;font-size:15px}
 .st span{font-size:11px;color:#9ca3af}
 .edit-btn{margin-top:12px;padding:8px 26px;background:#161620;border:1px solid #2e2e3d;border-radius:8px;color:#fff;font-weight:600;cursor:pointer}
 .v-title{text-align:center;padding:10px;border-bottom:2px solid #fff;font-size:13px;font-weight:700;margin-top:6px}
@@ -40,42 +40,53 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
 .plus{width:44px;height:30px;margin:auto;border-radius:9px;background:#fff;color:#000;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:-3px 0 0 #00f2fe,3px 0 0 #ff0050}
 .modal{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;padding:14px;z-index:99}
 .modal.active{display:flex}
-.m-card{width:100%;max-width:380px;background:#12121a;border:1px solid #2a2a38;border-radius:16px;padding:16px;max-height:86vh;overflow-y:auto}
+.m-card{width:100%;max-width:385px;background:#12121a;border:1px solid #2a2a38;border-radius:16px;padding:16px;max-height:86vh;overflow-y:auto}
 .inp,.sel{width:100%;padding:10px;margin:6px 0 12px;background:#08080c;border:1px solid #2a2a38;border-radius:8px;color:#fff}
 .btn-s{width:100%;padding:11px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff0050,#00f2fe);color:#fff;font-weight:700;cursor:pointer}
 .btn-c{width:100%;padding:9px;margin-top:8px;background:none;border:1px solid #333;border-radius:8px;color:#aaa;cursor:pointer}
-.s-item{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;border-bottom:1px solid #1f1f2c;font-size:13px;gap:8px}
+.s-item{display:flex;justify-content:space-between;align-items:center;padding:11px 8px;border-bottom:1px solid #1f1f2c;font-size:13px;gap:8px}
 .sw{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid #333;background:#1d1d2b;color:#00f2fe}
 .sw.off{color:#ff4d6d;background:#191218}
-.chat-box{padding:14px;display:flex;flex-direction:column;gap:10px}
-.chat-bar{display:flex;gap:8px;align-items:center;background:#14141e;padding:10px;border-radius:12px;border:1px solid #252535}
-.c-btn{padding:8px 12px;border-radius:8px;border:none;background:#222232;color:#fff;font-size:13px;cursor:pointer}
+.card-item{background:#14141f;border:1px solid #252536;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.f-btn{padding:6px 12px;border-radius:8px;border:none;background:#00f2fe;color:#000;font-weight:700;font-size:12px;cursor:pointer}
+.f-btn.added{background:#262638;color:#00f2fe}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="top">
     <div class="top-l"><div class="z">Z</div><div class="brand">ZORA</div></div>
-    <div class="menu-btn" onclick="openMenu()">☰</div>
+    <div class="top-r"><div class="icon-btn" onclick="openSearch()">🔍</div><div class="icon-btn" onclick="openMenu()">☰</div></div>
   </div>
-  <div id="pHome" class="page"><div class="empty">🏠<br><br><b>Home স্ক্রিন</b><br>এখানে সবার ভিডিও দেখাবে</div></div>
-  <div id="pFriends" class="page"><div class="empty">👥<br><br><b>Friends স্ক্রিন</b><br>এখানে বন্ধুদের ভিডিও দেখাবে</div></div>
-  <div id="pPlus" class="page"><div class="empty">➕<br><br><b>ভিডিও আপলোড</b><br>পরের ধাপে এখানে ভিডিও ছাড়ার অপশন বসাবো</div></div>
-    <div id="pInbox" class="page">
-    <div class="chat-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#14141e;border-radius:12px">
-        <div><b>ZORA Inbox</b><div style="font-size:11px;color:#9ca3af" id="inboxStatus">মেসেজ ও অডিও কল চালু আছে</div></div>
-        <button class="c-btn" style="background:#00f2fe;color:#000;font-weight:700" onclick="tryAudioCall()">📞 Audio Call</button>
-      </div>
-      <div id="chatLog" style="min-height:240px;background:#0d0d14;border:1px solid #1d1d2a;border-radius:12px;padding:12px;font-size:13px;color:#ccc">কোনো মেসেজ নেই। নিচে লিখে বা ভয়েস পাঠিয়ে টেস্ট করুন।</div>
-      <div class="chat-bar">
-        <input type="text" id="chatInp" placeholder="মেসেজ লিখুন..." style="flex:1;background:none;border:none;color:#fff;outline:none">
-        <button class="c-btn" onclick="sendVoice()">🎤 ভয়েস</button>
-        <button class="c-btn" style="background:#ff0050" onclick="sendTxt()">➤</button>
+  <div id="pHome" class="page">
+    <div style="padding:14px">
+      <div style="background:#14141f;border-radius:12px;padding:14px;border:1px solid #262638">
+        <div style="font-size:12px;color:#00f2fe;margin-bottom:4px">🛡️ Clean Comment Shield চালু আছে</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px">পাবলিক কমেন্ট (গালি ব্লক হবে, রোমান্টিক কথা চলবে)</div>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="pubComInp" placeholder="কমেন্ট লিখুন..." style="flex:1;padding:9px;background:#08080c;border:1px solid #2e2e40;border-radius:8px;color:#fff">
+          <button class="f-btn" onclick="postPublicComment()">পোস্ট</button>
+        </div>
+        <div id="pubComList" style="margin-top:10px;font-size:13px;color:#ccc"></div>
       </div>
     </div>
   </div>
-
+  <div id="pFriends" class="page"><div style="padding:14px"><h3 style="margin-bottom:10px;font-size:16px">বন্ধু তৈরি করুন (Add Friends)</h3><div id="friendList"></div></div></div>
+  <div id="pPlus" class="page"><div class="empty">➕<br><br><b>ভিডিও ও মিউজিক ক্যামেরা</b><br>পরের ধাপে ফিল্টারসহ ক্যামেরা ও গ্যালারি আপলোড বসাবো</div></div>
+  <div id="pInbox" class="page">
+    <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#14141e;border-radius:12px">
+        <div><b>ZORA Inbox (স্বাধীন চ্যাট)</b><div style="font-size:11px;color:#9ca3af" id="inboxStatus">কল: ON | মেসেজ: Everyone</div></div>
+        <button class="f-btn" onclick="tryAudioCall()">📞 Audio Call</button>
+      </div>
+      <div id="chatLog" style="min-height:200px;background:#0d0d14;border:1px solid #1d1d2a;border-radius:12px;padding:12px;font-size:13px;color:#ccc">ইনবক্সে স্বাধীনভাবে কথা বা ভয়েস পাঠান।</div>
+      <div style="display:flex;gap:8px;background:#14141e;padding:10px;border-radius:12px">
+        <input type="text" id="chatInp" placeholder="মেসেজ লিখুন..." style="flex:1;background:none;border:none;color:#fff;outline:none">
+        <button class="f-btn" style="background:#262638;color:#fff" onclick="sendVoice()">🎤 ভয়েস</button>
+        <button class="f-btn" style="background:#ff0050;color:#fff" onclick="sendTxt()">➤</button>
+      </div>
+    </div>
+  </div>
   <div id="pProfile" class="page active">
     <div class="p-head">
       <div class="pic-ring" onclick="openEdit()"><div class="pic-box" id="picBox">👤</div></div>
@@ -84,7 +95,7 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
       <div class="bio" id="uBio">Edit Profile-এ চাপ দিয়ে ছবি, নাম ও বায়ো দিন</div>
       <div class="stats">
         <div class="st"><b>0</b><span>Post</span></div>
-        <div class="st"><b>0</b><span>Following</span></div>
+        <div class="st"><b id="frCount">0</b><span>Friends</span></div>
         <div class="st"><b>0</b><span>Followers</span></div>
         <div class="st"><b>0</b><span>Like</span></div>
       </div>
@@ -97,7 +108,6 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
       <div class="v-box">▶ Video 3<div class="views">▷ 0 views</div></div>
     </div>
   </div>
-
   <div class="nav">
     <div class="nb" id="bHome" onclick="go('Home')"><div>🏠</div>Home</div>
     <div class="nb" id="bFriends" onclick="go('Friends')"><div>👥</div>Friends</div>
@@ -106,53 +116,77 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
     <div class="nb active" id="bProfile" onclick="go('Profile')"><div>👤</div>Profile</div>
   </div>
 </div>
-
+<div class="modal" id="searchModal">
+  <div class="m-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3>স্মার্ট সার্চ</h3>
+      <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="togFilter()">⋮ ফিল্টার</button>
+    </div>
+    <input type="text" id="srchInp" class="inp" placeholder="দেশ, আইডি বা কাজ (যেমন: এডিটর লাগবে)..." oninput="runSearch()">
+    <div id="filterBox" style="display:none;background:#09090e;padding:10px;border-radius:10px;margin-bottom:10px;border:1px solid #262638">
+      <label style="font-size:11px;color:#00f2fe">দেশ নির্বাচন করুন:</label>
+      <select id="fCountry" class="sel" onchange="runSearch()"><option value="All">সব দেশ</option><option value="Bangladesh">Bangladesh</option><option value="India">India</option><option value="Saudi Arabia">Saudi Arabia</option></select>
+      <label style="font-size:11px;color:#00f2fe">বিশেষ ফিল্টার:</label>
+      <select id="fType" class="sel" onchange="runSearch()"><option value="all">সব পোস্ট ও আইডি</option><option value="small">ছোট আইডি (১০ ফলোয়ারের কম) আগে</option><option value="24h">২৪ ঘণ্টা আগের নতুন পোস্ট</option><option value="job">কাজের পোস্ট (২৪ ঘণ্টার মধ্যে)</option></select>
+    </div>
+    <div id="srchRes"></div>
+    <button class="btn-c" onclick="closeSearch()">বন্ধ করুন</button>
+  </div>
+</div>
 <div class="modal" id="modal">
   <div class="m-card">
     <h3 style="text-align:center;margin-bottom:10px">Edit Profile</h3>
-    <label style="font-size:12px;color:#00f2fe">ছবি বাছাই করুন:</label>
     <input type="file" accept="image/*" class="inp" onchange="setPic(event)">
-    <label style="font-size:12px;color:#aaa">নাম:</label><input type="text" id="inName" class="inp">
-    <label style="font-size:12px;color:#aaa">ইউজারনেম:</label><input type="text" id="inUser" class="inp">
-    <label style="font-size:12px;color:#aaa">বায়ো:</label><input type="text" id="inBio" class="inp">
+    <input type="text" id="inName" class="inp" placeholder="নাম">
+    <input type="text" id="inUser" class="inp" placeholder="ইউজারনেম">
+    <input type="text" id="inBio" class="inp" placeholder="বায়ো">
     <button class="btn-s" onclick="saveEdit()">সেভ করুন</button>
     <button class="btn-c" onclick="closeEdit()">বাতিল</button>
   </div>
 </div>
-
 <div class="modal" id="menuModal">
   <div class="m-card">
     <h3 style="text-align:center;margin-bottom:10px">Settings & Privacy</h3>
     <div class="s-item"><span>🔒 Private Account</span><button class="sw off" id="swPriv" onclick="tog('swPriv','Private','Public')">Public</button></div>
-    <div class="s-item"><span>📞 Audio Call (কল অনুমতি)</span><button class="sw" id="swCall" onclick="tog('swCall','ON','OFF')">ON</button></div>
+    <div class="s-item"><span>📞 Audio Call</span><button class="sw" id="swCall" onclick="tog('swCall','ON','OFF')">ON</button></div>
     <div class="s-item"><span>💬 Inbox Message</span><button class="sw" id="swMsg" onclick="cyc('swMsg',['Everyone','Friends','Off'])">Everyone</button></div>
     <div class="s-item"><span>⬇️ Video Download</span><button class="sw" id="swDl" onclick="tog('swDl','Allowed','Off')">Allowed</button></div>
     <div class="s-item"><span>📸 Screenshot & Record</span><button class="sw" id="swSs" onclick="tog('swSs','Allowed','Blocked')">Allowed</button></div>
     <div class="s-item"><span>💭 Who Can Comment</span><button class="sw" id="swCom" onclick="cyc('swCom',['Everyone','Friends','Off'])">Everyone</button></div>
     <div class="s-item"><span>🔔 Notifications</span><button class="sw" id="swNoti" onclick="tog('swNoti','ON','OFF')">ON</button></div>
-    <div class="s-item" style="cursor:pointer" onclick="shareProf()"><span>🔗 Share Profile</span><span>›</span></div>
-    <div class="s-item" style="cursor:pointer" onclick="alert('Firebase লগইন যুক্ত হলে এখান থেকে ৩০ দিনের মধ্যে আইডি ডিলিট করা যাবে।')"><span>👤 Account (30 Days Delete)</span><span>›</span></div>
-    <div class="s-item" style="color:#ff4d6d;cursor:pointer" onclick="alert('লগইন সিস্টেম যুক্ত করার পর Log out চালু হবে।')"><span>🚪 Log out</span><span>›</span></div>
+    <div class="s-item" style="cursor:pointer" onclick="navigator.clipboard?.writeText(location.href);alert('লিংক কপি হয়েছে!')"><span>🔗 Share Profile</span><span>›</span></div>
     <button class="btn-c" onclick="closeMenu()">বন্ধ করুন</button>
   </div>
 </div>
-
 <script>
-let tempPic="";
-function go(n){document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.nb').forEach(e=>e.classList.remove('active'));document.getElementById('p'+n).classList.add('active');let b=document.getElementById('b'+n);if(b)b.classList.add('active')}
+let tempPic="",friendsAdded=0;
+const sampleData=[
+  {name:"Rafiul Islam",user:"@rafi_bd",country:"Bangladesh",followers:8,type:"small",time:"5 ঘণ্টা আগে",title:"নতুন ক্রিয়েটর ভিডিও"},
+  {name:"Tech Studio",user:"@studio_job",country:"Bangladesh",followers:120,type:"job",time:"12 ঘণ্টা আগে",title:"জরুরি ভিডিও এডিটর লাগবে (কাজের পোস্ট)"},
+  {name:"Priya Das",user:"@priya_in",country:"India",followers:6,type:"small",time:"18 ঘণ্টা আগে",title:"রোমান্টিক গান কভার"},
+  {name:"Tariq Hasan",user:"@tariq_ksa",country:"Saudi Arabia",followers:45,type:"24h",time:"20 ঘণ্টা আগে",title:"মরুভূমির ভ্রমণ ব্লগ"}
+];
+const badWords=["গালি","বাজে","শালা","হারামি","কুত্তা","fuck","bitch","sex","nude","porn"];
+function go(n){document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.nb').forEach(e=>e.classList.remove('active'));document.getElementById('p'+n).classList.add('active');let b=document.getElementById('b'+n);if(b)b.classList.add('active');if(n==='Friends')renderFriends()}
 function openEdit(){document.getElementById('inName').value=document.getElementById('uName').textContent;document.getElementById('inUser').value=document.getElementById('uHandle').textContent.replace('@','');document.getElementById('inBio').value=document.getElementById('uBio').textContent;document.getElementById('modal').classList.add('active')}
 function closeEdit(){document.getElementById('modal').classList.remove('active')}
 function setPic(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{tempPic=ev.target.result};r.readAsDataURL(f)}
 function saveEdit(){let n=document.getElementById('inName').value.trim(),u=document.getElementById('inUser').value.trim().replace(/\s+/g,'_').toLowerCase(),b=document.getElementById('inBio').value.trim();if(n)document.getElementById('uName').textContent=n;if(u)document.getElementById('uHandle').textContent=u.startsWith('@')?u:'@'+u;if(b)document.getElementById('uBio').textContent=b;if(tempPic)document.getElementById('picBox').innerHTML=`<img src="${tempPic}">`;closeEdit()}
 function openMenu(){document.getElementById('menuModal').classList.add('active')}
 function closeMenu(){document.getElementById('menuModal').classList.remove('active')}
-function tog(id,onTxt,offTxt){let el=document.getElementById(id);let isOff=el.classList.toggle('off');el.textContent=isOff?offTxt:onTxt;updInbox()}
-function cyc(id,arr){let el=document.getElementById(id);let i=(arr.indexOf(el.textContent)+1)%arr.length;el.textContent=arr[i];el.classList.toggle('off',arr[i]==='Off');updInbox()}
-function updInbox(){let c=document.getElementById('swCall').textContent,m=document.getElementById('swMsg').textContent;document.getElementById('inboxStatus').textContent=`কল: ${c} | মেসেজ: ${m}`}
-function shareProf(){navigator.clipboard?.writeText(location.href);alert('প্রোফাইল লিংক কপি হয়েছে!')}
-function tryAudioCall(){if(document.getElementById('swCall').textContent==='OFF')return alert('এই আইডিতে অডিও কল বন্ধ করা আছে!');alert('📞 অডিও কল সংযোগ হচ্ছে... (ভিডিও কল বন্ধ আছে)')}
-function sendTxt(){if(document.getElementById('swMsg').textContent==='Off')return alert('এই আইডিতে ইনবক্স মেসেজ বন্ধ করা আছে!');let v=document.getElementById('chatInp').value.trim();if(!v)return;document.getElementById('chatLog').innerHTML+=`<div style="margin-top:6px;color:#fff">💬 আপনি: ${v}</div>`;document.getElementById('chatInp').value=''}
-function sendVoice(){if(document.getElementById('swMsg').textContent==='Off')return alert('এই আইডিতে ইনবক্স মেসেজ বন্ধ করা আছে!');document.getElementById('chatLog').innerHTML+=`<div style="margin-top:6px;color:#00f2fe">🎤 আপনি একটি ভয়েস মেসেজ পাঠিয়েছেন (0:05)</div>`}
+function tog(id,onTxt,offTxt){let el=document.getElementById(id),isOff=el.classList.toggle('off');el.textContent=isOff?offTxt:onTxt;updInbox()}
+function cyc(id,arr){let el=document.getElementById(id),i=(arr.indexOf(el.textContent)+1)%arr.length;el.textContent=arr[i];el.classList.toggle('off',arr[i]==='Off');updInbox()}
+function updInbox(){document.getElementById('inboxStatus').textContent=`কল: ${document.getElementById('swCall').textContent} | মেসেজ: ${document.getElementById('swMsg').textContent}`}
+function tryAudioCall(){if(document.getElementById('swCall').textContent==='OFF')return alert('অডিও কল বন্ধ করা আছে!');alert('📞 অডিও কল সংযোগ হচ্ছে...')}
+function sendTxt(){if(document.getElementById('swMsg').textContent==='Off')return alert('মেসেজ বন্ধ আছে!');let v=document.getElementById('chatInp').value.trim();if(!v)return;document.getElementById('chatLog').innerHTML+=`<div style="margin-top:6px;color:#fff">💬 আপনি: ${v}</div>`;document.getElementById('chatInp').value=''}
+function sendVoice(){if(document.getElementById('swMsg').textContent==='Off')return alert('মেসেজ বন্ধ আছে!');document.getElementById('chatLog').innerHTML+=`<div style="margin-top:6px;color:#00f2fe">🎤 ভয়েস মেসেজ পাঠানো হয়েছে (0:05)</div>`}
+function postPublicComment(){let v=document.getElementById('pubComInp').value.trim();if(!v)return;if(badWords.some(w=>v.toLowerCase().includes(w)))return alert('⚠️ অশ্লীল গালিগালাজ ব্লক করা হয়েছে!');document.getElementById('pubComList').innerHTML+=`<div style="margin-top:5px">💬 ${v}</div>`;document.getElementById('pubComInp').value=''}
+function openSearch(){document.getElementById('searchModal').classList.add('active');runSearch()}
+function closeSearch(){document.getElementById('searchModal').classList.remove('active')}
+function togFilter(){let f=document.getElementById('filterBox');f.style.display=f.style.display==='none'?'block':'none'}
+function runSearch(){let q=document.getElementById('srchInp').value.toLowerCase(),c=document.getElementById('fCountry').value,t=document.getElementById('fType').value,res=sampleData.filter(d=>(c==='All'||d.country===c)&&(t==='all'||(t==='small'&&d.followers<=10)||(t==='24h')||(t==='job'&&d.type==='job'))&&(d.name.toLowerCase().includes(q)||d.title.toLowerCase().includes(q)||d.country.toLowerCase().includes(q)));document.getElementById('srchRes').innerHTML=res.map(d=>`<div class="card-item"><div><b>${d.name}</b> <span style="font-size:11px;color:#00f2fe">(${d.country} • ${d.followers} followers)</span><div style="font-size:12px;color:#ccc;margin-top:3px">${d.title} • ${d.time}</div></div></div>`).join('')||'কিছু পাওয়া যায়নি'}
+function renderFriends(){document.getElementById('friendList').innerHTML=sampleData.map((d,i)=>`<div class="card-item"><div><b>${d.name}</b><div style="font-size:12px;color:#9ca3af">${d.user} • ${d.country}</div></div><button class="f-btn" id="fb${i}" onclick="addFr(${i})">+ Add Friend</button></div>`).join('')}
+function addFr(i){let b=document.getElementById('fb'+i);if(b.classList.contains('added'))return;b.classList.add('added');b.textContent='✓ বন্ধু';friendsAdded++;document.getElementById('frCount').textContent=friendsAdded}
 </script>
 </body>
 </html>
