@@ -309,10 +309,10 @@ function renderFriends(){document.getElementById('friendList').innerHTML=sampleD
 function addFr(i){let b=document.getElementById('fb'+i);if(b.classList.contains('added'))return;b.classList.add('added');b.textContent='✓ বন্ধু';friendsAdded++;document.getElementById('frCount').textContent=friendsAdded}
 const extraCss=document.createElement("style");
 extraCss.textContent=`
-body.light,body.light .app,body.light .top,body.light .nav{background:#f4f5f7!important;color:#111!important;border-color:#ddd!important}
-body.light .m-card,body.light .card,body.light #homeFeedBox,body.light .card-item,body.light .v-box{background:#fff!important;color:#111!important;border-color:#ddd!important}
-body.light .inp,body.light .sel,body.light #chatLog,body.light #pubComInp{background:#f0f2f5!important;color:#111!important;border-color:#ccc!important}
-body.light .nb,body.light .uname,body.light .bio,body.light .st span{color:#555!important}
+body.light,body.light .app,body.light .top,body.light .nav{background:#fff!important;color:#111!important;border-color:#e5e7eb!important}
+body.light .m-card,body.light .card,body.light #homeFeedBox,body.light .card-item,body.light .v-box,body.light .tk-row{background:#fff!important;color:#111!important;border-color:#e5e7eb!important}
+body.light .inp,body.light .sel,body.light #chatLog,body.light #pubComInp{background:#f3f4f6!important;color:#111!important;border-color:#d1d5db!important}
+body.light .nb,body.light .uname,body.light .bio,body.light .st span,body.light .tk-sub{color:#6b7280!important}
 body.light .nb.active,body.light .brand,body.light .icon-btn{color:#000!important}
 .act-col{display:flex;justify-content:space-around;padding:8px 0;border-block:1px solid #262638;margin-bottom:8px}
 .act-b{background:none;border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px}
@@ -321,22 +321,41 @@ body.light .act-b{color:#111}
 .del-vid{position:absolute;top:5px;right:5px;background:#000b;color:#ff4d6d;border:none;border-radius:4px;font-size:10px;padding:2px 5px;cursor:pointer}
 .story-ring{box-shadow:0 0 0 3px #00f2fe,0 0 14px #ff0050!important}
 .story-add{position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;background:#00f2fe;color:#000;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;border:2px solid #0a0a0e}
-.msg-row{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#14141f;border-radius:10px;margin-bottom:6px;border:1px solid #262638}
+.tk-stories{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 12px;border-bottom:1px solid #1f1f2c;margin-bottom:8px}
+.tk-st{display:flex;flex-direction:column;align-items:center;min-width:62px;font-size:11px;cursor:pointer}
+.tk-st-c{width:56px;height:56px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#00f2fe,#ff0050);margin-bottom:4px;position:relative}
+.tk-st-in{width:100%;height:100%;border-radius:50%;background:#181824;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.tk-row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid #1a1a24;cursor:pointer;user-select:none}
+.tk-ico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.tk-sub{font-size:12px;color:#9ca3af;margin-top:2px}
+.crop-circle{width:220px;height:220px;border-radius:50%;border:3px solid #00f2fe;margin:10px auto;overflow:hidden;position:relative;background:#000;touch-action:none;box-shadow:0 0 20px rgba(0,242,254,0.35)}
+.crop-circle img{width:100%;height:100%;object-fit:cover;transform-origin:center;user-select:none;pointer-events:none}
 `;
 document.head.appendChild(extraCss);
-      let likesCnt=42,repostsCnt=5,isLiked=false,isReposted=false,hasStory=false,storyImg="",zoomVal=1,posY=0,curChatUser="Popular Creator",curChatMutual=true;
-let inboxChats=[{name:"Popular Creator",last:"হ্যালো! ZORA অ্যাপ দারুণ হয়েছে।",mutual:true,time:"2m"}];
-let reqChats=[{name:"New Fan",last:"হাই, আমাকে ফলো ব্যাক দিবেন?",mutual:false,time:"10m"}];
-let followState={};
+      let likesCnt=42,repostsCnt=5,isLiked=false,isReposted=false,hasStory=false,storyImg="",zoomVal=1,posX=0,posY=0,dragStart=null;
+let curChatUser="Popular Creator",blockedUsers=[],followState={},pressTimer=null;
+let inboxChats=[
+  {name:"SUMU",last:"ওকে আপু • 1d",pinned:false,ico:"👩"},
+  {name:"SOURAV",last:"হুম • 1d",pinned:false,ico:"🧑"},
+  {name:"Ahmed Shuvo",last:"Seen",pinned:false,ico:"🏍️"},
+  {name:"Popular Creator",last:"Sent 6d ago",pinned:false,ico:"⭐"}
+];
+let reqChats=[{name:"New Fan",last:"হাই, ফলো ব্যাক দিবেন?",ico:"👤"}];
 
-(function upgradeUI(){
+(function buildUpgradeUI(){
   const menuCard=document.querySelector("#menuModal .m-card");
   if(menuCard){
     const themeRow=document.createElement("div");
     themeRow.className="s-item";
     themeRow.innerHTML=`<span>🌓 App Theme (কালো/সাদা)</span><button class="sw" id="swTheme" onclick="toggleTheme()">Dark</button>`;
     menuCard.insertBefore(themeRow,menuCard.firstChild.nextSibling);
+    const blkRow=document.createElement("div");
+    blkRow.className="s-item";blkRow.style.cursor="pointer";
+    blkRow.innerHTML=`<span>🚫 Blocked Users (<b id="blkCnt">0</b>)</span><span>›</span>`;
+    blkRow.onclick=openBlockedList;
+    menuCard.insertBefore(blkRow,menuCard.lastElementChild);
   }
+
   const feedScreen=document.getElementById("feedScreen");
   if(feedScreen){
     const act=document.createElement("div");
@@ -345,217 +364,212 @@ let followState={};
       <button class="act-b" onclick="togLike()"><span id="lkIco">🤍</span> <span id="lkTxt">${likesCnt}</span></button>
       <button class="act-b" onclick="document.getElementById('pubComInp').focus()">💬 Comment</button>
       <button class="act-b" onclick="togRepost()"><span id="rpIco">🔁</span> <span id="rpTxt">${repostsCnt}</span></button>
-      <button class="act-b" onclick="navigator.clipboard?.writeText(location.href);alert('ভিডিও লিংক শেয়ার করার জন্য কপি হয়েছে!')">↗️ Share</button>
+      <button class="act-b" onclick="navigator.clipboard?.writeText(location.href);alert('ভিডিও লিংক কপি হয়েছে!')">↗️ Share</button>
     `;
     feedScreen.insertAdjacentElement("afterend",act);
   }
+
   const picRing=document.querySelector(".pic-ring");
   if(picRing){
     picRing.style.position="relative";
     const addSt=document.createElement("label");
     addSt.className="story-add";
-    addSt.title="Add Story (24h)";
     addSt.innerHTML=`+<input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)">`;
     addSt.onclick=e=>e.stopPropagation();
     picRing.appendChild(addSt);
     picRing.onclick=function(){if(hasStory)viewStory();else openEdit()};
   }
+
   const editCard=document.querySelector("#modal .m-card");
   if(editCard){
-    const zBox=document.createElement("div");
-    zBox.style.cssText="margin-bottom:10px;background:#09090e;padding:8px;border-radius:8px;border:1px solid #2a2a38";
-    zBox.innerHTML=`
-      <div style="font-size:11px;color:#00f2fe;margin-bottom:4px">ছবি জুম ও উপরে-নিচে সেট করুন:</div>
-      <input type="range" min="1" max="2.5" step="0.1" value="1" style="width:100%" oninput="adjZoom(this.value)">
-      <input type="range" min="-40" max="40" step="2" value="0" style="width:100%" oninput="adjPos(this.value)">
+    const cropBox=document.createElement("div");
+    cropBox.innerHTML=`
+      <div style="font-size:11px;color:#00f2fe;text-align:center">গোল বৃত্তের ভেতর আঙুল দিয়ে টেনে ও জুম করে ছবি বসান:</div>
+      <div class="crop-circle" id="cropCircle"><img id="cropPreviewImg" src="" style="display:none"></div>
+      <input type="range" id="zoomSlider" min="1" max="3" step="0.05" value="1" style="width:100%;margin-bottom:8px" oninput="setCropZoom(this.value)">
     `;
-    editCard.insertBefore(zBox,editCard.querySelector(".btn-s"));
+    editCard.insertBefore(cropBox,editCard.querySelector("#inName"));
+    setupTouchCrop();
   }
-  const inboxPage=document.querySelector("#pInbox > div");
-  if(inboxPage){
-    const listWrap=document.createElement("div");
-    listWrap.innerHTML=`
-      <div style="display:flex;gap:6px;margin-bottom:6px">
-        <button class="f-btn" style="flex:1" id="tabMainMsg" onclick="showInboxTab('main')">📥 মেসেজ (Mutual)</button>
-        <button class="f-btn" style="flex:1;background:#262638;color:#fff" id="tabReqMsg" onclick="showInboxTab('req')">📩 Requests (<span id="reqCnt">1</span>)</button>
+})();
+      (function buildTikTokInbox(){
+  const pInbox=document.getElementById("pInbox");
+  if(!pInbox)return;
+  pInbox.innerHTML=`
+    <div style="padding:12px">
+      <div id="tkInboxMain">
+        <div class="tk-stories">
+          <label class="tk-st"><div class="tk-st-c"><div class="tk-st-in">➕</div></div><span>Create</span><input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)"></label>
+          <div class="tk-st" onclick="alert('Crazy Rider-এর স্টোরি চলছে!')"><div class="tk-st-c"><div class="tk-st-in">😎</div></div><span>Crazy Rider</span></div>
+          <div class="tk-st" onclick="alert('মরিয়ম-এর স্টোরি চলছে!')"><div class="tk-st-c"><div class="tk-st-in">🧕</div></div><span>মরিয়ম</span></div>
+          <div class="tk-st" onclick="alert('Popular Star-এর স্টোরি চলছে!')"><div class="tk-st-c"><div class="tk-st-in">⭐</div></div><span>Popular</span></div>
+        </div>
+        <div class="tk-row" onclick="alert('নতুন ফলোয়ার ও লাইক নোটিফিকেশন')">
+          <div class="tk-ico" style="background:#ff0050">⚡</div>
+          <div style="flex:1"><b>Activity & new followers</b><div class="tk-sub">নতুন ফলো ও লাইক আপডেট</div></div>
+          <span style="background:#ff0050;color:#fff;font-size:11px;padding:2px 7px;border-radius:12px">1</span>
+        </div>
+        <div class="tk-row" onclick="toggleReqBox()">
+          <div class="tk-ico" style="background:#3b5998">💬</div>
+          <div style="flex:1"><b>Message requests</b><div class="tk-sub" id="reqSubTxt">You have 1 request (ফলো ছাড়া মেসেজ)</div></div>
+          <span>›</span>
+        </div>
+        <div id="reqListWrap" style="display:none;background:#11111a;padding:6px;border-radius:10px;margin:6px 0"></div>
+        <div style="font-size:11px;color:#00f2fe;padding:8px 4px">💡 যেকোনো আইডিতে ২ সেকেন্ড চেপে ধরলে Pin, Block, Unblock ও Delete অপশন আসবে</div>
+        <div id="tkChatList"></div>
       </div>
-      <div id="inboxListArea"></div>
-    `;
-    inboxPage.insertBefore(listWrap,inboxPage.firstChild);
-    renderInboxList("main");
-  }
-})();
-      let blockedUsers=[];
 
-(function addBlockMenu(){
-  const menuCard=document.querySelector("#menuModal .m-card");
-  if(menuCard){
-    const blkRow=document.createElement("div");
-    blkRow.className="s-item";
-    blkRow.style.cursor="pointer";
-    blkRow.innerHTML=`<span>🚫 Blocked Users (<b id="blkCnt">0</b>)</span><span>›</span>`;
-    blkRow.onclick=openBlockedList;
-    menuCard.insertBefore(blkRow,menuCard.lastElementChild);
-  }
-  const chatTop=document.querySelector("#pInbox .f-btn[onclick='tryAudioCall()']")?.parentElement;
-  if(chatTop){
-    const bBtn=document.createElement("button");
-    bBtn.className="f-btn";
-    bBtn.id="chatBlkBtn";
-    bBtn.style.cssText="background:#262638;color:#ff4d6d";
-    bBtn.textContent="🚫 ব্লক";
-    bBtn.onclick=()=>toggleBlock(curChatUser);
-    chatTop.appendChild(bBtn);
-  }
+      <div id="tkChatRoom" style="display:none;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#14141e;border-radius:12px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="f-btn" style="background:#262638;color:#fff" onclick="backToInbox()">←</button>
+            <div><b id="chatHeaderTitle">Chat</b><div style="font-size:11px;color:#9ca3af" id="inboxStatus">কল: ON | মেসেজ: Everyone</div></div>
+          </div>
+          <div style="display:flex;gap:5px">
+            <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="createGroup()">👥 +গ্রুপ</button>
+            <button class="f-btn" onclick="tryAudioCall()">📞</button>
+          </div>
+        </div>
+        <div id="chatLog" style="min-height:210px;background:#0d0d14;border:1px solid #1d1d2a;border-radius:12px;padding:12px;font-size:13px;color:#ccc"></div>
+        <div style="display:flex;gap:6px;align-items:center;background:#14141e;padding:9px;border-radius:12px">
+          <input type="text" id="chatInp" placeholder="মেসেজ লিখুন..." style="flex:1;background:none;border:none;color:#fff;outline:none">
+          <label class="f-btn" style="background:#262638;color:#fff">🖼️<input type="file" accept="image/*" style="display:none" onchange="sendInboxPhoto(event)"></label>
+          <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="sendVoice()">🎤</button>
+          <button class="f-btn" style="background:#ff0050;color:#fff" onclick="sendTxt()">➤</button>
+        </div>
+      </div>
+    </div>
+  `;
+  renderTkInbox();
 })();
 
-function toggleBlock(name){
-  if(!name)return;
-  if(blockedUsers.includes(name)){
-    blockedUsers=blockedUsers.filter(u=>u!==name);
-    alert("✅ "+name+"-এর ব্লক খুলে দেওয়া হয়েছে!");
-  }else{
-    blockedUsers.push(name);
-    alert("🚫 "+name+"-কে ব্লক করা হয়েছে! সে আর মেসেজ বা কল করতে পারবে না।");
-  }
-  document.getElementById("blkCnt").textContent=blockedUsers.length;
-  const cb=document.getElementById("chatBlkBtn");
-  if(cb&&curChatUser===name)cb.textContent=blockedUsers.includes(name)?"🔓 আনব্লক":"🚫 ব্লক";
-  renderFriends();
+function renderTkInbox(){
+  const sorted=[...inboxChats].sort((a,b)=>b.pinned-a.pinned);
+  document.getElementById("tkChatList").innerHTML=sorted.map((c,idx)=>`
+    <div class="tk-row" ontouchstart="startPress('${c.name}')" ontouchend="endPress()" onmousedown="startPress('${c.name}')" onmouseup="endPress()" onclick="openDirectChat('${c.name}')">
+      <div class="tk-ico" style="background:#1c1c2a">${c.ico}</div>
+      <div style="flex:1">
+        <b>${c.name}</b> ${c.pinned?'<span style="font-size:10px;color:#00f2fe">📌 Pinned</span>':''} ${blockedUsers.includes(c.name)?'<span style="font-size:10px;color:#ff4d6d">🚫 Blocked</span>':''}
+        <div class="tk-sub">${c.last}</div>
+      </div>
+      <span style="font-size:16px;color:#888">📷</span>
+    </div>
+  `).join("");
+  document.getElementById("reqListWrap").innerHTML=reqChats.map((r,i)=>`
+    <div class="tk-row" onclick="openDirectChat('${r.name}')">
+      <div class="tk-ico" style="background:#222">${r.ico}</div>
+      <div style="flex:1"><b>${r.name}</b><div class="tk-sub">${r.last}</div></div>
+      <button class="f-btn" style="background:#ff0050;color:#fff" onclick="event.stopPropagation();reqChats.splice(${i},1);renderTkInbox()">✕</button>
+    </div>
+  `).join("")||'<div style="font-size:12px;color:#777;text-align:center;padding:6px">কোনো রিকোয়েস্ট নেই</div>';
+      }
+      function startPress(name){pressTimer=setTimeout(()=>showLongPressMenu(name),700)}
+function endPress(){clearTimeout(pressTimer)}
+function showLongPressMenu(name){
+  let act=prompt(`"${name}" অপশন বাছাই করুন:\n1 = 📌 Pin / Unpin\n2 = 🚫 Block\n3 = 🔓 Unblock\n4 = 🗑️ Delete Chat`);
+  if(act==="1"){let c=inboxChats.find(x=>x.name===name);if(c)c.pinned=!c.pinned;renderTkInbox()}
+  else if(act==="2"){if(!blockedUsers.includes(name))blockedUsers.push(name);updBlk();renderTkInbox();alert("🚫 "+name+" ব্লক হয়েছে!")}
+  else if(act==="3"){blockedUsers=blockedUsers.filter(x=>x!==name);updBlk();renderTkInbox();alert("🔓 "+name+" আনব্লক হয়েছে!")}
+  else if(act==="4"){inboxChats=inboxChats.filter(x=>x.name!==name);renderTkInbox();alert("🗑️ চ্যাট ডিলিট হয়েছে!")}
 }
-
+function updBlk(){const b=document.getElementById("blkCnt");if(b)b.textContent=blockedUsers.length}
 function openBlockedList(){
-  if(blockedUsers.length===0)return alert("আপনার ব্লক লিস্টে এখনো কেউ নেই।");
-  let u=prompt("ব্লক লিস্ট:\n"+blockedUsers.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nযার ব্লক খুলতে চান তার নাম লিখুন:");
-  if(u&&blockedUsers.includes(u.trim()))toggleBlock(u.trim());
+  if(!blockedUsers.length)return alert("ব্লক লিস্টে কেউ নেই।");
+  let u=prompt("ব্লক লিস্ট:\n"+blockedUsers.join("\n")+"\n\nআনব্লক করতে নাম লিখুন:");
+  if(u&&blockedUsers.includes(u.trim())){blockedUsers=blockedUsers.filter(x=>x!==u.trim());updBlk();renderTkInbox();alert("🔓 আনব্লক সম্পন্ন!")}
 }
+function toggleReqBox(){let w=document.getElementById("reqListWrap");w.style.display=w.style.display==="none"?"block":"none"}
+function backToInbox(){document.getElementById("tkChatRoom").style.display="none";document.getElementById("tkInboxMain").style.display="block"}
 
-function toggleTheme(){
-  const isLight=document.body.classList.toggle("light");
-  const sw=document.getElementById("swTheme");
-  sw.textContent=isLight?"White":"Dark";
-  sw.classList.toggle("off",isLight);
+function openUserProfile(name,handle,country,badge){
+  const m=document.createElement("div");
+  m.className="modal active";m.id="userProfModal";
+  let st=followState[name]||"none";
+  let fLabel=st==="mutual"?"✓ Friends":st==="following"?"Following":"Follow";
+  m.innerHTML=`<div class="m-card" style="text-align:center">
+    <div style="display:flex;justify-content:space-between"><span onclick="this.closest('.modal').remove()" style="cursor:pointer;font-size:18px">←</span><span>↗️</span></div>
+    <div class="pic-ring" style="margin:8px auto"><div class="pic-box">👤</div></div>
+    <h3>${name} ${badgeHtml(badge)}</h3>
+    <div class="uname">${handle} • ${country}</div>
+    <div class="stats"><div class="st"><b>12</b><span>Following</span></div><div class="st"><b>1,236</b><span>Followers</span></div><div class="st"><b>450</b><span>Like</span></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="f-btn" style="flex:1;padding:10px;background:${st==='none'?'#ff0050':'#262638'};color:#fff" id="upFolBtn" onclick="togFollow('${name}');this.textContent=(followState['${name}']==='mutual'?'✓ Friends':'Follow');this.style.background=(followState['${name}']==='mutual'?'#262638':'#ff0050')">${fLabel}</button>
+      <button class="f-btn" style="flex:1;padding:10px;background:#262638;color:#fff" onclick="document.getElementById('userProfModal').remove();openDirectChat('${name}')">Message</button>
+    </div>
+    <button class="btn-c" onclick="this.closest('.modal').remove()">বন্ধ করুন</button>
+  </div>`;
+  document.body.appendChild(m);
 }
-
-function togLike(){
-  isLiked=!isLiked;likesCnt+=isLiked?1:-1;
-  document.getElementById("lkIco").textContent=isLiked?"❤️":"🤍";
-  document.getElementById("lkTxt").textContent=likesCnt;
-}
-
-function togRepost(){
-  isReposted=!isReposted;repostsCnt+=isReposted?1:-1;
-  document.getElementById("rpIco").textContent=isReposted?"✅":"🔁";
-  document.getElementById("rpTxt").textContent=repostsCnt;
-  if(isReposted)alert("🔁 ভিডিওটি আপনার প্রোফাইলে রিপোস্ট হয়েছে!");
-}
-
-function uploadStory(e){
-  let f=e.target.files[0];if(!f)return;
-  let r=new FileReader();
-  r.onload=ev=>{storyImg=ev.target.result;hasStory=true;document.querySelector(".pic-ring").classList.add("story-ring");alert("✨ ২৪ ঘণ্টার স্টোরি যুক্ত হয়েছে! প্রোফাইল ছবিতে চাপ দিয়ে দেখুন।")};
-  r.readAsDataURL(f);
-}
-function viewStory(){
-  if(!hasStory)return;
-  const w=window.open("","_blank","width=360,height=600");
-  if(w)w.document.write(`<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center"><img src="${storyImg}" style="max-width:100%;max-height:100vh"></body>`);
-  else alert("✨ আপনার ২৪ ঘণ্টার স্টোরি চলছে!");
-}
-
-function adjZoom(v){zoomVal=v;let im=document.querySelector("#picBox img");if(im)im.style.transform=`scale(${zoomVal}) translateY(${posY}px)`}
-function adjPos(v){posY=v;let im=document.querySelector("#picBox img");if(im)im.style.transform=`scale(${zoomVal}) translateY(${posY}px)`}
-const oldSaveEdit=saveEdit;
-saveEdit=function(){oldSaveEdit();let im=document.querySelector("#picBox img");if(im)im.style.transform=`scale(${zoomVal}) translateY(${posY}px)`};
-
-const oldPublishPost=publishPost;
-publishPost=function(){
-  let song=document.getElementById('selectedSong').textContent;
-  postTotal++;document.getElementById('postCount').textContent=postTotal;
-  let id="vid_"+Date.now();
-  let mediaHtml=curMediaUrl?`<img src="${curMediaUrl}" style="filter:${curFilter}">`:`<div style="padding:8px;text-align:center">🎬<br>${song}</div>`;
-  document.getElementById('profGrid').insertAdjacentHTML('afterbegin',`<div class="v-box" id="${id}">${mediaHtml}<button class="del-vid" onclick="delVid('${id}')">🗑️</button><div class="views" onclick="pinVid('${id}')" style="cursor:pointer">📌 Pin • ▷ 1</div></div>`);
-  document.getElementById('feedTitle').textContent=`নতুন পোস্ট (Fair View Boost) • ${song}`;
-  alert('পোস্ট সফল হয়েছে! ভিডিওর নিচে 📌 Pin বা উপরে 🗑️ Delete করতে পারবেন।');go('Profile');
-};
-function pinVid(id){
-  let grid=document.getElementById("profGrid"),el=document.getElementById(id);
-  if(!el)return;
-  if(el.querySelector(".pin-tag")){el.querySelector(".pin-tag").remove();return alert("পিন সরানো হয়েছে।")}
-  if(grid.querySelectorAll(".pin-tag").length>=3)return alert("⚠️ সর্বোচ্চ ৩টি ভিডিও পিন করে উপরে রাখতে পারবেন!");
-  el.insertAdjacentHTML("afterbegin",`<div class="pin-tag">📌 PINNED</div>`);
-  grid.insertBefore(el,grid.firstChild);
-}
-function delVid(id){
-  if(!confirm("ভিডিওটি ডিলিট করতে চান?"))return;
-  document.getElementById(id)?.remove();
-  if(postTotal>0){postTotal--;document.getElementById('postCount').textContent=postTotal}
-}
-
-postPublicComment=function(){
-  let v=document.getElementById('pubComInp').value.trim();if(!v)return;
-  if(badWords.some(w=>v.toLowerCase().includes(w)))return alert('⚠️ অশ্লীল গালিগালাজ ব্লক করা হয়েছে!');
-  let cid="c_"+Date.now();
-  document.getElementById('pubComList').insertAdjacentHTML("afterbegin",`<div id="${cid}" style="margin-top:5px;display:flex;justify-content:space-between"><span>💬 ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${cid}').remove()">🗑️</span></div>`);
-  document.getElementById('pubComInp').value='';
-};
 
 renderFriends=function(){
-  document.getElementById('friendList').innerHTML=sampleData.map((d,i)=>{
+  document.getElementById('friendList').innerHTML=sampleData.map(d=>{
     let st=followState[d.name]||"none";
-    let fTxt=st==="mutual"?"✓ Friends":st==="following"?"Following":"+ Follow";
-    let isBlk=blockedUsers.includes(d.name);
-    return `<div class="card-item"><div><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#9ca3af">${d.user} • ${d.country}</div></div><div style="display:flex;gap:4px"><button class="f-btn ${st!=='none'?'added':''}" onclick="togFollow('${d.name}')">${fTxt}</button><button class="f-btn" style="background:#262638;color:#fff" onclick="openDirectChat('${d.name}')">💬</button><button class="f-btn" style="background:#191218;color:#ff4d6d" onclick="toggleBlock('${d.name}')">${isBlk?'🔓':'🚫'}</button></div></div>`;
+    return `<div class="card-item"><div onclick="openUserProfile('${d.name}','${d.user}','${d.country}','${d.badge}')" style="cursor:pointer;flex:1"><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#9ca3af">${d.user} • ${d.country}</div></div><div style="display:flex;gap:4px"><button class="f-btn ${st!=='none'?'added':''}" onclick="togFollow('${d.name}')">${st==='mutual'?'✓ Friends':'Follow'}</button><button class="f-btn" style="background:#262638;color:#fff" onclick="openDirectChat('${d.name}')">Message</button></div></div>`;
   }).join('');
 };
 function togFollow(name){
-  if(blockedUsers.includes(name))return alert("আগে ব্লক খুলুন!");
   let cur=followState[name]||"none";
-  if(cur==="none"){followState[name]="mutual";friendsAdded++;alert("✅ ফলো ও ফলো ব্যাক সম্পন্ন! এখন মেসেজ সরাসরি ইনবক্সে যাবে।")}
-  else{followState[name]="none";if(friendsAdded>0)friendsAdded--;alert("আনফলো করা হয়েছে।")}
-  document.getElementById('frCount').textContent=friendsAdded;
+  followState[name]=(cur==="none")?"mutual":"none";
+  friendsAdded+=(followState[name]==="mutual")?1:-1;
+  document.getElementById('frCount').textContent=Math.max(0,friendsAdded);
   renderFriends();
 }
 function openDirectChat(name){
-  if(blockedUsers.includes(name))return alert("🚫 এই আইডি ব্লক করা আছে! আগে ব্লক খুলুন।");
-  curChatUser=name;curChatMutual=(followState[name]==="mutual");
-  go("Inbox");
-  document.getElementById("chatHeaderTitle").textContent=name+(curChatMutual?"":" (Request)");
-  const cb=document.getElementById("chatBlkBtn");
-  if(cb)cb.textContent=blockedUsers.includes(name)?"🔓 আনব্লক":"🚫 ব্লক";
+  if(blockedUsers.includes(name))return alert("🚫 এই আইডি ব্লক করা আছে! ২ সেকেন্ড চেপে ধরে আনব্লক করুন।");
+  curChatUser=name;go("Inbox");
+  document.getElementById("tkInboxMain").style.display="none";
+  document.getElementById("tkChatRoom").style.display="flex";
+  document.getElementById("chatHeaderTitle").textContent=name;
   document.getElementById("chatLog").innerHTML=`<div style="color:#00f2fe">${name}-এর সাথে চ্যাট শুরু হয়েছে।</div>`;
 }
-function showInboxTab(tab){
-  document.getElementById("tabMainMsg").style.background=tab==="main"?"#00f2fe":"#262638";
-  document.getElementById("tabMainMsg").style.color=tab==="main"?"#000":"#fff";
-  document.getElementById("tabReqMsg").style.background=tab==="req"?"#00f2fe":"#262638";
-  document.getElementById("tabReqMsg").style.color=tab==="req"?"#000":"#fff";
-  renderInboxList(tab);
-}
-function renderInboxList(tab){
-  let arr=tab==="main"?inboxChats:reqChats;
-  document.getElementById("inboxListArea").innerHTML=arr.map((c,i)=>`<div class="msg-row"><div onclick="openDirectChat('${c.name}')" style="cursor:pointer;flex:1"><b>${c.name}</b> <span style="font-size:10px;color:#888">${c.time}</span><div style="font-size:11px;color:#ccc">${c.last}</div></div><span style="color:#ff4d6d;cursor:pointer;padding:4px" onclick="delChatRow('${tab}',${i})">🗑️</span></div>`).join("")||`<div style="font-size:12px;color:#777;text-align:center;padding:8px">কোনো চ্যাট নেই</div>`;
-}
-function delChatRow(tab,i){if(tab==="main")inboxChats.splice(i,1);else reqChats.splice(i,1);renderInboxList(tab)}
-
 sendTxt=function(){
-  if(blockedUsers.includes(curChatUser))return alert("🚫 ব্লক করা আইডিতে মেসেজ পাঠানো যাবে না!");
+  if(blockedUsers.includes(curChatUser))return alert("🚫 ব্লক করা আইডিতে মেসেজ যাবে না!");
   if(document.getElementById('swMsg').textContent==='Off')return alert('মেসেজ বন্ধ আছে!');
   let v=document.getElementById('chatInp').value.trim();if(!v)return;
   let mid="m_"+Date.now();
   document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div id="${mid}" style="margin-top:6px;display:flex;justify-content:space-between;color:#fff"><span>💬 আপনি: ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${mid}').remove()">🗑️</span></div>`);
   document.getElementById('chatInp').value='';
-  if(curChatMutual){inboxChats=inboxChats.filter(x=>x.name!==curChatUser);inboxChats.unshift({name:curChatUser,last:v,mutual:true,time:"Just now"});renderInboxList("main")}
+  inboxChats=inboxChats.filter(x=>x.name!==curChatUser);
+  inboxChats.unshift({name:curChatUser,last:v+" • Just now",pinned:false,ico:"💬"});
+  renderTkInbox();
 };
-tryAudioCall=function(){
-  if(blockedUsers.includes(curChatUser))return alert("🚫 ব্লক করা আইডিতে কল করা যাবে না!");
-  if(document.getElementById('swCall').textContent==='OFF')return alert('অডিও কল বন্ধ আছে!');
-  alert('📞 '+curChatUser+'-কে অডিও কল সংযোগ হচ্ছে...');
+
+function setupTouchCrop(){
+  const c=document.getElementById("cropCircle");
+  if(!c)return;
+  c.addEventListener("pointerdown",e=>{dragStart={x:e.clientX-posX,y:e.clientY-posY}});
+  window.addEventListener("pointermove",e=>{if(!dragStart)return;posX=e.clientX-dragStart.x;posY=e.clientY-dragStart.y;applyCropTransform()});
+  window.addEventListener("pointerup",()=>{dragStart=null});
+}
+function setCropZoom(v){zoomVal=v;applyCropTransform()}
+function applyCropTransform(){
+  const im=document.getElementById("cropPreviewImg");
+  if(im)im.style.transform=`translate(${posX}px,${posY}px) scale(${zoomVal})`;
+}
+setPic=function(e){
+  let f=e.target.files[0];if(!f)return;
+  let r=new FileReader();
+  r.onload=ev=>{tempPic=ev.target.result;zoomVal=1;posX=0;posY=0;const im=document.getElementById("cropPreviewImg");if(im){im.src=tempPic;im.style.display="block";applyCropTransform()}};
+  r.readAsDataURL(f);
 };
+saveEdit=function(){
+  let n=document.getElementById('inName').value.trim(),u=document.getElementById('inUser').value.trim().replace(/\s+/g,'_').toLowerCase(),b=document.getElementById('inBio').value.trim();
+  if(n)document.getElementById('uName').textContent=n;
+  if(u)document.getElementById('uHandle').textContent=u.startsWith('@')?u:'@'+u;
+  if(b)document.getElementById('uBio').textContent=b;
+  if(tempPic)document.getElementById('picBox').innerHTML=`<img src="${tempPic}" style="transform:translate(${posX}px,${posY}px) scale(${zoomVal})">`;
+  closeEdit();
+};
+
+function toggleTheme(){const isL=document.body.classList.toggle("light");const sw=document.getElementById("swTheme");sw.textContent=isL?"White":"Dark";sw.classList.toggle("off",isL)}
+function togLike(){isLiked=!isLiked;likesCnt+=isLiked?1:-1;document.getElementById("lkIco").textContent=isLiked?"❤️":"🤍";document.getElementById("lkTxt").textContent=likesCnt}
+function togRepost(){isReposted=!isReposted;repostsCnt+=isReposted?1:-1;document.getElementById("rpIco").textContent=isReposted?"✅":"🔁";document.getElementById("rpTxt").textContent=repostsCnt;if(isReposted)alert("🔁 রিপোস্ট হয়েছে!")}
+function uploadStory(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{storyImg=ev.target.result;hasStory=true;document.querySelector(".pic-ring").classList.add("story-ring");alert("✨ ২৪ ঘণ্টার স্টোরি যুক্ত হয়েছে!")};r.readAsDataURL(f)}
+function viewStory(){if(!hasStory)return;const w=window.open("","_blank","width=360,height=600");if(w)w.document.write(`<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center"><img src="${storyImg}" style="max-width:100%;max-height:100vh"></body>`);else alert("✨ স্টোরি চলছে!")}
+publishPost=function(){let song=document.getElementById('selectedSong').textContent;postTotal++;document.getElementById('postCount').textContent=postTotal;let id="vid_"+Date.now();let mediaHtml=curMediaUrl?`<img src="${curMediaUrl}" style="filter:${curFilter}">`:`<div style="padding:8px;text-align:center">🎬<br>${song}</div>`;document.getElementById('profGrid').insertAdjacentHTML('afterbegin',`<div class="v-box" id="${id}">${mediaHtml}<button class="del-vid" onclick="delVid('${id}')">🗑️</button><div class="views" onclick="pinVid('${id}')" style="cursor:pointer">📌 Pin • ▷ 1</div></div>`);alert('পোস্ট সফল হয়েছে!');go('Profile')};
+function pinVid(id){let g=document.getElementById("profGrid"),el=document.getElementById(id);if(!el)return;if(el.querySelector(".pin-tag")){el.querySelector(".pin-tag").remove();return alert("পিন সরানো হয়েছে।")}if(g.querySelectorAll(".pin-tag").length>=3)return alert("⚠️ সর্বোচ্চ ৩টি ভিডিও পিন করা যাবে!");el.insertAdjacentHTML("afterbegin",`<div class="pin-tag">📌 PINNED</div>`);g.insertBefore(el,g.firstChild)}
+function delVid(id){if(!confirm("ডিলিট করবেন?"))return;document.getElementById(id)?.remove();if(postTotal>0){postTotal--;document.getElementById('postCount').textContent=postTotal}}
+postPublicComment=function(){let v=document.getElementById('pubComInp').value.trim();if(!v)return;if(badWords.some(w=>v.toLowerCase().includes(w)))return alert('⚠️ গালিগালাজ ব্লক করা হয়েছে!');let cid="c_"+Date.now();document.getElementById('pubComList').insertAdjacentHTML("afterbegin",`<div id="${cid}" style="margin-top:5px;display:flex;justify-content:space-between"><span>💬 ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${cid}').remove()">🗑️</span></div>`);document.getElementById('pubComInp').value=''};
 </script>
 </body>
 </html>
-
-
-    
-  
