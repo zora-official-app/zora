@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -7,18 +7,25 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#050507;color:#fff;display:flex;justify-content:center}
-.app{width:100%;max-width:430px;min-height:100vh;background:#0a0a0e;padding-bottom:68px;border-inline:1px solid #1a1a24}
-.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #1a1a24;background:#050507;position:sticky;top:0;z-index:10}
+body.light,body.light .app,body.light .top,body.light .nav{background:#f5f6f8!important;color:#111!important;border-color:#ddd!important}
+body.light .m-card,body.light .card,body.light .card-item,body.light .v-box,body.light .tk-row{background:#fff!important;color:#111!important;border-color:#ddd!important}
+body.light .inp,body.light .sel{background:#eef0f4!important;color:#111!important;border-color:#ccc!important}
+body.light .nb,body.light .uname,body.light .bio,body.light .st span,body.light .tk-sub{color:#555!important}
+body.light .nb.active,body.light .brand,body.light .icon-btn{color:#000!important}
+.app{width:100%;max-width:430px;min-height:100vh;background:#0a0a0e;padding-bottom:64px;border-inline:1px solid #1a1a24;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-bottom:1px solid #1a1a24;background:#050507;position:sticky;top:0;z-index:15}
 .top-l,.top-r{display:flex;align-items:center;gap:10px}
 .z{width:36px;height:36px;border-radius:10px;background:#050507;border:1.5px solid #1f1f2b;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;background-image:linear-gradient(135deg,#00f2fe,#ff0050,#ffe600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px #00f2fe)}
 .brand{font-size:18px;font-weight:800;letter-spacing:2px}
-.icon-btn{font-size:20px;cursor:pointer;padding:4px 6px;color:#fff}
-.page,.auth-scr{display:none;flex-direction:column}
+.icon-btn{font-size:20px;cursor:pointer;padding:4px 6px}
+  .page,.auth-scr{display:none;flex-direction:column}
 .page.active,.auth-scr.active{display:flex}
 .auth-box{padding:24px 18px;display:flex;flex-direction:column;align-items:center}
 .card{width:100%;background:#12121a;border:1px solid #262636;border-radius:16px;padding:18px;margin-top:16px}
-  .p-head{display:flex;flex-direction:column;align-items:center;padding:16px 14px 12px}
-.pic-ring{width:84px;height:84px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ffd700,#ff0050,#00f2fe);margin-bottom:8px;cursor:pointer}
+.p-head{display:flex;flex-direction:column;align-items:center;padding:16px 14px 12px}
+.pic-ring{width:86px;height:86px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ffd700,#ff0050,#00f2fe);margin-bottom:8px;cursor:pointer;position:relative}
+.pic-ring.story-ring{box-shadow:0 0 0 3px #00f2fe,0 0 14px #ff0050}
+.story-add{position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;background:#00f2fe;color:#000;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;border:2px solid #0a0a0e}
 .pic-box{width:100%;height:100%;border-radius:50%;background:#14141d;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px}
 .pic-box img{width:100%;height:100%;object-fit:cover}
 .name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
@@ -27,19 +34,21 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
 .tick-gold{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#ffd700;color:#000;font-size:10px;font-weight:900}
 .tick-red{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#ff0044;color:#fff;font-size:10px;font-weight:900}
 .badge-star{background:linear-gradient(90deg,#00f2fe,#7928ca);color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:12px}
-.uname{font-size:13px;color:#9ca3af;margin-top:2px}
+  .uname{font-size:13px;color:#9ca3af;margin-top:2px}
 .bio{font-size:13px;color:#d1d5db;margin-top:6px;text-align:center;max-width:280px}
 .stats{display:flex;width:100%;margin-top:14px;padding:10px 0;border-block:1px solid #1a1a24}
 .st{flex:1;text-align:center;border-right:1px solid #1a1a24}
 .st:last-child{border:none}
 .st b{display:block;font-size:15px}
 .st span{font-size:11px;color:#9ca3af}
-  .edit-btn{margin-top:10px;padding:7px 24px;background:#161620;border:1px solid #2e2e3d;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:13px}
+.edit-btn{margin-top:10px;padding:7px 24px;background:#161620;border:1px solid #2e2e3d;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:13px}
 .v-title{text-align:center;padding:9px;border-bottom:2px solid #fff;font-size:13px;font-weight:700;margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding-top:2px}
 .v-box{aspect-ratio:3/4;background:#14141d;position:relative;display:flex;align-items:center;justify-content:center;color:#777;font-size:11px;overflow:hidden}
 .v-box img{width:100%;height:100%;object-fit:cover}
-.views{position:absolute;bottom:5px;left:5px;background:#000b;padding:2px 5px;border-radius:4px;font-size:10px;color:#fff;font-weight:700}
+.views{position:absolute;bottom:5px;left:5px;background:#000b;padding:2px 5px;border-radius:4px;font-size:10px;color:#fff;font-weight:700;cursor:pointer}
+.pin-tag{position:absolute;top:5px;left:5px;background:#ff0050;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px}
+.del-vid{position:absolute;top:5px;right:5px;background:#000b;color:#ff4d6d;border:none;border-radius:4px;font-size:10px;padding:2px 5px;cursor:pointer}
 .nav{position:fixed;bottom:0;width:100%;max-width:430px;height:62px;background:#050507;border-top:1px solid #1a1a24;display:flex;align-items:center;z-index:20}
 .nb{flex:1;text-align:center;color:#8e8e9e;font-size:11px;cursor:pointer}
 .nb.active{color:#fff;font-weight:700}
@@ -57,11 +66,39 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
 .card-item{background:#14141f;border:1px solid #252536;border-radius:12px;padding:11px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .f-btn{padding:6px 10px;border-radius:8px;border:none;background:#00f2fe;color:#000;font-weight:700;font-size:12px;cursor:pointer}
 .f-btn.added{background:#262638;color:#00f2fe}
-.cam-box{width:100%;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;position:relative;margin-bottom:8px;border:1px solid #2e2e40}
-.cam-box video,.cam-box img{width:100%;height:100%;object-fit:cover}
-.chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+  .chip-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
 .chip{padding:5px 10px;border-radius:16px;background:#1c1c28;border:1px solid #333;color:#fff;font-size:11px;white-space:nowrap;cursor:pointer}
 .chip.active{background:#00f2fe;color:#000;font-weight:700}
+.f-card{display:flex;flex-direction:column;align-items:center;min-width:62px;cursor:pointer;font-size:10px;color:#ddd}
+.f-card.active{color:#00f2fe;font-weight:700}
+.f-thumb{width:46px;height:46px;border-radius:50%;border:2px solid #444;overflow:hidden;margin-bottom:3px;background:#222;display:flex;align-items:center;justify-content:center;font-size:22px}
+.f-card.active .f-thumb{border-color:#00f2fe;box-shadow:0 0 8px #00f2fe}
+.fs-feed{height:calc(100vh - 116px);overflow-y:scroll;scroll-snap-type:y mandatory;background:#030306;position:relative}
+.fs-slide{height:calc(100vh - 116px);scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#161829,#050508);overflow:hidden}
+.fs-slide img,.fs-slide video{width:100%;height:100%;object-fit:cover}
+.fs-tabs{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-around;background:rgba(10,12,20,0.65);backdrop-filter:blur(8px);padding:6px 4px;border-radius:14px;border:1px solid rgba(0,242,254,0.25);z-index:8}
+.fs-tab{font-size:11px;font-weight:700;color:#9ca3af;cursor:pointer;padding:4px 8px;border-radius:10px}
+.fs-tab.active{color:#000;background:linear-gradient(90deg,#00f2fe,#ff0050)}
+.fs-right{position:absolute;right:8px;bottom:74px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:6}
+.fs-act{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:10px;font-weight:700;cursor:pointer;background:rgba(0,0,0,0.45);padding:5px;border-radius:12px;min-width:42px;border:1px solid rgba(255,255,255,0.12)}
+.fs-act span{font-size:19px}
+.fs-av{width:40px;height:40px;border-radius:50%;border:2px solid #00f2fe;background:#181826;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative}
+.fs-av-plus{position:absolute;bottom:-5px;width:16px;height:16px;border-radius:50%;background:#ff0050;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.fs-bottom{position:absolute;left:12px;right:64px;bottom:68px;color:#fff;z-index:6;text-shadow:0 1px 4px #000}
+.ed-wrap{position:relative;width:100%;height:calc(100vh - 118px);background:#000;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.ed-right{position:absolute;right:8px;top:46px;bottom:68px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;z-index:6}
+.ed-tool{background:rgba(10,12,20,0.75);backdrop-filter:blur(6px);border:1px solid rgba(0,242,254,0.3);color:#fff;border-radius:10px;padding:5px 7px;font-size:10px;text-align:center;cursor:pointer;min-width:54px}
+.ed-overlay{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.65);color:#fff;padding:6px 14px;border-radius:10px;font-weight:800;font-size:16px;z-index:5;border:1px solid #00f2fe;pointer-events:none}
+.ed-bot{display:flex;gap:8px;padding:10px;background:linear-gradient(to top,#000,transparent);z-index:6}
+.tk-stories{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 12px;border-bottom:1px solid #1f1f2c;margin-bottom:8px}
+.tk-st{display:flex;flex-direction:column;align-items:center;min-width:62px;font-size:11px;cursor:pointer}
+.tk-st-c{width:56px;height:56px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#00f2fe,#ff0050);margin-bottom:4px;position:relative}
+.tk-st-in{width:100%;height:100%;border-radius:50%;background:#181824;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.tk-row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid #1a1a24;cursor:pointer;user-select:none}
+.tk-ico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.tk-sub{font-size:12px;color:#9ca3af;margin-top:2px}
+.crop-circle{width:210px;height:210px;border-radius:50%;border:3px solid #00f2fe;margin:8px auto;overflow:hidden;position:relative;background:#000;touch-action:none;box-shadow:0 0 20px rgba(0,242,254,0.35)}
+.crop-circle img{width:100%;height:100%;object-fit:cover;transform-origin:center;user-select:none;pointer-events:none}
 </style>
 </head>
   <body>
@@ -71,14 +108,14 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
       <div class="z" style="width:68px;height:68px;font-size:40px;border-radius:18px">Z</div>
       <div class="brand" style="margin-top:10px;font-size:22px">ZORA</div>
       <div class="card">
-        <h3 style="text-align:center;margin-bottom:10px">আইডি খুলুন বা লগইন করুন</h3>
+        <h3 style="text-align:center;margin-bottom:10px">Sign Up or Log In</h3>
         <div style="display:flex;gap:8px;margin-bottom:10px">
-          <button class="f-btn" id="btnTabPh" style="flex:1;padding:9px" onclick="setMethod('phone')">📱 মোবাইল নাম্বার</button>
-          <button class="f-btn" id="btnTabEm" style="flex:1;padding:9px;background:#262638;color:#fff" onclick="setMethod('email')">📧 জিমেইল</button>
+          <button class="f-btn" id="btnTabPh" style="flex:1;padding:9px" onclick="setMethod('phone')">📱 Phone Number</button>
+          <button class="f-btn" id="btnTabEm" style="flex:1;padding:9px;background:#262638;color:#fff" onclick="setMethod('email')">📧 Gmail</button>
         </div>
-        <div id="boxPhone"><input type="tel" id="authPhone" class="inp" placeholder="মোবাইল নাম্বার দিন (+880...)"></div>
-        <div id="boxEmail" style="display:none"><input type="email" id="authEmail" class="inp" placeholder="আপনার জিমেইল দিন..."></div>
-        <button class="btn-s" onclick="reqOtp()">কোড পাঠান</button>
+        <div id="boxPhone"><input type="tel" id="authPhone" class="inp" placeholder="Enter phone number (+880...)"></div>
+        <div id="boxEmail" style="display:none"><input type="email" id="authEmail" class="inp" placeholder="Enter your Gmail address..."></div>
+        <button class="btn-s" onclick="reqOtp()">Send Code</button>
       </div>
     </div>
   </div>
@@ -86,27 +123,27 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
     <div class="auth-box">
       <div class="z" style="width:60px;height:60px;font-size:34px">Z</div>
       <div class="card">
-        <h3 style="text-align:center;margin-bottom:6px">কোড বসান</h3>
-        <p style="font-size:12px;color:#9ca3af;text-align:center;margin-bottom:10px" id="otpMsg">কোড পাঠানো হয়েছে</p>
-        <input type="number" id="otpCode" class="inp" placeholder="৬ সংখ্যার কোড দিন" style="text-align:center;font-size:18px;letter-spacing:4px">
-        <button class="btn-s" onclick="checkOtp()">কোড নিশ্চিত করুন</button>
-        <button class="btn-c" onclick="showAuth('scrAuth')">পেছনে যান</button>
+        <h3 style="text-align:center;margin-bottom:6px">Enter Verification Code</h3>
+        <p style="font-size:12px;color:#9ca3af;text-align:center;margin-bottom:10px" id="otpMsg">Code sent</p>
+        <input type="number" id="otpCode" class="inp" placeholder="6-digit code" style="text-align:center;font-size:18px;letter-spacing:4px">
+        <button class="btn-s" onclick="checkOtp()">Confirm Code</button>
+        <button class="btn-c" onclick="showAuth('scrAuth')">Go Back</button>
       </div>
     </div>
   </div>
   <div id="scrSetup" class="auth-scr">
     <div class="auth-box" style="padding-top:14px">
       <div class="card" style="margin-top:0">
-        <h3 style="text-align:center;margin-bottom:10px">প্রোফাইল তথ্য (১২+ বছর)</h3>
-        <input type="text" id="setFullName" class="inp" placeholder="আপনার নাম লিখুন">
-        <label style="font-size:11px;color:#00f2fe">জন্ম তারিখ (১২ বছরের উপরে হতে হবে):</label>
+        <h3 style="text-align:center;margin-bottom:10px">Profile Setup (12+ Years)</h3>
+        <input type="text" id="setFullName" class="inp" placeholder="Enter your full name">
+        <label style="font-size:11px;color:#00f2fe">Date of Birth (Must be 12+):</label>
         <input type="date" id="setDob" class="inp">
-        <input type="text" id="setUser" class="inp" placeholder="ইউজারনেম (যেমন: rafi_bd)">
-        <label style="font-size:11px;color:#aaa">প্রোফাইল ছবি (চাইলে Skip করতে পারবেন):</label>
+        <input type="text" id="setUser" class="inp" placeholder="Username (e.g. zora_official)">
+        <label style="font-size:11px;color:#aaa">Profile Picture (Optional / Skip):</label>
         <input type="file" accept="image/*" class="inp" onchange="setPic(event)">
-        <label style="font-size:11px;color:#00f2fe">আপনার দেশ সিলেক্ট করুন:</label>
+        <label style="font-size:11px;color:#00f2fe">Select Your Country:</label>
         <select id="setCountry" class="sel"></select>
-        <button class="btn-s" onclick="finishSignup()">আইডি খুলুন</button>
+        <button class="btn-s" onclick="finishSignup()">Create Account</button>
       </div>
     </div>
   </div>
@@ -120,84 +157,146 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
     </div>
 
     <div id="pHome" class="page">
-      <div style="padding:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px">
-          <button class="chip active" onclick="saveOffline20()">📥 অফলাইন ২০ ভিডিও সেভ (<span id="offCnt">0</span>/20)</button>
-          <select id="passportCountry" class="chip" style="outline:none" onchange="changePassport()">
-            <option value="Global">🌍 Country Passport</option>
+      <div style="position:relative">
+        <div class="fs-tabs">
+          <div class="fs-tab active" onclick="filterFeed('foryou',this)">For You</div>
+          <div class="fs-tab" onclick="filterFeed('following',this)">Following</div>
+          <div class="fs-tab" onclick="filterFeed('1h',this)">⚡ Fresh 1H</div>
+          <select class="fs-tab" id="fsCountrySel" style="background:#121524;color:#00f2fe;border:1px solid #00f2fe44;outline:none" onchange="filterFeed('country',this)">
+            <option value="All">🌍 Country</option>
           </select>
         </div>
-        <div id="homeFeedBox" style="background:#14141f;border-radius:12px;padding:12px;border:1px solid #262638;margin-bottom:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <div><b>Popular Creator</b> <span class="tick-red">✓</span> <span style="font-size:11px;color:#00f2fe" id="feedCountryTag">(Global)</span></div>
-            <button class="chip" onclick="useSound('🎵 ZORA Romantic Beat')">🎵 গান নিন</button>
-          </div>
-          <div id="feedScreen" style="height:165px;background:linear-gradient(135deg,#1d1d2e,#0d0d14);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;margin-bottom:8px">
-            <div style="font-size:32px">🎬</div>
-            <div style="font-size:12px;color:#ccc;margin-top:4px" id="feedTitle">Popular Creator Video • Fair View Boost</div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <button class="chip" onclick="giveStar()">⭐ ফ্রি Star গিফট (<span id="starTotal">12</span>)</button>
-            <span style="font-size:11px;color:#00f2fe">🛡️ গালি ব্লক • ছবি/ভয়েস কমেন্ট</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input type="text" id="pubComInp" placeholder="কমেন্ট লিখুন..." style="flex:1;padding:8px;background:#08080c;border:1px solid #2e2e40;border-radius:8px;color:#fff;font-size:12px">
-            <label class="f-btn" style="background:#262638;color:#fff">📷<input type="file" accept="image/*" style="display:none" onchange="postPhotoComment(event)"></label>
-            <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="postVoiceComment()">🎤</button>
-            <button class="f-btn" onclick="postPublicComment()">➤</button>
-          </div>
-          <div id="pubComList" style="margin-top:8px;font-size:12px;color:#ddd"></div>
-        </div>
-      </div>
-    </div>
-          <div id="pFriends" class="page"><div style="padding:14px"><div style="background:#14141f;padding:10px;border-radius:10px;border:1px solid #262638;margin-bottom:10px;font-size:12px">🏆 প্রতি ৫০০ আইডিতে সেরা ১০ জন (২%) অটোমেটিক ৭ দিনের ✨ TOP STAR ব্যাজ পাবে।</div><div id="friendList"></div></div></div>
-
-    <div id="pPlus" class="page">
-      <div style="padding:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <b style="font-size:15px">ক্রিয়েটর স্টুডিও</b><span style="font-size:12px;color:#00f2fe" id="selectedSong">🎵 ZORA Beat 1</span>
-        </div>
-        <div class="chip-row">
-          <div class="chip active" onclick="pickSong('🎵 ZORA Beat 1',this)">🎵 ZORA Beat 1</div>
-          <div class="chip" onclick="pickSong('🎵 Romantic Piano',this)">🎵 Romantic Piano</div>
-          <div class="chip" onclick="pickSong('🎵 Sad Lo-Fi',this)">🎵 Sad Lo-Fi</div>
-          <div class="chip" onclick="pickSong('🎵 Party Bass',this)">🎵 Party Bass</div>
-        </div>
-        <div class="cam-box">
-          <video id="camPreview" autoplay playsinline muted style="display:none"></video>
-          <img id="galPreview" style="display:none">
-          <div id="camPlaceholder" style="height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#888;font-size:13px"><div style="font-size:32px">🎥</div>ক্যামেরা ওপেন করুন বা গ্যালারি থেকে নিন</div>
-        </div>
-        <div class="chip-row" id="filterChips"></div>
-        <div style="display:flex;gap:8px;margin-bottom:8px">
-          <button class="f-btn" style="flex:1;padding:9px" onclick="startCamera()">📷 ক্যামেরা ওপেন</button>
-          <label class="f-btn" style="flex:1;padding:9px;text-align:center;background:#262638;color:#fff">🖼️ গ্যালারি<input type="file" accept="image/*,video/*" style="display:none" onchange="pickGalleryMedia(event)"></label>
-        </div>
-        <button class="btn-s" onclick="publishPost()">পোস্ট করুন (Fair View বুস্টসহ)</button>
+        <div class="fs-feed" id="fsFeedContainer"></div>
       </div>
     </div>
 
+    <div id="pFriends" class="page"><div style="padding:14px"><div style="background:#14141f;padding:10px;border-radius:10px;border:1px solid #262638;margin-bottom:10px;font-size:12px">🏆 Top 10 creators per 500 users (2%) earn a 7-day ✨ TOP STAR badge automatically.</div><div id="friendList"></div></div></div>
+        <div id="pPlus" class="page">
+      <div class="ed-wrap">
+        <!-- ধাপ ১: ক্যামেরা ও গ্যালারি -->
+        <div id="step1Capture" style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;z-index:6;background:linear-gradient(to bottom,#000c,transparent)">
+            <span onclick="go('Home')" style="font-size:20px;cursor:pointer">✕</span>
+            <button class="chip active" id="selectedSong" onclick="pickEdSound()">🎵 Add sound</button>
+            <span style="font-size:11px;color:#00f2fe">Step 1/3</span>
+          </div>
+          <video id="camPreview" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+          <img id="galPreview" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none">
+          <video id="galVidPreview" controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+          <div id="camPlaceholder" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:4">
+            <div style="font-size:48px">🎥</div>
+            <div style="font-size:13px;color:#ccc">Choose Camera or Gallery to start</div>
+            <div style="display:flex;gap:10px">
+              <button class="f-btn" style="padding:11px 18px;font-size:13px" onclick="openStep1Cam()">📷 Open Camera</button>
+              <label class="f-btn" style="padding:11px 18px;font-size:13px;background:#262638;color:#fff">🖼️ Gallery<input type="file" accept="image/*,video/*" style="display:none" onchange="openStep1Gallery(event)"></label>
+            </div>
+          </div>
+          <div id="step1Bottom" style="display:none;flex-direction:column;gap:8px;padding:10px;background:linear-gradient(to top,#000e,transparent);z-index:6">
+            <input type="text" id="filterSearchInp" class="inp" placeholder="🔍 Search 260+ filters..." style="margin:0;padding:7px 10px;font-size:12px" oninput="filterSearchList(this.value)">
+            <div class="chip-row" id="step1Filters" style="margin:0"></div>
+            <div style="display:flex;align-items:center;justify-content:space-around">
+              <label class="f-btn" style="background:#262638;color:#fff">🖼️ Gallery<input type="file" accept="image/*,video/*" style="display:none" onchange="openStep1Gallery(event)"></label>
+              <div id="recCircleBtn" onclick="toggleRecordSim()" style="width:60px;height:60px;border-radius:50%;border:4px solid #fff;background:#ff0050;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800">REC</div>
+              <button class="f-btn" style="padding:10px 18px;background:#00f2fe;color:#000" onclick="goToStep2Edit()">Next →</button>
+            </div>
+          </div>
+        </div>
+                <!-- ধাপ ২: এডিটিং স্ক্রিন (কাটাছেঁড়া, টেক্সট, স্টিকার) -->
+        <div id="step2Edit" style="display:none;position:relative;width:100%;height:100%;flex-direction:column;justify-content:space-between">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;z-index:6;background:linear-gradient(to bottom,#000c,transparent)">
+            <span onclick="backToStep1()" style="font-size:18px;cursor:pointer">← Back</span>
+            <span style="font-size:12px;color:#00f2fe" id="edBadgeInfo">Edit Video • 1x</span>
+            <span style="font-size:11px;color:#aaa">Step 2/3</span>
+          </div>
+          <img id="editImgPreview" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none">
+          <video id="editVidPreview" autoplay loop muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+          <div id="edOverlayArea" class="ed-overlay" style="display:none"></div>
+          <div class="ed-right">
+            <div class="ed-tool" onclick="edCutTool()">✂️<br>Cut</div>
+            <div class="ed-tool" onclick="edSpeedTool()">⚡<br>Speed</div>
+            <div class="ed-tool" onclick="edTemplatesTool()">🎞️<br>Templates</div>
+            <div class="ed-tool" onclick="edTextTool()">Aa<br>Text</div>
+            <div class="ed-tool" onclick="edStickerTool()">😊<br>Stickers</div>
+            <div class="ed-tool" onclick="togStep2Filters()">🎨<br>Filters</div>
+            <div class="ed-tool" onclick="alert('🎤 Voiceover recorded!')">🎤<br>Voice</div>
+            <div class="ed-tool" onclick="edCaptionTool()">📝<br>Captions</div>
+            <div class="ed-tool" onclick="alert('✅ Saved to gallery!')">⬇️<br>Save</div>
+          </div>
+          <div id="step2FilterBar" style="display:none;position:absolute;bottom:64px;left:8px;right:68px;background:#0a0c14dd;padding:8px;border-radius:12px;z-index:7">
+            <div class="chip-row" id="step2FiltersList" style="margin:0"></div>
+          </div>
+          <div class="ed-bot">
+            <button class="f-btn" style="flex:1;padding:11px;background:#fff;color:#000;border-radius:22px" onclick="postAsStory()">Your Story</button>
+            <button class="f-btn" style="flex:1;padding:11px;background:linear-gradient(90deg,#ff0050,#00f2fe);color:#fff;border-radius:22px" onclick="goToStep3Caption()">Next →</button>
+          </div>
+        </div>
+
+        <!-- ধাপ ৩: ক্যাপশন ও ফাইনাল পোস্ট স্ক্রিন -->
+        <div id="step3Post" style="display:none;width:100%;height:100%;background:#0a0a0e;padding:16px;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #1f1f2c">
+              <span onclick="backToStep2()" style="font-size:18px;cursor:pointer">← Back</span>
+              <b>New Post</b>
+              <span style="font-size:11px;color:#00f2fe">Step 3/3</span>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:14px">
+              <textarea id="finalCaptionInp" rows="4" class="inp" placeholder="Write a caption for your video (optional)..." style="flex:1;margin:0"></textarea>
+              <div id="thumbBox" style="width:75px;height:100px;background:#161622;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:24px">🎬</div>
+            </div>
+          </div>
+          <button class="btn-s" style="padding:14px;font-size:16px;border-radius:12px" onclick="finalPublishNow()">Post</button>
+        </div>
+      </div>
+    </div>
     <div id="pInbox" class="page">
-      <div style="padding:14px;display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#14141e;border-radius:12px">
-          <div><b id="chatHeaderTitle">ZORA Inbox</b><div style="font-size:11px;color:#9ca3af" id="inboxStatus">কল: ON | মেসেজ: Everyone</div></div>
-          <div style="display:flex;gap:6px">
-            <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="createGroup()">👥 +গ্রুপ</button>
-            <button class="f-btn" onclick="tryAudioCall()">📞 কল</button>
+      <div style="padding:12px">
+        <div id="tkInboxMain">
+          <div class="tk-stories">
+            <label class="tk-st"><div class="tk-st-c"><div class="tk-st-in">➕</div></div><span>Create</span><input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)"></label>
           </div>
+          <div class="tk-row" onclick="openActivityLog()">
+            <div class="tk-ico" style="background:#ff0050">⚡</div>
+            <div style="flex:1"><b>ZORA Alerts & Followers</b><div class="tk-sub" id="actSubTxt">No new notifications yet</div></div>
+            <span id="actBadge" style="display:none;background:#ff0050;color:#fff;font-size:11px;padding:2px 7px;border-radius:12px">0</span>
+          </div>
+          <div class="tk-row" onclick="toggleReqBox()">
+            <div class="tk-ico" style="background:#3b5998">💬</div>
+            <div style="flex:1"><b>ZORA Pending Chats</b><div class="tk-sub" id="reqSubTxt">No pending chats</div></div>
+            <span>›</span>
+          </div>
+          <div id="reqListWrap" style="display:none;background:#11111a;padding:6px;border-radius:10px;margin:6px 0"></div>
+          <div style="font-size:11px;color:#00f2fe;padding:8px 4px">💡 Long press (2s) on any chat to Pin, Block, Unblock or Delete</div>
+          <div id="tkChatList"></div>
         </div>
-        <div id="chatLog" style="min-height:190px;background:#0d0d14;border:1px solid #1d1d2a;border-radius:12px;padding:12px;font-size:13px;color:#ccc">ইনবক্স ও গ্রুপে স্বাধীনভাবে কথা, ছবি বা ভয়েস পাঠান।</div>
-        <div style="display:flex;gap:6px;align-items:center;background:#14141e;padding:9px;border-radius:12px">
-          <input type="text" id="chatInp" placeholder="মেসেজ..." style="flex:1;background:none;border:none;color:#fff;outline:none">
-          <label class="f-btn" style="background:#262638;color:#fff">🖼️<input type="file" accept="image/*" style="display:none" onchange="sendInboxPhoto(event)"></label>
-          <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="sendVoice()">🎤</button>
-          <button class="f-btn" style="background:#ff0050;color:#fff" onclick="sendTxt()">➤</button>
+
+        <div id="tkChatRoom" style="display:none;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#14141e;border-radius:12px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <button class="f-btn" style="background:#262638;color:#fff" onclick="backToInbox()">←</button>
+              <div><b id="chatHeaderTitle">Chat</b><div style="font-size:11px;color:#9ca3af" id="inboxStatus">Call: ON | Msg: Everyone</div></div>
+            </div>
+            <div style="display:flex;gap:5px">
+              <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="createGroup()">👥 +Group</button>
+              <button class="f-btn" onclick="tryAudioCall()">📞</button>
+              <button class="f-btn" id="chatBlkBtn" style="background:#262638;color:#ff4d6d" onclick="toggleBlock(curChatUser)">🚫</button>
+            </div>
+          </div>
+          <div id="chatLog" style="min-height:210px;background:#0d0d14;border:1px solid #1d1d2a;border-radius:12px;padding:12px;font-size:13px;color:#ccc"></div>
+          <div style="display:flex;gap:6px;align-items:center;background:#14141e;padding:9px;border-radius:12px">
+            <input type="text" id="chatInp" placeholder="Write a message..." style="flex:1;background:none;border:none;color:#fff;outline:none">
+            <label class="f-btn" style="background:#262638;color:#fff">🖼️<input type="file" accept="image/*" style="display:none" onchange="sendInboxPhoto(event)"></label>
+            <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="sendVoice()">🎤</button>
+            <button class="f-btn" style="background:#ff0050;color:#fff" onclick="sendTxt()">➤</button>
+          </div>
         </div>
       </div>
     </div>
-          <div id="pProfile" class="page active">
+    <div id="pProfile" class="page active">
       <div class="p-head">
-        <div class="pic-ring" onclick="openEdit()"><div class="pic-box" id="picBox">👤</div></div>
+        <div class="pic-ring" onclick="handleProfilePicClick()">
+          <div class="pic-box" id="picBox">👤</div>
+          <label class="story-add" title="Add Story (24h)" onclick="event.stopPropagation()">+<input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)"></label>
+        </div>
         <div class="name-row"><span class="name" id="uName">ZORA User</span><span class="tick-gold">✓</span><span class="badge-gold">👑 FOUNDER</span></div>
         <div class="uname" id="uHandle">@zora_user</div>
         <div style="font-size:11px;color:#00f2fe;margin-top:3px" id="uCountryBadge">🌍 Bangladesh</div>
@@ -211,11 +310,7 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
         <button class="edit-btn" onclick="openEdit()">Edit Profile</button>
       </div>
       <div class="v-title">Videos</div>
-      <div class="grid" id="profGrid">
-        <div class="v-box">▶ Video 1<div class="views">▷ 0 views</div></div>
-        <div class="v-box">▶ Video 2<div class="views">▷ 0 views</div></div>
-        <div class="v-box">▶ Video 3<div class="views">▷ 0 views</div></div>
-      </div>
+      <div class="grid" id="profGrid"></div>
     </div>
 
     <div class="nav">
@@ -236,764 +331,150 @@ body{background:#050507;color:#fff;display:flex;justify-content:center}
     <button class="btn-s" onclick="closeWelcome()">OK</button>
   </div>
 </div>
-<div class="modal" id="searchModal"><div class="m-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>স্মার্ট সার্চ</h3><button class="f-btn" style="background:#262638;color:#00f2fe" onclick="togFilter()">⋮ ফিল্টার</button></div><input type="text" id="srchInp" class="inp" placeholder="দেশ, আইডি বা কাজ (এডিটর লাগবে)..." oninput="runSearch()"><div id="filterBox" style="display:none;background:#09090e;padding:10px;border-radius:10px;margin-bottom:10px"><select id="fCountry" class="sel" onchange="runSearch()"><option value="All">সব দেশ</option></select><select id="fType" class="sel" onchange="runSearch()"><option value="all">সব পোস্ট</option><option value="small">ছোট আইডি (১০ ফলোয়ারের কম)</option><option value="24h">২৪ ঘণ্টা আগের পোস্ট</option><option value="job">কাজের পোস্ট (২৪ ঘণ্টার মধ্যে)</option></select></div><div id="srchRes"></div><button class="btn-c" onclick="closeSearch()">বন্ধ করুন</button></div></div>
-<div class="modal" id="modal"><div class="m-card"><h3 style="text-align:center;margin-bottom:10px">Edit Profile</h3><input type="file" accept="image/*" class="inp" onchange="setPic(event)"><input type="text" id="inName" class="inp" placeholder="নাম"><input type="text" id="inUser" class="inp" placeholder="ইউজারনেম"><input type="text" id="inBio" class="inp" placeholder="বায়ো"><button class="btn-s" onclick="saveEdit()">সেভ করুন</button><button class="btn-c" onclick="closeEdit()">বাতিল</button></div></div>
-<div class="modal" id="menuModal"><div class="m-card"><h3 style="text-align:center;margin-bottom:10px">Settings & Privacy</h3><div class="s-item"><span>🔒 Private Account</span><button class="sw off" id="swPriv" onclick="tog('swPriv','Private','Public')">Public</button></div><div class="s-item"><span>📞 Audio Call</span><button class="sw" id="swCall" onclick="tog('swCall','ON','OFF')">ON</button></div><div class="s-item"><span>💬 Inbox Message</span><button class="sw" id="swMsg" onclick="cyc('swMsg',['Everyone','Friends','Off'])">Everyone</button></div><div class="s-item"><span>⬇️ Video Download</span><button class="sw" id="swDl" onclick="tog('swDl','Allowed','Off')">Allowed</button></div><div class="s-item"><span>📸 Screenshot & Record</span><button class="sw" id="swSs" onclick="tog('swSs','Allowed','Blocked')">Allowed</button></div><div class="s-item"><span>💭 Who Can Comment</span><button class="sw" id="swCom" onclick="cyc('swCom',['Everyone','Friends','Off'])">Everyone</button></div><div class="s-item"><span>🔔 Notifications</span><button class="sw" id="swNoti" onclick="tog('swNoti','ON','OFF')">ON</button></div><div class="s-item" style="cursor:pointer" onclick="tempDeactivate()"><span>⏸️ সাময়িক ডিলিট / লগআউট (পুনরায় লগইন সম্ভব)</span><span>›</span></div><div class="s-item" style="color:#ff4d6d;cursor:pointer" onclick="permDelete()"><span>🗑️ চিরতরে ডিলিট (৩০ দিনের মধ্যে)</span><span>›</span></div><button class="btn-c" onclick="closeMenu()">বন্ধ করুন</button></div></div>
-    <script>
+
+<div class="modal" id="fsComModal">
+  <div class="m-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3>Comments (Clean Shield)</h3>
+      <span onclick="document.getElementById('fsComModal').classList.remove('active')" style="cursor:pointer;font-size:18px">✕</span>
+    </div>
+    <div id="pubComList" style="max-height:200px;overflow-y:auto;margin-bottom:10px;font-size:12px;color:#ddd"></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <input type="text" id="pubComInp" placeholder="Write a comment..." style="flex:1;padding:9px;background:#08080c;border:1px solid #2e2e40;border-radius:8px;color:#fff;font-size:12px">
+      <label class="f-btn" style="background:#262638;color:#fff">📷<input type="file" accept="image/*" style="display:none" onchange="postPhotoComment(event)"></label>
+      <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="postVoiceComment()">🎤</button>
+      <button class="f-btn" onclick="postPublicComment()">➤</button>
+    </div>
+  </div>
+</div>
+ <div class="modal" id="searchModal"><div class="m-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>Smart Search</h3><button class="f-btn" style="background:#262638;color:#00f2fe" onclick="togFilter()">⋮ Filter</button></div><input type="text" id="srchInp" class="inp" placeholder="Search country, creator or jobs..." oninput="runSearch()"><div id="filterBox" style="display:none;background:#09090e;padding:10px;border-radius:10px;margin-bottom:10px"><select id="fCountry" class="sel" onchange="runSearch()"><option value="All">All Countries</option></select><select id="fType" class="sel" onchange="runSearch()"><option value="all">All Posts</option><option value="small">Small Creators (&lt;10 Followers)</option><option value="24h">Posts from Last 24h</option><option value="job">Job Posts (Last 24h)</option></select></div><div id="srchRes"></div><button class="btn-c" onclick="closeSearch()">Close</button></div></div>
+
+<div class="modal" id="modal"><div class="m-card"><h3 style="text-align:center;margin-bottom:8px">Edit Profile</h3><div style="font-size:11px;color:#00f2fe;text-align:center">Drag &amp; zoom inside the circle to adjust photo:</div><div class="crop-circle" id="cropCircle"><img id="cropPreviewImg" src="" style="display:none"></div><input type="range" id="zoomSlider" min="1" max="3" step="0.05" value="1" style="width:100%;margin-bottom:8px" oninput="setCropZoom(this.value)"><input type="file" accept="image/*" class="inp" onchange="setPic(event)"><input type="text" id="inName" class="inp" placeholder="Full Name"><input type="text" id="inUser" class="inp" placeholder="Username"><input type="text" id="inBio" class="inp" placeholder="Bio"><button class="btn-s" onclick="saveEdit()">Save</button><button class="btn-c" onclick="closeEdit()">Cancel</button></div></div>
+
+<div class="modal" id="menuModal"><div class="m-card"><h3 style="text-align:center;margin-bottom:10px">Settings &amp; Privacy</h3><div class="s-item"><span>🌓 App Theme (Dark / Light)</span><button class="sw" id="swTheme" onclick="toggleTheme()">Dark</button></div><div class="s-item"><span>🔒 Private Account</span><button class="sw off" id="swPriv" onclick="tog('swPriv','Private','Public')">Public</button></div><div class="s-item"><span>📞 Audio Call</span><button class="sw" id="swCall" onclick="tog('swCall','ON','OFF')">ON</button></div><div class="s-item"><span>💬 Inbox Message</span><button class="sw" id="swMsg" onclick="cyc('swMsg',['Everyone','Friends','Off'])">Everyone</button></div><div class="s-item"><span>⬇️ Video Download</span><button class="sw" id="swDl" onclick="tog('swDl','Allowed','Off')">Allowed</button></div><div class="s-item"><span>📸 Screenshot &amp; Record</span><button class="sw" id="swSs" onclick="tog('swSs','Allowed','Blocked')">Allowed</button></div><div class="s-item"><span>💭 Who Can Comment</span><button class="sw" id="swCom" onclick="cyc('swCom',['Everyone','Friends','Off'])">Everyone</button></div><div class="s-item"><span>🔔 Notifications</span><button class="sw" id="swNoti" onclick="tog('swNoti','ON','OFF')">ON</button></div><div class="s-item" style="cursor:pointer" onclick="openBlockedList()"><span>🚫 Blocked Users (<b id="blkCnt">0</b>)</span><span>›</span></div><div class="s-item" style="cursor:pointer" onclick="navigator.clipboard?.writeText(location.href);alert('Profile link copied!')"><span>🔗 Share Profile</span><span>›</span></div><div class="s-item" style="cursor:pointer" onclick="tempDeactivate()"><span>⏸️ Temporary Deactivate / Log Out</span><span>›</span></div><div class="s-item" style="color:#ff4d6d;cursor:pointer" onclick="permDelete()"><span>🗑️ Delete Account Permanently (30 Days)</span><span>›</span></div><button class="btn-c" onclick="closeMenu()">Close</button></div></div>
+<script>
 const allCountries=["Bangladesh","India","Pakistan","Saudi Arabia","United Arab Emirates","United States","United Kingdom","Canada","Australia","Malaysia","Singapore","Qatar","Kuwait","Oman","Bahrain","Italy","Spain","Germany","France","Japan","South Korea","Turkey","Brazil","Argentina","Egypt","Indonesia","Thailand","Nepal","Sri Lanka","Maldives","Russia","China"];
 const welcomeLang={
   "Bangladesh":{t:"অভিনন্দন! 🎉",m:"আপনার ZORA আইডি সফলভাবে খোলা হয়েছে! প্রতিদিন নিয়মিত পোস্ট করলে এবং ভালো ভিউ ও লাইক পেলে আপনি ১ সপ্তাহের জন্য দারুণ একটি ✨ TOP STAR ব্যাজ পাবেন।"},
   "India":{t:"बधाई हो! 🎉",m:"आपका ZORA अकाउंट बन गया है! रोज़ाना पोस्ट करने और अच्छे व्यूज़ व लाइक्स पाने पर आपको 1 हफ़्ते के लिए शानदार ✨ TOP STAR बैज मिलेगा।"},
   "Saudi Arabia":{t:"مبروك! 🎉",m:"تم إنشاء حساب ZORA الخاص بك بنجاح! إذا نشرت بانتظام وحصلت على مشاهدات وإعجابات جيدة، فستحصل على شارة ✨ TOP STAR لمدة أسبوع واحد."},
-  "Japan":{t:"おめでとうございます！🎉",m:"ZORAアカウントの作成が完了しました！毎日投稿して良い再生数といいねを獲得すると、1週間限定の✨ TOP STARバッジが贈られます。"},
-  "Brazil":{t:"Parabéns! 🎉",m:"Sua conta ZORA foi criada! Poste diariamente e conquiste boas visualizações e curtidas para ganhar o selo ✨ TOP STAR por 1 semana."},
   "Default":{t:"Congratulations! 🎉",m:"Your ZORA account has been created! Post regularly and get good views & likes to earn an exclusive ✨ TOP STAR badge for 1 week."}
 };
-const filtersList=[["Normal","none"]];const fStyles=["Beauty Glow","Rose Pink","Golden Hour","Cinema Dark","Neon Vibe","Soft Skin","Warm Sun","Cool Ice","Vintage 90s","Vivid HD","Dreamy","Paris Mood","Tokyo Night","Sunset","Peach","Retro","B&W Pro","Moody","Crystal","Velvet","Aqua","Cyber","Honey","Silk","Matte"];for(let i=1;i<=260;i++){filtersList.push([fStyles[i%fStyles.length]+" "+i,`brightness(${(1+(i%5)*0.04).toFixed(2)}) contrast(${(1+(i%4)*0.05).toFixed(2)}) saturate(${(0.9+(i%7)*0.12).toFixed(2)}) hue-rotate(${(i*17)%360}deg) sepia(${(i%6===0)?0.25:0})`])}
-      
-const sampleData=[{name:"Popular Creator",user:"@popular_star",country:"Global",followers:9999,badge:"red",type:"24h",time:"2h ago",title:"Trending Video"},{name:"Rafiul Islam",user:"@rafi_bd",country:"Bangladesh",followers:8,badge:"star",type:"small",time:"5h ago",title:"সেরা ১০ ক্রিয়েটর (৭ দিনের স্টার ব্যাজ)"},{name:"Tech Studio",user:"@studio_job",country:"Bangladesh",followers:120,badge:"none",type:"job",time:"12h ago",title:"জরুরি ভিডিও এডিটর লাগবে"},{name:"Priya Das",user:"@priya_in",country:"India",followers:6,badge:"star",type:"small",time:"18h ago",title:"রোমান্টিক গান কভার"}];
-const badWords=["গালি","বাজে","শালা","হারামি","কুত্তা","fuck","bitch","sex","nude","porn"];
-let authMethod="phone",curContact="",tempPic="",friendsAdded=0,postTotal=0,curFilter="none",curMediaUrl="",offSaved=0,stars=12;
+const filtersList=[["Normal","none"]];
+const fStyles=["Beauty Glow","Rose Pink","Golden Hour","Cinema Dark","Neon Vibe","Soft Skin","Warm Sun","Cool Ice","Vintage 90s","Vivid HD","Dreamy","Paris Mood","Tokyo Night","Sunset","Peach","Retro","B&W Pro","Moody","Crystal","Velvet","Aqua","Cyber","Honey","Silk","Matte"];
+for(let i=1;i<=260;i++){filtersList.push([fStyles[i%fStyles.length]+" "+i,`brightness(${(1+(i%5)*0.04).toFixed(2)}) contrast(${(1+(i%4)*0.05).toFixed(2)}) saturate(${(0.9+(i%7)*0.12).toFixed(2)}) hue-rotate(${(i*17)%360}deg) sepia(${(i%6===0)?0.25:0})`])}
+
+const sampleData=[
+  {name:"Popular Creator",user:"@popular_star",country:"Global",followers:9999,badge:"red",type:"24h",time:"2h ago",title:"Trending Video"},
+  {name:"Rafiul Islam",user:"@rafi_bd",country:"Bangladesh",followers:8,badge:"star",type:"small",time:"5h ago",title:"Top 10 Creator (7-day Star Badge)"},
+  {name:"Tech Studio",user:"@studio_job",country:"Bangladesh",followers:120,badge:"none",type:"job",time:"12h ago",title:"Urgent Video Editor Needed"},
+  {name:"Priya Das",user:"@priya_in",country:"India",followers:6,badge:"star",type:"small",time:"18h ago",title:"Romantic Song Cover"}
+];
+const badWords=["চুত","মাগি","খানকি","রান্ডি","প্যান্ট খুলে","ন্যাংটা","ধর্ষণ","বাল","চোদা","fuck","bitch","nude","porn","sex","rape","dick","pussy"];
+  
+
+let authMethod="phone",curContact="",tempPic="",friendsAdded=0,postTotal=0,curFilter="none",curMediaUrl="",curMediaType="img";
+let zoomVal=1,posX=0,posY=0,dragStart=null,hasStory=false,storyImg="",curChatUser="Popular Creator",blockedUsers=[],followState={},pressTimer=null;
+let inboxChats=[],reqChats=[],activityList=[],feedVideos=[],edText="",edSticker="",edSpeed="1x",edTrim="Full";
 let activeAccounts=JSON.parse(localStorage.getItem("zora_accounts")||"{}");
 
 (function init(){
-  ["setCountry","passportCountry","fCountry"].forEach(id=>{let el=document.getElementById(id);allCountries.forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;el.appendChild(o)})});
-  document.getElementById("filterChips").innerHTML=filtersList.map((f,i)=>`<div class="chip ${i===0?'active':''}" onclick="applyCamFilter('${f[1]}',this)">${f[0]}</div>`).join("");
+  ["setCountry","fsCountrySel","fCountry"].forEach(id=>{let el=document.getElementById(id);if(el)allCountries.forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;el.appendChild(o)})});
+  renderFilterList(filtersList,"step1Filters");
+  renderFilterList(filtersList,"step2FiltersList");
+  setupTouchCrop();
+  renderFullScreenFeed(feedVideos);
+  renderTkInbox();
   let savedUser=localStorage.getItem("zora_logged_in");
   if(savedUser&&activeAccounts[savedUser])loadUser(activeAccounts[savedUser]);
 })();
-
-function showAuth(id){document.querySelectorAll(".auth-scr").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
+ function showAuth(id){document.querySelectorAll(".auth-scr").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
 function setMethod(m){authMethod=m;document.getElementById("boxPhone").style.display=m==="phone"?"block":"none";document.getElementById("boxEmail").style.display=m==="email"?"block":"none";document.getElementById("btnTabPh").style.background=m==="phone"?"#00f2fe":"#262638";document.getElementById("btnTabPh").style.color=m==="phone"?"#000":"#fff";document.getElementById("btnTabEm").style.background=m==="email"?"#00f2fe":"#262638";document.getElementById("btnTabEm").style.color=m==="email"?"#000":"#fff"}
-function reqOtp(){curContact=(authMethod==="phone"?document.getElementById("authPhone").value:document.getElementById("authEmail").value).trim();if(curContact.length<5)return alert("সঠিক মোবাইল নাম্বার বা জিমেইল দিন।");document.getElementById("otpMsg").textContent=curContact+" এ কোড পাঠানো হয়েছে (টেস্ট কোড: 123456)";showAuth("scrOtp")}
-function checkOtp(){if(document.getElementById("otpCode").value.trim().length<4)return alert("কোডটি বসান।");if(activeAccounts[curContact]){if(activeAccounts[curContact].deletedAt){return alert("এই আইডিটি ৩০ দিনের ডিলিট প্রক্রিয়ায় আছে। ৩০ দিন পূর্ণ হলে নতুন আইডি খুলতে পারবেন।")}localStorage.setItem("zora_logged_in",curContact);loadUser(activeAccounts[curContact]);return}showAuth("scrSetup")}
-function finishSignup(){let n=document.getElementById("setFullName").value.trim(),dob=document.getElementById("setDob").value,u=document.getElementById("setUser").value.trim().replace(/\s+/g,"_").toLowerCase(),c=document.getElementById("setCountry").value;if(!n||!dob||!u)return alert("সব তথ্য পূরণ করুন।");let age=(new Date()-new Date(dob))/(1000*60*60*24*365.25);if(age<12)return alert("⚠️ দুঃখিত! ১২ বছরের নিচে ZORA আইডি খোলা যাবে না।");let acc={contact:curContact,name:n,user:u.startsWith("@")?u:"@"+u,country:c,pic:tempPic,bio:"Official ZORA Account",welcomed:false};activeAccounts[curContact]=acc;localStorage.setItem("zora_accounts",JSON.stringify(activeAccounts));localStorage.setItem("zora_logged_in",curContact);loadUser(acc)}
+function reqOtp(){curContact=(authMethod==="phone"?document.getElementById("authPhone").value:document.getElementById("authEmail").value).trim();if(curContact.length<5)return alert("Please enter a valid phone number or Gmail.");document.getElementById("otpMsg").textContent="Code sent to "+curContact+" (Test: 123456)";showAuth("scrOtp")}
+function checkOtp(){if(document.getElementById("otpCode").value.trim().length<4)return alert("Please enter the code.");if(activeAccounts[curContact]){if(activeAccounts[curContact].deletedAt)return alert("This account is scheduled for permanent deletion within 30 days.");localStorage.setItem("zora_logged_in",curContact);loadUser(activeAccounts[curContact]);return}showAuth("scrSetup")}
+function finishSignup(){let n=document.getElementById("setFullName").value.trim(),dob=document.getElementById("setDob").value,u=document.getElementById("setUser").value.trim().replace(/\s+/g,"_").toLowerCase(),c=document.getElementById("setCountry").value;if(!n||!dob||!u)return alert("Please fill in all required fields.");let age=(new Date()-new Date(dob))/(1000*60*60*24*365.25);if(age<12)return alert("Sorry! You must be 12+ years old to create a ZORA account.");let acc={contact:curContact,name:n,user:u.startsWith("@")?u:"@"+u,country:c,pic:tempPic,bio:"Official ZORA Account",welcomed:false};activeAccounts[curContact]=acc;localStorage.setItem("zora_accounts",JSON.stringify(activeAccounts));localStorage.setItem("zora_logged_in",curContact);loadUser(acc)}
 function loadUser(acc){curContact=acc.contact;document.querySelectorAll(".auth-scr").forEach(s=>s.classList.remove("active"));document.getElementById("mainApp").style.display="block";document.getElementById("uName").textContent=acc.name;document.getElementById("uHandle").textContent=acc.user;document.getElementById("uCountryBadge").textContent="🌍 "+acc.country;if(acc.pic)document.getElementById("picBox").innerHTML=`<img src="${acc.pic}">`;if(!acc.welcomed){let w=welcomeLang[acc.country]||welcomeLang["Default"];document.getElementById("welTitle").textContent=w.t;document.getElementById("welText").textContent=w.m;document.getElementById("welcomeModal").classList.add("active")}}
 function closeWelcome(){document.getElementById("welcomeModal").classList.remove("active");if(activeAccounts[curContact]){activeAccounts[curContact].welcomed=true;localStorage.setItem("zora_accounts",JSON.stringify(activeAccounts))}}
-      function tempDeactivate(){closeMenu();localStorage.removeItem("zora_logged_in");document.getElementById("mainApp").style.display="none";showAuth("scrAuth");alert("অ্যাপ থেকে সাময়িকভাবে লগআউট হয়েছে। আবার একই নাম্বার/জিমেইলে লগইন করলে সব ফেরত পাবেন।")}
-function permDelete(){if(!confirm("আপনি কি নিশ্চিত? ৩০ দিনের মধ্যে এই আইডি চিরতরে ডিলিট হয়ে যাবে এবং এরপর ওই নাম্বার/জিমেইলে নতুন আইডি খুলতে পারবেন।"))return;activeAccounts[curContact].deletedAt=Date.now();localStorage.setItem("zora_accounts",JSON.stringify(activeAccounts));localStorage.removeItem("zora_logged_in");closeMenu();document.getElementById("mainApp").style.display="none";showAuth("scrAuth");alert("৩০ দিনের চিরতরে ডিলিট অনুরোধ গৃহীত হয়েছে।")}
-
-function badgeHtml(b){return b==='red'?'<span class="tick-red">✓</span>':b==='star'?'<span class="badge-star">✨ TOP STAR (7d)</span>':''}
+function tempDeactivate(){closeMenu();localStorage.removeItem("zora_logged_in");document.getElementById("mainApp").style.display="none";showAuth("scrAuth");alert("Account temporarily deactivated. Log in anytime with your number/Gmail to restore everything.")}
+function permDelete(){if(!confirm("Are you sure? Your account will be permanently deleted in 30 days."))return;activeAccounts[curContact].deletedAt=Date.now();localStorage.setItem("zora_accounts",JSON.stringify(activeAccounts));localStorage.removeItem("zora_logged_in");closeMenu();document.getElementById("mainApp").style.display="none";showAuth("scrAuth");alert("Account scheduled for permanent deletion in 30 days.")}
+function badgeHtml(b){return b==='red'?'<span class="tick-red">✓</span>':b==='star'?'<span class="badge-star">✨ TOP STAR (7d)</span>':b==='gold'?'<span class="tick-gold">✓</span>':''}
 function go(n){document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.nb').forEach(e=>e.classList.remove('active'));document.getElementById('p'+n).classList.add('active');let b=document.getElementById('b'+n);if(b)b.classList.add('active');document.getElementById('topMenuBtn').style.display=(n==='Profile')?'block':'none';document.getElementById('topSearchBtn').style.display=(n==='Profile')?'none':'block';if(n==='Friends')renderFriends()}
-function openEdit(){document.getElementById('inName').value=document.getElementById('uName').textContent;document.getElementById('inUser').value=document.getElementById('uHandle').textContent.replace('@','');document.getElementById('inBio').value=document.getElementById('uBio').textContent;document.getElementById('modal').classList.add('active')}
-function closeEdit(){document.getElementById('modal').classList.remove('active')}
-function setPic(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{tempPic=ev.target.result};r.readAsDataURL(f)}
-function saveEdit(){let n=document.getElementById('inName').value.trim(),u=document.getElementById('inUser').value.trim().replace(/\s+/g,'_').toLowerCase(),b=document.getElementById('inBio').value.trim();if(n)document.getElementById('uName').textContent=n;if(u)document.getElementById('uHandle').textContent=u.startsWith('@')?u:'@'+u;if(b)document.getElementById('uBio').textContent=b;if(tempPic)document.getElementById('picBox').innerHTML=`<img src="${tempPic}">`;closeEdit()}
+
+function toggleTheme(){const isL=document.body.classList.toggle("light");const sw=document.getElementById("swTheme");sw.textContent=isL?"White":"Dark";sw.classList.toggle("off",isL)}
 function openMenu(){document.getElementById('menuModal').classList.add('active')}
 function closeMenu(){document.getElementById('menuModal').classList.remove('active')}
 function tog(id,onTxt,offTxt){let el=document.getElementById(id),isOff=el.classList.toggle('off');el.textContent=isOff?offTxt:onTxt;updInbox()}
 function cyc(id,arr){let el=document.getElementById(id),i=(arr.indexOf(el.textContent)+1)%arr.length;el.textContent=arr[i];el.classList.toggle('off',arr[i]==='Off');updInbox()}
-function updInbox(){document.getElementById('inboxStatus').textContent=`কল: ${document.getElementById('swCall').textContent} | মেসেজ: ${document.getElementById('swMsg').textContent}`}
-function createGroup(){let g=prompt("নতুন গ্রুপের নাম লিখুন:");if(!g)return;document.getElementById('chatHeaderTitle').textContent="👥 গ্রুপ: "+g;document.getElementById('chatLog').innerHTML=`<div style="color:#00f2fe">✨ "${g}" গ্রুপ তৈরি হয়েছে! এখানে ছবি ও মেসেজ দিন।</div>`}
-function tryAudioCall(){if(document.getElementById('swCall').textContent==='OFF')return alert('অডিও কল বন্ধ আছে!');alert('📞 অডিও কল সংযোগ হচ্ছে...')}
-function sendTxt(){if(document.getElementById('swMsg').textContent==='Off')return alert('মেসেজ বন্ধ আছে!');let v=document.getElementById('chatInp').value.trim();if(!v)return;document.getElementById('chatLog').innerHTML+=`<div style="margin-top:6px;color:#fff">💬 আপনি: ${v}</div>`;document.getElementById('chatInp').value=''}
-function sendVoice(){if(document.getElementById('swMsg').textContent==='Off')return alert('মেসেজ বন্ধ আছে!');document.getElementById('chatLog').innerHTML+=`<div style="margin-top:6px;color:#00f2fe">🎤 ভয়েস মেসেজ (0:05)</div>`}
-function sendInboxPhoto(e){if(document.getElementById('swMsg').textContent==='Off')return alert('মেসেজ বন্ধ আছে!');let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{document.getElementById('chatLog').innerHTML+=`<div style="margin-top:6px"><img src="${ev.target.result}" style="max-width:130px;border-radius:8px"></div>`};r.readAsDataURL(f)}
-function postPublicComment(){let v=document.getElementById('pubComInp').value.trim();if(!v)return;if(badWords.some(w=>v.toLowerCase().includes(w)))return alert('⚠️ অশ্লীল গালিগালাজ ব্লক করা হয়েছে!');document.getElementById('pubComList').innerHTML+=`<div style="margin-top:5px">💬 ${v}</div>`;document.getElementById('pubComInp').value=''}
-function postPhotoComment(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{document.getElementById('pubComList').innerHTML+=`<div style="margin-top:5px">📷 <img src="${ev.target.result}" style="max-width:90px;border-radius:6px;vertical-align:middle"></div>`};r.readAsDataURL(f)}
-function postVoiceComment(){document.getElementById('pubComList').innerHTML+=`<div style="margin-top:5px;color:#00f2fe">🎤 ভয়েস নোট কমেন্ট (0:04)</div>`}
-function saveOffline20(){if(offSaved<20){offSaved=20;document.getElementById('offCnt').textContent=20;alert('✅ অফলাইনে দেখার জন্য ২০টি ভিডিও সেভ হয়েছে! ইন্টারনেট ছাড়াই দেখতে পারবেন।')}}
-function changePassport(){let c=document.getElementById('passportCountry').value;document.getElementById('feedCountryTag').textContent=`(${c})`}
-function giveStar(){stars++;document.getElementById('starTotal').textContent=stars}
-function useSound(s){go('Plus');document.getElementById('selectedSong').textContent=s}
-function pickSong(s,el){document.getElementById('selectedSong').textContent=s;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active')}
-async function startCamera(){try{let s=await navigator.mediaDevices.getUserMedia({video:true});let v=document.getElementById('camPreview');v.srcObject=s;v.style.display='block';document.getElementById('galPreview').style.display='none';document.getElementById('camPlaceholder').style.display='none'}catch(err){alert('ক্যামেরা পারমিশন দিন বা গ্যালারি থেকে নিন।')}}
-function pickGalleryMedia(e){let f=e.target.files[0];if(!f)return;curMediaUrl=URL.createObjectURL(f);document.getElementById('camPlaceholder').style.display='none';document.getElementById('camPreview').style.display='none';let img=document.getElementById('galPreview');img.src=curMediaUrl;img.style.display='block'}
-function applyCamFilter(f,el){curFilter=f;document.getElementById('camPreview').style.filter=f;document.getElementById('galPreview').style.filter=f;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active')}
-function publishPost(){let song=document.getElementById('selectedSong').textContent;postTotal++;document.getElementById('postCount').textContent=postTotal;let mediaHtml=curMediaUrl?`<img src="${curMediaUrl}" style="filter:${curFilter}">`:`<div style="padding:8px;text-align:center">🎬<br>${song}</div>`;document.getElementById('profGrid').insertAdjacentHTML('afterbegin',`<div class="v-box">${mediaHtml}<div class="views">▷ 1 views</div></div>`);document.getElementById('feedTitle').textContent=`নতুন পোস্ট (Fair View Boost) • ${song}`;alert('পোস্ট সফল হয়েছে!');go('Profile')}
+function updInbox(){document.getElementById('inboxStatus').textContent=`Call: ${document.getElementById('swCall').textContent} | Msg: ${document.getElementById('swMsg').textContent}`}
+
+function openEdit(){document.getElementById('inName').value=document.getElementById('uName').textContent;document.getElementById('inUser').value=document.getElementById('uHandle').textContent.replace('@','');document.getElementById('inBio').value=document.getElementById('uBio').textContent;document.getElementById('modal').classList.add('active')}
+function closeEdit(){document.getElementById('modal').classList.remove('active')}
+function setupTouchCrop(){const c=document.getElementById("cropCircle");if(!c)return;c.addEventListener("pointerdown",e=>{dragStart={x:e.clientX-posX,y:e.clientY-posY}});window.addEventListener("pointermove",e=>{if(!dragStart)return;posX=e.clientX-dragStart.x;posY=e.clientY-dragStart.y;applyCropTransform()});window.addEventListener("pointerup",()=>{dragStart=null})}
+function setCropZoom(v){zoomVal=v;applyCropTransform()}
+function applyCropTransform(){const im=document.getElementById("cropPreviewImg");if(im)im.style.transform=`translate(${posX}px,${posY}px) scale(${zoomVal})`}
+function setPic(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{tempPic=ev.target.result;zoomVal=1;posX=0;posY=0;const im=document.getElementById("cropPreviewImg");if(im){im.src=tempPic;im.style.display="block";applyCropTransform()}};r.readAsDataURL(f)}
+function saveEdit(){let n=document.getElementById('inName').value.trim(),u=document.getElementById('inUser').value.trim().replace(/\s+/g,'_').toLowerCase(),b=document.getElementById('inBio').value.trim();if(n)document.getElementById('uName').textContent=n;if(u)document.getElementById('uHandle').textContent=u.startsWith('@')?u:'@'+u;if(b)document.getElementById('uBio').textContent=b;if(tempPic)document.getElementById('picBox').innerHTML=`<img src="${tempPic}" style="transform:translate(${posX}px,${posY}px) scale(${zoomVal})">`;closeEdit()}
+
+function handleProfilePicClick(){if(hasStory)viewStory();else openEdit()}
+function uploadStory(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{storyImg=ev.target.result;hasStory=true;document.querySelector(".pic-ring")?.classList.add("story-ring");alert("✨ Story added for 24h! Tap your profile ring to view.")};r.readAsDataURL(f)}
+function viewStory(){if(!hasStory)return;const ov=document.createElement("div");ov.className="modal active";ov.style.zIndex="200";ov.innerHTML=`<div style="width:100%;max-width:410px;height:88vh;background:#000;border-radius:16px;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid #2e2e40"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(to bottom,rgba(0,0,0,0.85),transparent);z-index:2"><span style="font-weight:700;font-size:14px;color:#fff">✨ Your Story (24h)</span><div style="display:flex;gap:8px;align-items:center"><button class="f-btn" style="background:#00f2fe;color:#000;font-size:11px" onclick="this.closest('.modal').remove();go('Profile')">View Profile →</button><span onclick="this.closest('.modal').remove()" style="color:#fff;font-size:20px;cursor:pointer;padding:0 4px">✕</span></div></div><img src="${storyImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:auto"></div>`;document.body.appendChild(ov)}
+function renderFilterList(list,targetId){const el=document.getElementById(targetId);if(!el)return;el.innerHTML=list.map((f,i)=>`<div class="f-card ${i===0?'active':''}" onclick="applyCamFilter('${f[1]}',this)"><div class="f-thumb" style="filter:${f[1]}">🧑</div><span>${f[0]}</span></div>`).join("")}
+function filterSearchList(q){const res=filtersList.filter(f=>f[0].toLowerCase().includes(q.toLowerCase()));renderFilterList(res,"step1Filters")}
+async function openStep1Cam(){try{let s=await navigator.mediaDevices.getUserMedia({video:true});let v=document.getElementById('camPreview');v.srcObject=s;v.style.display='block';document.getElementById('galPreview').style.display='none';document.getElementById('galVidPreview').style.display='none';document.getElementById('camPlaceholder').style.display='none';document.getElementById('step1Bottom').style.display='flex';curMediaType='cam'}catch(err){alert('Please allow camera permission or pick from Gallery.')}}
+function openStep1Gallery(e){let f=e.target.files[0];if(!f)return;curMediaUrl=URL.createObjectURL(f);document.getElementById('camPlaceholder').style.display='none';document.getElementById('camPreview').style.display='none';document.getElementById('step1Bottom').style.display='flex';if(f.type.startsWith('video')){curMediaType='vid';document.getElementById('galPreview').style.display='none';let v=document.getElementById('galVidPreview');v.src=curMediaUrl;v.style.display='block'}else{curMediaType='img';document.getElementById('galVidPreview').style.display='none';let im=document.getElementById('galPreview');im.src=curMediaUrl;im.style.display='block'}}
+function applyCamFilter(f,el){curFilter=f;['camPreview','galPreview','galVidPreview','editImgPreview','editVidPreview'].forEach(id=>{let x=document.getElementById(id);if(x)x.style.filter=f});el.parentElement.querySelectorAll('.f-card').forEach(c=>c.classList.remove('active'));el.classList.add('active')}
+function toggleRecordSim(){let b=document.getElementById('recCircleBtn');b.textContent=(b.textContent==='REC')?'STOP':'REC'}
+function goToStep2Edit(){document.getElementById('step1Capture').style.display='none';document.getElementById('step2Edit').style.display='flex';if(curMediaType==='vid'){let v=document.getElementById('editVidPreview');v.src=curMediaUrl;v.style.display='block';document.getElementById('editImgPreview').style.display='none'}else if(curMediaUrl){let im=document.getElementById('editImgPreview');im.src=curMediaUrl;im.style.display='block';document.getElementById('editVidPreview').style.display='none'}}
+function backToStep1(){document.getElementById('step2Edit').style.display='none';document.getElementById('step1Capture').style.display='flex'}
+function goToStep3Caption(){document.getElementById('step2Edit').style.display='none';document.getElementById('step3Post').style.display='flex';if(curMediaUrl&&curMediaType==='img')document.getElementById('thumbBox').innerHTML=`<img src="${curMediaUrl}" style="width:100%;height:100%;object-fit:cover;filter:${curFilter}">`}
+function backToStep2(){document.getElementById('step3Post').style.display='none';document.getElementById('step2Edit').style.display='flex'}
+function pickEdSound(){let s=prompt("Choose Sound:\n1 = 🎵 ZORA Digital Pulse\n2 = 🎵 Romantic Piano\n3 = 🎵 Sad Lo-Fi\n4 = 🎵 Party Bass");const m={"1":"🎵 ZORA Digital Pulse","2":"🎵 Romantic Piano","3":"🎵 Sad Lo-Fi","4":"🎵 Party Bass"};if(m[s])document.getElementById("selectedSong").textContent=m[s]}
+function edCutTool(){let t=prompt("Trim Video (e.g. 0:00 - 0:15):");if(t){edTrim=t;document.getElementById("edBadgeInfo").textContent=`Edit Video • ${edSpeed} (${edTrim})`}}
+function edSpeedTool(){const sp=["1x","1.5x","2x","0.5x"];edSpeed=sp[(sp.indexOf(edSpeed)+1)%sp.length];document.getElementById("edBadgeInfo").textContent=`Edit Video • ${edSpeed}`}
+function edTemplatesTool(){showEdOverlay("✨ Template Applied")}
+function edTextTool(){let t=prompt("Write text on video:");if(t){edText=t;showEdOverlay(t)}}
+function edStickerTool(){let s=prompt("Pick Sticker:\n1 = ❤️🔥\n2 = ✨👑\n3 = 😍🎉\n4 = 💯🚀");const m={"1":"❤️🔥","2":"✨👑","3":"😍🎉","4":"💯🚀"};if(m[s]){edSticker=m[s];showEdOverlay((edText?edText+" ":"")+edSticker)}}
+function edCaptionTool(){showEdOverlay("📝 Auto-Captions: ON")}
+function showEdOverlay(v){const o=document.getElementById("edOverlayArea");if(o){o.textContent=v;o.style.display="block"}}
+function togStep2Filters(){const d=document.getElementById("step2FilterBar");if(d)d.style.display=d.style.display==="none"?"block":"none"}
+function postAsStory(){if(!curMediaUrl)return alert("Please select a photo/video first!");storyImg=curMediaUrl;hasStory=true;document.querySelector(".pic-ring")?.classList.add("story-ring");alert("✨ Added to Your Story (24h)!");backToStep1();go("Profile")}
+function finalPublishNow(){let cap=document.getElementById("finalCaptionInp").value.trim()||"New ZORA Video ✨";let song=document.getElementById("selectedSong").textContent;let uName=document.getElementById("uName").textContent;let uHandle=document.getElementById("uHandle").textContent;let uCountry=document.getElementById("uCountryBadge").textContent.replace("🌍 ","");feedVideos.unshift({id:"v_"+Date.now(),name:uName,user:uHandle,country:uCountry,badge:"gold",song:song,caption:cap+(edText?" ["+edText+"]":""),likes:0,stars:0,reposts:0,media:curMediaUrl,mediaType:curMediaType,filter:curFilter,isFresh:true});renderFullScreenFeed(feedVideos);postTotal++;document.getElementById("postCount").textContent=postTotal;let pid="vid_"+Date.now();let mHtml=curMediaUrl?(curMediaType==='vid'?`<video src="${curMediaUrl}" style="width:100%;height:100%;object-fit:cover;filter:${curFilter}"></video>`:`<img src="${curMediaUrl}" style="filter:${curFilter}">`):`<div style="padding:8px;text-align:center">🎬<br>${song}</div>`;document.getElementById("profGrid").insertAdjacentHTML("afterbegin",`<div class="v-box" id="${pid}">${mHtml}<button class="del-vid" onclick="delVid('${pid}')">🗑️</button><div class="views" onclick="pinVid('${pid}')">📌 Pin • ▷ 1</div></div>`);document.getElementById("step3Post").style.display="none";document.getElementById("step1Capture").style.display="flex";alert("✅ Video posted to Home & Profile!");go("Home")}
+function pinVid(id){let g=document.getElementById("profGrid"),el=document.getElementById(id);if(!el)return;if(el.querySelector(".pin-tag")){el.querySelector(".pin-tag").remove();return alert("Unpinned.")}if(g.querySelectorAll(".pin-tag").length>=3)return alert("You can pin up to 3 videos only!");el.insertAdjacentHTML("afterbegin",`<div class="pin-tag">📌 PINNED</div>`);g.insertBefore(el,g.firstChild)}
+function delVid(id){if(!confirm("Delete this video?"))return;document.getElementById(id)?.remove();if(postTotal>0){postTotal--;document.getElementById("postCount").textContent=postTotal}}
+  function renderFullScreenFeed(list){const box=document.getElementById("fsFeedContainer");if(!box)return;if(!list.length){box.innerHTML=`<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9ca3af;padding:24px;text-align:center"><div style="font-size:48px;margin-bottom:10px">🎬</div><b style="color:#fff;font-size:16px;margin-bottom:6px">No Videos Yet</b><div style="font-size:12px">Tap the + button below to post your first video!</div></div>`;return}box.innerHTML=list.map(v=>`<div class="fs-slide">${v.media?(v.mediaType==='vid'?`<video src="${v.media}" autoplay loop playsinline style="filter:${v.filter}"></video>`:`<img src="${v.media}" style="filter:${v.filter}">`):`<div style="text-align:center"><div style="font-size:52px">🎬</div><div style="font-size:13px;color:#00f2fe">ZORA DIGITAL STREAM</div></div>`}<div class="fs-right"><div class="fs-av" onclick="openUserProfile('${v.name}','${v.user}','${v.country}','${v.badge}')">👤<div class="fs-av-plus" onclick="event.stopPropagation();togFollow('${v.name}');this.textContent='✓'">+</div></div><div class="fs-act" onclick="this.querySelector('span').textContent='❤️';let b=this.querySelector('b');b.textContent=Number(b.textContent)+1;pushActivity('❤️ Someone liked your video • Just now')"><span>🤍</span><b>${v.likes}</b></div><div class="fs-act" onclick="document.getElementById('fsComModal').classList.add('active')"><span>💬</span><b>Chat</b></div><div class="fs-act" onclick="let b=this.querySelector('b');b.textContent=Number(b.textContent)+1;alert('⭐ Free Star gifted!')"><span>⭐</span><b>${v.stars}</b></div><div class="fs-act" onclick="let b=this.querySelector('b');b.textContent=Number(b.textContent)+1;alert('🔁 Reposted!')"><span>🔁</span><b>${v.reposts}</b></div><div class="fs-act" onclick="navigator.clipboard?.writeText(location.href);alert('Link copied!')"><span>↗️</span><b>Share</b></div><div class="fs-act" onclick="go('Plus');document.getElementById('selectedSong').textContent='${v.song}'"><span>🎵</span><b>Sound</b></div></div><div class="fs-bottom"><div style="font-weight:800;font-size:15px;margin-bottom:4px" onclick="openUserProfile('${v.name}','${v.user}','${v.country}','${v.badge}')">${v.name} ${badgeHtml(v.badge)} <span style="font-size:11px;color:#00f2fe">• ${v.country}</span></div><div style="font-size:13px;margin-bottom:6px">${v.caption}</div><div style="font-size:12px;color:#00f2fe">${v.song}</div></div></div>`).join("")}
+function filterFeed(type,el){document.querySelectorAll(".fs-tab").forEach(t=>t.classList.remove("active"));if(el&&el.tagName!=="SELECT")el.classList.add("active");if(type==="foryou")renderFullScreenFeed(feedVideos);else if(type==="following")renderFullScreenFeed(feedVideos.filter(v=>followState[v.name]==="mutual"));else if(type==="1h")renderFullScreenFeed(feedVideos.filter(v=>v.isFresh));else if(type==="country"){let c=document.getElementById("fsCountrySel").value;renderFullScreenFeed(c==="All"?feedVideos:feedVideos.filter(v=>v.country===c))}}
+
+function postPublicComment(){let v=document.getElementById('pubComInp').value.trim();if(!v)return;if(badWords.some(w=>v.toLowerCase().includes(w)))return alert('⚠️ Vulgar or abusive words are blocked! Friendly or romantic comments are allowed.');let cid="c_"+Date.now();document.getElementById('pubComList').insertAdjacentHTML("afterbegin",`<div id="${cid}" style="margin-top:5px;display:flex;justify-content:space-between"><span>💬 ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${cid}').remove()">🗑️</span></div>`);document.getElementById('pubComInp').value=''}
+function postPhotoComment(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{let cid="c_"+Date.now();document.getElementById('pubComList').insertAdjacentHTML("afterbegin",`<div id="${cid}" style="margin-top:5px;display:flex;justify-content:space-between;align-items:center"><span>📷 <img src="${ev.target.result}" style="max-width:85px;border-radius:6px"></span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${cid}').remove()">🗑️</span></div>`)};r.readAsDataURL(f)}
+function postVoiceComment(){let cid="c_"+Date.now();document.getElementById('pubComList').insertAdjacentHTML("afterbegin",`<div id="${cid}" style="margin-top:5px;display:flex;justify-content:space-between;color:#00f2fe"><span>🎤 Voice Note Comment (0:04)</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${cid}').remove()">🗑️</span></div>`)}
+
 function openSearch(){document.getElementById('searchModal').classList.add('active');runSearch()}
 function closeSearch(){document.getElementById('searchModal').classList.remove('active')}
 function togFilter(){let f=document.getElementById('filterBox');f.style.display=f.style.display==='none'?'block':'none'}
-function runSearch(){let q=document.getElementById('srchInp').value.toLowerCase(),c=document.getElementById('fCountry').value,t=document.getElementById('fType').value,res=sampleData.filter(d=>(c==='All'||d.country===c)&&(t==='all'||(t==='small'&&d.followers<=10)||(t==='24h')||(t==='job'&&d.type==='job'))&&(d.name.toLowerCase().includes(q)||d.title.toLowerCase().includes(q)||d.country.toLowerCase().includes(q)));document.getElementById('srchRes').innerHTML=res.map(d=>`<div class="card-item"><div><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#ccc;margin-top:3px">${d.title} • ${d.country}</div></div></div>`).join('')||'<div style="color:#888;font-size:12px;text-align:center">কিছু পাওয়া যায়নি</div>'}
-function renderFriends(){document.getElementById('friendList').innerHTML=sampleData.map((d,i)=>`<div class="card-item"><div><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#9ca3af">${d.user} • ${d.country}</div></div><button class="f-btn" id="fb${i}" onclick="addFr(${i})">+ Add Friend</button></div>`).join('')}
-function addFr(i){let b=document.getElementById('fb'+i);if(b.classList.contains('added'))return;b.classList.add('added');b.textContent='✓ বন্ধু';friendsAdded++;document.getElementById('frCount').textContent=friendsAdded}
-const extraCss=document.createElement("style");
-extraCss.textContent=`
-body.light,body.light .app,body.light .top,body.light .nav{background:#fff!important;color:#111!important;border-color:#e5e7eb!important}
-body.light .m-card,body.light .card,body.light #homeFeedBox,body.light .card-item,body.light .v-box,body.light .tk-row{background:#fff!important;color:#111!important;border-color:#e5e7eb!important}
-body.light .inp,body.light .sel,body.light #chatLog,body.light #pubComInp{background:#f3f4f6!important;color:#111!important;border-color:#d1d5db!important}
-body.light .nb,body.light .uname,body.light .bio,body.light .st span,body.light .tk-sub{color:#6b7280!important}
-body.light .nb.active,body.light .brand,body.light .icon-btn{color:#000!important}
-.act-col{display:flex;justify-content:space-around;padding:8px 0;border-block:1px solid #262638;margin-bottom:8px}
-.act-b{background:none;border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px}
-body.light .act-b{color:#111}
-.pin-tag{position:absolute;top:5px;left:5px;background:#ff0050;color:#fff;font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px}
-.del-vid{position:absolute;top:5px;right:5px;background:#000b;color:#ff4d6d;border:none;border-radius:4px;font-size:10px;padding:2px 5px;cursor:pointer}
-.story-ring{box-shadow:0 0 0 3px #00f2fe,0 0 14px #ff0050!important}
-.story-add{position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;background:#00f2fe;color:#000;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;border:2px solid #0a0a0e}
-.tk-stories{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 12px;border-bottom:1px solid #1f1f2c;margin-bottom:8px}
-.tk-st{display:flex;flex-direction:column;align-items:center;min-width:62px;font-size:11px;cursor:pointer}
-.tk-st-c{width:56px;height:56px;border-radius:50%;padding:2px;background:linear-gradient(135deg,#00f2fe,#ff0050);margin-bottom:4px;position:relative}
-.tk-st-in{width:100%;height:100%;border-radius:50%;background:#181824;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
-.tk-row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid #1a1a24;cursor:pointer;user-select:none}
-.tk-ico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.tk-sub{font-size:12px;color:#9ca3af;margin-top:2px}
-.crop-circle{width:220px;height:220px;border-radius:50%;border:3px solid #00f2fe;margin:10px auto;overflow:hidden;position:relative;background:#000;touch-action:none;box-shadow:0 0 20px rgba(0,242,254,0.35)}
-.crop-circle img{width:100%;height:100%;object-fit:cover;transform-origin:center;user-select:none;pointer-events:none}
-`;
-document.head.appendChild(extraCss);
-      let likesCnt=42,repostsCnt=5,isLiked=false,isReposted=false,hasStory=false,storyImg="",zoomVal=1,posX=0,posY=0,dragStart=null;
-let curChatUser="Popular Creator",blockedUsers=[],followState={},pressTimer=null;
-let inboxChats=[
-  {name:"SUMU",last:"ওকে আপু • 1d",pinned:false,ico:"👩"},
-  {name:"SOURAV",last:"হুম • 1d",pinned:false,ico:"🧑"},
-  {name:"Ahmed Shuvo",last:"Seen",pinned:false,ico:"🏍️"},
-  {name:"Popular Creator",last:"Sent 6d ago",pinned:false,ico:"⭐"}
-];
-let reqChats=[{name:"New Fan",last:"হাই, ফলো ব্যাক দিবেন?",ico:"👤"}];
+function runSearch(){let q=document.getElementById('srchInp').value.toLowerCase(),c=document.getElementById('fCountry').value,t=document.getElementById('fType').value,res=sampleData.filter(d=>(c==='All'||d.country===c)&&(t==='all'||(t==='small'&&d.followers<=10)||(t==='24h')||(t==='job'&&d.type==='job'))&&(d.name.toLowerCase().includes(q)||d.title.toLowerCase().includes(q)||d.country.toLowerCase().includes(q)));document.getElementById('srchRes').innerHTML=res.map(d=>`<div class="card-item" onclick="closeSearch();openUserProfile('${d.name}','${d.user}','${d.country}','${d.badge}')" style="cursor:pointer"><div><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#ccc;margin-top:3px">${d.title} • ${d.country}</div></div></div>`).join('')||'No results found'}
+function renderFriends(){document.getElementById('friendList').innerHTML=sampleData.map(d=>{let st=followState[d.name]||"none";return `<div class="card-item"><div onclick="openUserProfile('${d.name}','${d.user}','${d.country}','${d.badge}')" style="cursor:pointer;flex:1"><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#9ca3af">${d.user} • ${d.country}</div></div><div style="display:flex;gap:4px"><button class="f-btn ${st!=='none'?'added':''}" onclick="togFollow('${d.name}')">${st==='mutual'?'✓ Friends':'Follow'}</button><button class="f-btn" style="background:#262638;color:#fff" onclick="openDirectChat('${d.name}')">Message</button></div></div>`}).join('')}
+ function togFollow(name){let cur=followState[name]||"none";followState[name]=(cur==="none")?"mutual":"none";friendsAdded+=(followState[name]==="mutual")?1:-1;document.getElementById('frCount').textContent=Math.max(0,friendsAdded);if(followState[name]==="mutual")pushActivity("👤 "+name+" started following you • Just now");renderFriends()}
+function openUserProfile(name,handle,country,badge){const m=document.createElement("div");m.className="modal active";m.id="userProfModal";let st=followState[name]||"none";m.innerHTML=`<div class="m-card" style="text-align:center"><div style="display:flex;justify-content:space-between"><span onclick="this.closest('.modal').remove()" style="cursor:pointer;font-size:18px">←</span><span>↗️</span></div><div class="pic-ring" style="margin:8px auto"><div class="pic-box">👤</div></div><h3>${name} ${badgeHtml(badge)}</h3><div class="uname">${handle} • ${country}</div><div class="stats"><div class="st"><b>0</b><span>Following</span></div><div class="st"><b>0</b><span>Followers</span></div><div class="st"><b>0</b><span>Like</span></div></div><div style="display:flex;gap:8px;margin-top:10px"><button class="f-btn" style="flex:1;padding:10px;background:${st==='none'?'#ff0050':'#262638'};color:#fff" onclick="togFollow('${name}');this.textContent=(followState['${name}']==='mutual'?'✓ Friends':'Follow');this.style.background=(followState['${name}']==='mutual'?'#262638':'#ff0050')">${st==='mutual'?'✓ Friends':'Follow'}</button><button class="f-btn" style="flex:1;padding:10px;background:#262638;color:#fff" onclick="document.getElementById('userProfModal').remove();openDirectChat('${name}')">Message</button></div><button class="btn-c" onclick="this.closest('.modal').remove()">Close</button></div>`;document.body.appendChild(m)}
 
-(function buildUpgradeUI(){
-  const menuCard=document.querySelector("#menuModal .m-card");
-  if(menuCard){
-    const themeRow=document.createElement("div");
-    themeRow.className="s-item";
-    themeRow.innerHTML=`<span>🌓 App Theme (কালো/সাদা)</span><button class="sw" id="swTheme" onclick="toggleTheme()">Dark</button>`;
-    menuCard.insertBefore(themeRow,menuCard.firstChild.nextSibling);
-    const blkRow=document.createElement("div");
-    blkRow.className="s-item";blkRow.style.cursor="pointer";
-    blkRow.innerHTML=`<span>🚫 Blocked Users (<b id="blkCnt">0</b>)</span><span>›</span>`;
-    blkRow.onclick=openBlockedList;
-    menuCard.insertBefore(blkRow,menuCard.lastElementChild);
-  }
-
-  const feedScreen=document.getElementById("feedScreen");
-  if(feedScreen){
-    const act=document.createElement("div");
-    act.className="act-col";
-    act.innerHTML=`
-      <button class="act-b" onclick="togLike()"><span id="lkIco">🤍</span> <span id="lkTxt">${likesCnt}</span></button>
-      <button class="act-b" onclick="document.getElementById('pubComInp').focus()">💬 Comment</button>
-      <button class="act-b" onclick="togRepost()"><span id="rpIco">🔁</span> <span id="rpTxt">${repostsCnt}</span></button>
-      <button class="act-b" onclick="navigator.clipboard?.writeText(location.href);alert('ভিডিও লিংক কপি হয়েছে!')">↗️ Share</button>
-    `;
-    feedScreen.insertAdjacentElement("afterend",act);
-  }
-
-  const picRing=document.querySelector(".pic-ring");
-  if(picRing){
-    picRing.style.position="relative";
-    const addSt=document.createElement("label");
-    addSt.className="story-add";
-    addSt.innerHTML=`+<input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)">`;
-    addSt.onclick=e=>e.stopPropagation();
-    picRing.appendChild(addSt);
-    picRing.onclick=function(){if(hasStory)viewStory();else openEdit()};
-  }
-
-  const editCard=document.querySelector("#modal .m-card");
-  if(editCard){
-    const cropBox=document.createElement("div");
-    cropBox.innerHTML=`
-      <div style="font-size:11px;color:#00f2fe;text-align:center">গোল বৃত্তের ভেতর আঙুল দিয়ে টেনে ও জুম করে ছবি বসান:</div>
-      <div class="crop-circle" id="cropCircle"><img id="cropPreviewImg" src="" style="display:none"></div>
-      <input type="range" id="zoomSlider" min="1" max="3" step="0.05" value="1" style="width:100%;margin-bottom:8px" oninput="setCropZoom(this.value)">
-    `;
-    editCard.insertBefore(cropBox,editCard.querySelector("#inName"));
-    setupTouchCrop();
-  }
-})();
-      (function buildTikTokInbox(){
-  const pInbox=document.getElementById("pInbox");
-  if(!pInbox)return;
-  pInbox.innerHTML=`
-    <div style="padding:12px">
-      <div id="tkInboxMain">
-        <div class="tk-stories">
-          <label class="tk-st"><div class="tk-st-c"><div class="tk-st-in">➕</div></div><span>Create</span><input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)"></label>
-          <div class="tk-st" onclick="alert('Crazy Rider-এর স্টোরি চলছে!')"><div class="tk-st-c"><div class="tk-st-in">😎</div></div><span>Crazy Rider</span></div>
-          <div class="tk-st" onclick="alert('মরিয়ম-এর স্টোরি চলছে!')"><div class="tk-st-c"><div class="tk-st-in">🧕</div></div><span>মরিয়ম</span></div>
-          <div class="tk-st" onclick="alert('Popular Star-এর স্টোরি চলছে!')"><div class="tk-st-c"><div class="tk-st-in">⭐</div></div><span>Popular</span></div>
-        </div>
-        <div class="tk-row" onclick="alert('নতুন ফলোয়ার ও লাইক নোটিফিকেশন')">
-          <div class="tk-ico" style="background:#ff0050">⚡</div>
-          <div style="flex:1"><b>Activity & new followers</b><div class="tk-sub">নতুন ফলো ও লাইক আপডেট</div></div>
-          <span style="background:#ff0050;color:#fff;font-size:11px;padding:2px 7px;border-radius:12px">1</span>
-        </div>
-        <div class="tk-row" onclick="toggleReqBox()">
-          <div class="tk-ico" style="background:#3b5998">💬</div>
-          <div style="flex:1"><b>Message requests</b><div class="tk-sub" id="reqSubTxt">You have 1 request (ফলো ছাড়া মেসেজ)</div></div>
-          <span>›</span>
-        </div>
-        <div id="reqListWrap" style="display:none;background:#11111a;padding:6px;border-radius:10px;margin:6px 0"></div>
-        <div style="font-size:11px;color:#00f2fe;padding:8px 4px">💡 যেকোনো আইডিতে ২ সেকেন্ড চেপে ধরলে Pin, Block, Unblock ও Delete অপশন আসবে</div>
-        <div id="tkChatList"></div>
-      </div>
-
-      <div id="tkChatRoom" style="display:none;flex-direction:column;gap:8px">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#14141e;border-radius:12px">
-          <div style="display:flex;align-items:center;gap:8px">
-            <button class="f-btn" style="background:#262638;color:#fff" onclick="backToInbox()">←</button>
-            <div><b id="chatHeaderTitle">Chat</b><div style="font-size:11px;color:#9ca3af" id="inboxStatus">কল: ON | মেসেজ: Everyone</div></div>
-          </div>
-          <div style="display:flex;gap:5px">
-            <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="createGroup()">👥 +গ্রুপ</button>
-            <button class="f-btn" onclick="tryAudioCall()">📞</button>
-          </div>
-        </div>
-        <div id="chatLog" style="min-height:210px;background:#0d0d14;border:1px solid #1d1d2a;border-radius:12px;padding:12px;font-size:13px;color:#ccc"></div>
-        <div style="display:flex;gap:6px;align-items:center;background:#14141e;padding:9px;border-radius:12px">
-          <input type="text" id="chatInp" placeholder="মেসেজ লিখুন..." style="flex:1;background:none;border:none;color:#fff;outline:none">
-          <label class="f-btn" style="background:#262638;color:#fff">🖼️<input type="file" accept="image/*" style="display:none" onchange="sendInboxPhoto(event)"></label>
-          <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="sendVoice()">🎤</button>
-          <button class="f-btn" style="background:#ff0050;color:#fff" onclick="sendTxt()">➤</button>
-        </div>
-      </div>
-    </div>
-  `;
-  renderTkInbox();
-})();
-
-function renderTkInbox(){
-  const sorted=[...inboxChats].sort((a,b)=>b.pinned-a.pinned);
-  document.getElementById("tkChatList").innerHTML=sorted.map((c,idx)=>`
-    <div class="tk-row" ontouchstart="startPress('${c.name}')" ontouchend="endPress()" onmousedown="startPress('${c.name}')" onmouseup="endPress()" onclick="openDirectChat('${c.name}')">
-      <div class="tk-ico" style="background:#1c1c2a">${c.ico}</div>
-      <div style="flex:1">
-        <b>${c.name}</b> ${c.pinned?'<span style="font-size:10px;color:#00f2fe">📌 Pinned</span>':''} ${blockedUsers.includes(c.name)?'<span style="font-size:10px;color:#ff4d6d">🚫 Blocked</span>':''}
-        <div class="tk-sub">${c.last}</div>
-      </div>
-      <span style="font-size:16px;color:#888">📷</span>
-    </div>
-  `).join("");
-  document.getElementById("reqListWrap").innerHTML=reqChats.map((r,i)=>`
-    <div class="tk-row" onclick="openDirectChat('${r.name}')">
-      <div class="tk-ico" style="background:#222">${r.ico}</div>
-      <div style="flex:1"><b>${r.name}</b><div class="tk-sub">${r.last}</div></div>
-      <button class="f-btn" style="background:#ff0050;color:#fff" onclick="event.stopPropagation();reqChats.splice(${i},1);renderTkInbox()">✕</button>
-    </div>
-  `).join("")||'<div style="font-size:12px;color:#777;text-align:center;padding:6px">কোনো রিকোয়েস্ট নেই</div>';
-      }
-      function startPress(name){pressTimer=setTimeout(()=>showLongPressMenu(name),700)}
-function endPress(){clearTimeout(pressTimer)}
-function showLongPressMenu(name){
-  let act=prompt(`"${name}" অপশন বাছাই করুন:\n1 = 📌 Pin / Unpin\n2 = 🚫 Block\n3 = 🔓 Unblock\n4 = 🗑️ Delete Chat`);
-  if(act==="1"){let c=inboxChats.find(x=>x.name===name);if(c)c.pinned=!c.pinned;renderTkInbox()}
-  else if(act==="2"){if(!blockedUsers.includes(name))blockedUsers.push(name);updBlk();renderTkInbox();alert("🚫 "+name+" ব্লক হয়েছে!")}
-  else if(act==="3"){blockedUsers=blockedUsers.filter(x=>x!==name);updBlk();renderTkInbox();alert("🔓 "+name+" আনব্লক হয়েছে!")}
-  else if(act==="4"){inboxChats=inboxChats.filter(x=>x.name!==name);renderTkInbox();alert("🗑️ চ্যাট ডিলিট হয়েছে!")}
-}
-function updBlk(){const b=document.getElementById("blkCnt");if(b)b.textContent=blockedUsers.length}
-function openBlockedList(){
-  if(!blockedUsers.length)return alert("ব্লক লিস্টে কেউ নেই।");
-  let u=prompt("ব্লক লিস্ট:\n"+blockedUsers.join("\n")+"\n\nআনব্লক করতে নাম লিখুন:");
-  if(u&&blockedUsers.includes(u.trim())){blockedUsers=blockedUsers.filter(x=>x!==u.trim());updBlk();renderTkInbox();alert("🔓 আনব্লক সম্পন্ন!")}
-}
+function pushActivity(msg){activityList.unshift(msg);const sub=document.getElementById("actSubTxt"),bdg=document.getElementById("actBadge");if(sub)sub.textContent=msg;if(bdg){bdg.textContent=activityList.length;bdg.style.display="inline-block"}}
+function openActivityLog(){if(!activityList.length)return alert("No new notifications yet.");alert("ZORA Alerts:\n\n"+activityList.join("\n"));document.getElementById("actBadge").style.display="none"}
 function toggleReqBox(){let w=document.getElementById("reqListWrap");w.style.display=w.style.display==="none"?"block":"none"}
 function backToInbox(){document.getElementById("tkChatRoom").style.display="none";document.getElementById("tkInboxMain").style.display="block"}
-
-function openUserProfile(name,handle,country,badge){
-  const m=document.createElement("div");
-  m.className="modal active";m.id="userProfModal";
-  let st=followState[name]||"none";
-  let fLabel=st==="mutual"?"✓ Friends":st==="following"?"Following":"Follow";
-  m.innerHTML=`<div class="m-card" style="text-align:center">
-    <div style="display:flex;justify-content:space-between"><span onclick="this.closest('.modal').remove()" style="cursor:pointer;font-size:18px">←</span><span>↗️</span></div>
-    <div class="pic-ring" style="margin:8px auto"><div class="pic-box">👤</div></div>
-    <h3>${name} ${badgeHtml(badge)}</h3>
-    <div class="uname">${handle} • ${country}</div>
-    <div class="stats"><div class="st"><b>12</b><span>Following</span></div><div class="st"><b>1,236</b><span>Followers</span></div><div class="st"><b>450</b><span>Like</span></div></div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button class="f-btn" style="flex:1;padding:10px;background:${st==='none'?'#ff0050':'#262638'};color:#fff" id="upFolBtn" onclick="togFollow('${name}');this.textContent=(followState['${name}']==='mutual'?'✓ Friends':'Follow');this.style.background=(followState['${name}']==='mutual'?'#262638':'#ff0050')">${fLabel}</button>
-      <button class="f-btn" style="flex:1;padding:10px;background:#262638;color:#fff" onclick="document.getElementById('userProfModal').remove();openDirectChat('${name}')">Message</button>
-    </div>
-    <button class="btn-c" onclick="this.closest('.modal').remove()">বন্ধ করুন</button>
-  </div>`;
-  document.body.appendChild(m);
-}
-
-renderFriends=function(){
-  document.getElementById('friendList').innerHTML=sampleData.map(d=>{
-    let st=followState[d.name]||"none";
-    return `<div class="card-item"><div onclick="openUserProfile('${d.name}','${d.user}','${d.country}','${d.badge}')" style="cursor:pointer;flex:1"><b>${d.name}</b> ${badgeHtml(d.badge)}<div style="font-size:11px;color:#9ca3af">${d.user} • ${d.country}</div></div><div style="display:flex;gap:4px"><button class="f-btn ${st!=='none'?'added':''}" onclick="togFollow('${d.name}')">${st==='mutual'?'✓ Friends':'Follow'}</button><button class="f-btn" style="background:#262638;color:#fff" onclick="openDirectChat('${d.name}')">Message</button></div></div>`;
-  }).join('');
-};
-function togFollow(name){
-  let cur=followState[name]||"none";
-  followState[name]=(cur==="none")?"mutual":"none";
-  friendsAdded+=(followState[name]==="mutual")?1:-1;
-  document.getElementById('frCount').textContent=Math.max(0,friendsAdded);
-  renderFriends();
-}
-function openDirectChat(name){
-  if(blockedUsers.includes(name))return alert("🚫 এই আইডি ব্লক করা আছে! ২ সেকেন্ড চেপে ধরে আনব্লক করুন।");
-  curChatUser=name;go("Inbox");
-  document.getElementById("tkInboxMain").style.display="none";
-  document.getElementById("tkChatRoom").style.display="flex";
-  document.getElementById("chatHeaderTitle").textContent=name;
-  document.getElementById("chatLog").innerHTML=`<div style="color:#00f2fe">${name}-এর সাথে চ্যাট শুরু হয়েছে।</div>`;
-}
-sendTxt=function(){
-  if(blockedUsers.includes(curChatUser))return alert("🚫 ব্লক করা আইডিতে মেসেজ যাবে না!");
-  if(document.getElementById('swMsg').textContent==='Off')return alert('মেসেজ বন্ধ আছে!');
-  let v=document.getElementById('chatInp').value.trim();if(!v)return;
-  let mid="m_"+Date.now();
-  document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div id="${mid}" style="margin-top:6px;display:flex;justify-content:space-between;color:#fff"><span>💬 আপনি: ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${mid}').remove()">🗑️</span></div>`);
-  document.getElementById('chatInp').value='';
-  inboxChats=inboxChats.filter(x=>x.name!==curChatUser);
-  inboxChats.unshift({name:curChatUser,last:v+" • Just now",pinned:false,ico:"💬"});
-  renderTkInbox();
-};
-
-function setupTouchCrop(){
-  const c=document.getElementById("cropCircle");
-  if(!c)return;
-  c.addEventListener("pointerdown",e=>{dragStart={x:e.clientX-posX,y:e.clientY-posY}});
-  window.addEventListener("pointermove",e=>{if(!dragStart)return;posX=e.clientX-dragStart.x;posY=e.clientY-dragStart.y;applyCropTransform()});
-  window.addEventListener("pointerup",()=>{dragStart=null});
-}
-function setCropZoom(v){zoomVal=v;applyCropTransform()}
-function applyCropTransform(){
-  const im=document.getElementById("cropPreviewImg");
-  if(im)im.style.transform=`translate(${posX}px,${posY}px) scale(${zoomVal})`;
-}
-setPic=function(e){
-  let f=e.target.files[0];if(!f)return;
-  let r=new FileReader();
-  r.onload=ev=>{tempPic=ev.target.result;zoomVal=1;posX=0;posY=0;const im=document.getElementById("cropPreviewImg");if(im){im.src=tempPic;im.style.display="block";applyCropTransform()}};
-  r.readAsDataURL(f);
-};
-saveEdit=function(){
-  let n=document.getElementById('inName').value.trim(),u=document.getElementById('inUser').value.trim().replace(/\s+/g,'_').toLowerCase(),b=document.getElementById('inBio').value.trim();
-  if(n)document.getElementById('uName').textContent=n;
-  if(u)document.getElementById('uHandle').textContent=u.startsWith('@')?u:'@'+u;
-  if(b)document.getElementById('uBio').textContent=b;
-  if(tempPic)document.getElementById('picBox').innerHTML=`<img src="${tempPic}" style="transform:translate(${posX}px,${posY}px) scale(${zoomVal})">`;
-  closeEdit();
-};
-
-function toggleTheme(){const isL=document.body.classList.toggle("light");const sw=document.getElementById("swTheme");sw.textContent=isL?"White":"Dark";sw.classList.toggle("off",isL)}
-function togLike(){isLiked=!isLiked;likesCnt+=isLiked?1:-1;document.getElementById("lkIco").textContent=isLiked?"❤️":"🤍";document.getElementById("lkTxt").textContent=likesCnt}
-function togRepost(){isReposted=!isReposted;repostsCnt+=isReposted?1:-1;document.getElementById("rpIco").textContent=isReposted?"✅":"🔁";document.getElementById("rpTxt").textContent=repostsCnt;if(isReposted)alert("🔁 রিপোস্ট হয়েছে!")}
-function uploadStory(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{storyImg=ev.target.result;hasStory=true;document.querySelector(".pic-ring").classList.add("story-ring");alert("✨ ২৪ ঘণ্টার স্টোরি যুক্ত হয়েছে!")};r.readAsDataURL(f)}
-function viewStory(){if(!hasStory)return;const w=window.open("","_blank","width=360,height=600");if(w)w.document.write(`<body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center"><img src="${storyImg}" style="max-width:100%;max-height:100vh"></body>`);else alert("✨ স্টোরি চলছে!")}
-publishPost=function(){let song=document.getElementById('selectedSong').textContent;postTotal++;document.getElementById('postCount').textContent=postTotal;let id="vid_"+Date.now();let mediaHtml=curMediaUrl?`<img src="${curMediaUrl}" style="filter:${curFilter}">`:`<div style="padding:8px;text-align:center">🎬<br>${song}</div>`;document.getElementById('profGrid').insertAdjacentHTML('afterbegin',`<div class="v-box" id="${id}">${mediaHtml}<button class="del-vid" onclick="delVid('${id}')">🗑️</button><div class="views" onclick="pinVid('${id}')" style="cursor:pointer">📌 Pin • ▷ 1</div></div>`);alert('পোস্ট সফল হয়েছে!');go('Profile')};
-function pinVid(id){let g=document.getElementById("profGrid"),el=document.getElementById(id);if(!el)return;if(el.querySelector(".pin-tag")){el.querySelector(".pin-tag").remove();return alert("পিন সরানো হয়েছে।")}if(g.querySelectorAll(".pin-tag").length>=3)return alert("⚠️ সর্বোচ্চ ৩টি ভিডিও পিন করা যাবে!");el.insertAdjacentHTML("afterbegin",`<div class="pin-tag">📌 PINNED</div>`);g.insertBefore(el,g.firstChild)}
-function delVid(id){if(!confirm("ডিলিট করবেন?"))return;document.getElementById(id)?.remove();if(postTotal>0){postTotal--;document.getElementById('postCount').textContent=postTotal}}
-postPublicComment=function(){let v=document.getElementById('pubComInp').value.trim();if(!v)return;if(badWords.some(w=>v.toLowerCase().includes(w)))return alert('⚠️ গালিগালাজ ব্লক করা হয়েছে!');let cid="c_"+Date.now();document.getElementById('pubComList').insertAdjacentHTML("afterbegin",`<div id="${cid}" style="margin-top:5px;display:flex;justify-content:space-between"><span>💬 ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${cid}').remove()">🗑️</span></div>`);document.getElementById('pubComInp').value=''};
-(function makeAppUIEnglishOnly(){
-  const exactMap={
-    "আইডি খুলুন বা লগইন করুন":"Sign Up or Log In",
-    "📱 মোবাইল নাম্বার":"📱 Phone Number",
-    "📧 জিমেইল":"📧 Gmail",
-    "কোড পাঠান":"Send Code",
-    "কোড বসান":"Enter Verification Code",
-    "কোড নিশ্চিত করুন":"Confirm Code",
-    "পেছনে যান":"Go Back",
-    "প্রোফাইল তথ্য (১২+ বছর)":"Profile Setup (12+ Years)",
-    "জন্ম তারিখ (১২ বছরের উপরে হতে হবে):":"Date of Birth (Must be 12+):",
-    "প্রোফাইল ছবি (চাইলে Skip করতে পারবেন):":"Profile Picture (Optional / Skip):",
-    "আপনার দেশ সিলেক্ট করুন:":"Select Your Country:",
-    "আইডি খুলুন":"Create Account",
-    "সেভ করুন":"Save",
-    "বাতিল":"Cancel",
-    "বন্ধ করুন":"Close",
-    "App Theme (কালো/সাদা)":"App Theme (Dark / Light)",
-    "সাময়িক ডিলিট / লগআউট (পুনরায় লগইন সম্ভব)":"Temporary Deactivate / Log Out",
-    "চিরতরে ডিলিট (৩০ দিনের মধ্যে)":"Delete Account Permanently (30 Days)",
-    "স্মার্ট সার্চ":"Smart Search",
-    "⋮ ফিল্টার":"⋮ Filter",
-    "সব দেশ":"All Countries",
-    "সব পোস্ট":"All Posts",
-    "ছোট আইডি (১০ ফলোয়ারের কম)":"Small Creators (<10 Followers)",
-    "২৪ ঘণ্টা আগের পোস্ট":"Posts from Last 24h",
-    "কাজের পোস্ট (২৪ ঘণ্টার মধ্যে)":"Job Posts (Last 24h)",
-    "ক্রিয়েটর স্টুডিও":"Creator Studio",
-    "🎵 গান নিন":"🎵 Use Sound",
-    "পোস্ট করুন (Fair View বুস্টসহ)":"Post Now (Fair View Boost)",
-    "📷 ক্যামেরা ওপেন":"📷 Open Camera",
-    "🖼️ গ্যালারি":"🖼️ Gallery",
-    "👥 +গ্রুপ":"👥 +Group",
-    "🚫 ব্লক":"🚫 Block",
-    "🔓 আনব্লক":"🔓 Unblock",
-    "✓ বন্ধু":"✓ Friends",
-    "কিছু পাওয়া যায়নি":"No results found",
-    "কোনো রিকোয়েস্ট নেই":"No message requests"
-  };
-
-  const phraseMap=[
-    ["গোল বৃত্তের ভেতর আঙুল দিয়ে","Drag & zoom inside the circle to adjust your photo:"],
-    ["অফলাইন ২০ ভিডিও সেভ","📥 Save 20 Offline Videos ("],
-    ["ফ্রি Star গিফট","⭐ Send Free Star ("],
-    ["গালি ব্লক • ছবি/ভয়েস কমেন্ট","🛡️ Clean Comment Shield • Photo & Voice"],
-    ["প্রতি ৫০০ আইডিতে সেরা ১০ জন","🏆 Top 10 creators per 500 users (2%) earn a 7-day ✨ TOP STAR badge automatically."],
-    ["ক্যামেরা ওপেন করুন বা গ্যালারি","Open Camera or Pick from Gallery"],
-    ["যেকোনো আইডিতে ২ সেকেন্ড চেপে ধরলে","💡 Long press (2s) on any chat to Pin, Block, Unblock or Delete"],
-    ["You have 1 request","You have 1 message request"],
-    ["নতুন ফলো ও লাইক আপডেট","New followers and likes updates"],
-    ["নতুন ফলোয়ার ও লাইক নোটিফিকেশন","New followers and likes notifications"],
-    ["সাথে চ্যাট শুরু হয়েছে","Chat started with "],
-    ["কোড পাঠানো হয়েছে","Verification code sent! (Test code: 123456)"],
-    ["ভয়েস নোট কমেন্ট","🎤 Voice Note Comment (0:04)"],
-    ["ভয়েস মেসেজ","🎤 Voice Message (0:05)"]
-  ];
-
-  function toEnglishSystemText(str){
-    if(!str) return str;
-    let t=str.trim();
-    if(exactMap[t]) return str.replace(t,exactMap[t]);
-    for(let [bn,en] of phraseMap){
-      if(t.includes(bn)) return en;
-    }
-    return str;
-  }
-
-  const oldAlert=window.alert;
-  window.alert=function(msg){
-    let s=String(msg);
-    oldAlert(/[\u0980-\u09FF]/.test(s) ? "Action completed successfully!" : s);
-  };
-  const oldConfirm=window.confirm;
-  window.confirm=function(msg){
-    let s=String(msg);
-    return oldConfirm(/[\u0980-\u09FF]/.test(s) ? "Are you sure you want to continue?" : s);
-  };
-  const oldPrompt=window.prompt;
-  window.prompt=function(msg){
-    let s=String(msg);
-    return oldPrompt(/[\u0980-\u09FF]/.test(s) ? "Enter details below:" : s);
-  };
-
-  function scanUI(root){
-    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false);
-    let n;
-    while(n=w.nextNode()){
-      let parent=n.parentElement;
-      if(parent && (parent.closest("#chatLog") || parent.closest("#pubComList") || parent.id==="uName" || parent.id==="uBio" || parent.closest("#tkChatList") || parent.closest("#welcomeModal"))) continue;
-      let orig=n.nodeValue;
-      let conv=toEnglishSystemText(orig);
-      if(orig!==conv) n.nodeValue=conv;
-    }
-    root.querySelectorAll("[placeholder]").forEach(el=>{
-      let p=el.getAttribute("placeholder");
-      if(/[\u0980-\u09FF]/.test(p)){
-        if(p.includes("নাম্বার")) el.setAttribute("placeholder","Enter phone number (+880...)");
-        else if(p.includes("জিমেইল")) el.setAttribute("placeholder","Enter your Gmail address...");
-        else if(p.includes("কোড")) el.setAttribute("placeholder","Enter 6-digit code");
-        else if(p.includes("ইউজারনেম")) el.setAttribute("placeholder","Username (e.g. zora_official)");
-        else if(p.includes("কমেন্ট")) el.setAttribute("placeholder","Write a comment...");
-        else if(p.includes("মেসেজ")) el.setAttribute("placeholder","Write a message...");
-        else if(p.includes("দেশ")) el.setAttribute("placeholder","Search country, creator or jobs...");
-        else if(p==="নাম"||p.includes("আপনার নাম")) el.setAttribute("placeholder","Full Name");
-        else if(p==="বায়ো") el.setAttribute("placeholder","Bio");
-        else el.setAttribute("placeholder","Type here...");
-      }
-    });
-  }
-
-  scanUI(document.body);
-  new MutationObserver(()=>scanUI(document.body)).observe(document.body,{childList:true,subtree:true});
-})();
-inboxChats = [];
-reqChats = [];
-let activityList = [];
-
-const stRow = document.querySelector(".tk-stories");
-if (stRow) {
-  stRow.innerHTML = `<label class="tk-st"><div class="tk-st-c"><div class="tk-st-in">➕</div></div><span>Create</span><input type="file" accept="image/*" style="display:none" onchange="uploadStory(event)"></label>`;
-}
-
-const actRow = document.querySelector("#tkInboxMain .tk-row");
-if (actRow) {
-  actRow.innerHTML = `
-    <div class="tk-ico" style="background:#ff0050">⚡</div>
-    <div style="flex:1"><b>Activity & new followers</b><div class="tk-sub" id="actSubTxt">No new notifications yet</div></div>
-    <span id="actBadge" style="display:none;background:#ff0050;color:#fff;font-size:11px;padding:2px 7px;border-radius:12px">0</span>
-  `;
-  actRow.onclick = function() {
-    if (activityList.length === 0) return alert("No new likes, comments, or follower notifications yet.");
-    alert("Recent Notifications:\n\n" + activityList.join("\n"));
-    document.getElementById("actBadge").style.display = "none";
-  };
-}
-
-function pushActivity(msg) {
-  activityList.unshift(msg);
-  const sub = document.getElementById("actSubTxt");
-  const bdg = document.getElementById("actBadge");
-  if (sub) sub.textContent = msg;
-  if (bdg) {
-    bdg.textContent = activityList.length;
-    bdg.style.display = "inline-block";
-  }
-}
-
-const prevTogLike = togLike;
-togLike = function() {
-  prevTogLike();
-  if (isLiked) pushActivity("❤️ Someone liked your video • Just now");
-};
-
-const prevTogFollow = togFollow;
-togFollow = function(name) {
-  prevTogFollow(name);
-  if (followState[name] === "mutual") pushActivity("👤 " + name + " started following you • Just now");
-};
-
-const prevRenderTkInbox = renderTkInbox;
-renderTkInbox = function() {
-  prevRenderTkInbox();
-  const reqSub = document.getElementById("reqSubTxt");
-  if (reqSub) reqSub.textContent = reqChats.length > 0 ? `You have ${reqChats.length} message request(s)` : "No new message requests";
-  const chatList = document.getElementById("tkChatList");
-  if (chatList && inboxChats.length === 0) {
-    chatList.innerHTML = `<div style="text-align:center;color:#777;font-size:13px;padding:35px 15px">No messages yet. When someone sends you a message, it will appear here.</div>`;
-  }
-};
-renderTkInbox();
-
-viewStory = function(targetName = "Your Story", goProfileFn = null) {
-  if (!hasStory) return;
-  const ov = document.createElement("div");
-  ov.className = "modal active";
-  ov.style.zIndex = "200";
-  ov.innerHTML = `
-    <div style="width:100%;max-width:410px;height:88vh;background:#000;border-radius:16px;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid #2e2e40">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(to bottom,rgba(0,0,0,0.85),transparent);z-index:2">
-        <span style="font-weight:700;font-size:14px;color:#fff">✨ ${targetName} (24h)</span>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button id="goProfFromStory" class="f-btn" style="background:#00f2fe;color:#000;font-size:11px">View Profile →</button>
-          <span onclick="this.closest('.modal').remove()" style="color:#fff;font-size:20px;cursor:pointer;padding:0 4px">✕</span>
-        </div>
-      </div>
-      <img src="${storyImg}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:auto">
-    </div>
-  `;
-  document.body.appendChild(ov);
-  document.getElementById("goProfFromStory").onclick = function() {
-    ov.remove();
-    if (goProfileFn) goProfileFn();
-    else go("Profile");
-  };
-};
-const zActTitle = document.querySelector("#tkInboxMain .tk-row b");
-if (zActTitle) zActTitle.textContent = "ZORA Alerts & Followers";
-const zReqTitle = document.querySelectorAll("#tkInboxMain .tk-row b")[1];
-if (zReqTitle) zReqTitle.textContent = "ZORA Pending Chats";
-
-const zProCss = document.createElement("style");
-zProCss.textContent = `
-.fs-feed{height:calc(100vh - 116px);overflow-y:scroll;scroll-snap-type:y mandatory;background:#030306;position:relative}
-.fs-slide{height:calc(100vh - 116px);scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#161829,#050508);overflow:hidden}
-.fs-slide img,.fs-slide video{width:100%;height:100%;object-fit:cover}
-.fs-tabs{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-around;background:rgba(10,12,20,0.65);backdrop-filter:blur(8px);padding:6px 4px;border-radius:14px;border:1px solid rgba(0,242,254,0.25);z-index:8}
-.fs-tab{font-size:11px;font-weight:700;color:#9ca3af;cursor:pointer;padding:4px 8px;border-radius:10px}
-.fs-tab.active{color:#000;background:linear-gradient(90deg,#00f2fe,#ff0050);box-shadow:0 0 10px rgba(0,242,254,0.4)}
-.fs-right{position:absolute;right:8px;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:11px;z-index:6}
-.fs-act{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:10px;font-weight:700;cursor:pointer;background:rgba(0,0,0,0.45);padding:6px;border-radius:14px;min-width:44px;border:1px solid rgba(255,255,255,0.12)}
-.fs-act span{font-size:20px;margin-bottom:1px}
-.fs-av{width:42px;height:42px;border-radius:50%;border:2px solid #00f2fe;background:#181826;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative}
-.fs-av-plus{position:absolute;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#ff0050;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:900}
-.fs-bottom{position:absolute;left:12px;right:64px;bottom:18px;color:#fff;z-index:6;text-shadow:0 1px 4px #000}
-.ed-wrap{position:relative;width:100%;height:calc(100vh - 122px);background:#000;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
-.ed-right{position:absolute;right:8px;top:46px;bottom:68px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;z-index:6}
-.ed-tool{background:rgba(10,12,20,0.75);backdrop-filter:blur(6px);border:1px solid rgba(0,242,254,0.3);color:#fff;border-radius:10px;padding:5px 7px;font-size:10px;text-align:center;cursor:pointer;min-width:54px}
-.ed-overlay{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.65);color:#fff;padding:6px 14px;border-radius:10px;font-weight:800;font-size:16px;z-index:5;border:1px solid #00f2fe}
-.ed-bot{display:flex;gap:8px;padding:10px;background:linear-gradient(to top,#000,transparent);z-index:6}
-`;
-document.head.appendChild(zProCss);
-
-      let feedVideos = [
-  {id:"v1", name:"Popular Creator", user:"@popular_star", country:"Global", badge:"red", song:"🎵 ZORA Digital Pulse", caption:"Welcome to ZORA Full-Screen Digital Feed ✨ #ZORA", likes:142, stars:18, reposts:9, media:"", filter:"none", isFresh:true},
-  {id:"v2", name:"Rafiul Islam", user:"@rafi_bd", country:"Bangladesh", badge:"star", song:"🎵 Romantic Night", caption:"Sunset vibes from Dhaka 🌆 #Bangladesh #ZORA", likes:89, stars:12, reposts:4, media:"", filter:"none", isFresh:true}
-];
-
-(function upgradeDigitalHome(){
-  const pHome = document.getElementById("pHome");
-  if(!pHome) return;
-  pHome.innerHTML = `
-    <div style="position:relative">
-      <div class="fs-tabs">
-        <div class="fs-tab active" onclick="filterFeed('foryou',this)">For You</div>
-        <div class="fs-tab" onclick="filterFeed('following',this)">Following</div>
-        <div class="fs-tab" onclick="filterFeed('1h',this)">⚡ Fresh 1H</div>
-        <select class="fs-tab" id="fsCountrySel" style="background:#121524;color:#00f2fe;border:1px solid #00f2fe44;outline:none" onchange="filterFeed('country',this)">
-          <option value="All">🌍 Country</option>
-        </select>
-      </div>
-      <div class="fs-feed" id="fsFeedContainer"></div>
-    </div>
-    <div class="modal" id="fsComModal">
-      <div class="m-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h3>Comments (Clean Shield)</h3>
-          <span onclick="document.getElementById('fsComModal').classList.remove('active')" style="cursor:pointer;font-size:18px">✕</span>
-        </div>
-        <div id="pubComList" style="max-height:200px;overflow-y:auto;margin-bottom:10px;font-size:12px;color:#ddd"></div>
-        <div style="display:flex;gap:6px;align-items:center">
-          <input type="text" id="pubComInp" placeholder="Write a comment..." style="flex:1;padding:9px;background:#08080c;border:1px solid #2e2e40;border-radius:8px;color:#fff;font-size:12px">
-          <label class="f-btn" style="background:#262638;color:#fff">📷<input type="file" accept="image/*" style="display:none" onchange="postPhotoComment(event)"></label>
-          <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="postVoiceComment()">🎤</button>
-          <button class="f-btn" onclick="postPublicComment()">➤</button>
-        </div>
-      </div>
-    </div>
-  `;
-  const sel = document.getElementById("fsCountrySel");
-  allCountries.forEach(c => { let o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
-  renderFullScreenFeed(feedVideos);
-})();
-
-function renderFullScreenFeed(list){
-  const box = document.getElementById("fsFeedContainer");
-  if(!box) return;
-  box.innerHTML = list.map((v,i) => `
-    <div class="fs-slide">
-      ${v.media ? `<img src="${v.media}" style="filter:${v.filter}">` : `<div style="text-align:center;padding:20px"><div style="font-size:52px;margin-bottom:10px">🎬</div><div style="font-size:13px;color:#00f2fe;letter-spacing:1px">ZORA DIGITAL STREAM</div></div>`}
-      <div class="fs-right">
-        <div class="fs-av" onclick="openUserProfile('${v.name}','${v.user}','${v.country}','${v.badge}')">👤<div class="fs-av-plus" onclick="event.stopPropagation();togFollow('${v.name}');this.textContent='✓'">+</div></div>
-        <div class="fs-act" onclick="this.querySelector('span').textContent='❤️';let b=this.querySelector('b');b.textContent=Number(b.textContent)+1"><span>🤍</span><b>${v.likes}</b></div>
-        <div class="fs-act" onclick="document.getElementById('fsComModal').classList.add('active')"><span>💬</span><b>Chat</b></div>
-        <div class="fs-act" onclick="let b=this.querySelector('b');b.textContent=Number(b.textContent)+1;alert('⭐ Free Star gifted!')"><span>⭐</span><b>${v.stars}</b></div>
-        <div class="fs-act" onclick="let b=this.querySelector('b');b.textContent=Number(b.textContent)+1;alert('🔁 Reposted!')"><span>🔁</span><b>${v.reposts}</b></div>
-        <div class="fs-act" onclick="navigator.clipboard?.writeText(location.href);alert('Link copied!')"><span>↗️</span><b>Share</b></div>
-        <div class="fs-act" onclick="useSound('${v.song}')"><span>🎵</span><b>Sound</b></div>
-      </div>
-      <div class="fs-bottom">
-        <div style="font-weight:800;font-size:15px;margin-bottom:4px" onclick="openUserProfile('${v.name}','${v.user}','${v.country}','${v.badge}')">${v.name} ${badgeHtml(v.badge)} <span style="font-size:11px;color:#00f2fe">• ${v.country}</span></div>
-        <div style="font-size:13px;margin-bottom:6px">${v.caption}</div>
-        <div style="font-size:12px;color:#00f2fe">${v.song}</div>
-      </div>
-    </div>
-  `).join("") || `<div style="padding:120px 20px;text-align:center;color:#888">No videos in this tab yet.</div>`;
-}
-
-function filterFeed(type, el){
-  document.querySelectorAll(".fs-tab").forEach(t => t.classList.remove("active"));
-  if(el && el.tagName !== "SELECT") el.classList.add("active");
-  if(type === "foryou") renderFullScreenFeed(feedVideos);
-  else if(type === "following") renderFullScreenFeed(feedVideos.filter(v => followState[v.name] === "mutual"));
-  else if(type === "1h") renderFullScreenFeed(feedVideos.filter(v => v.isFresh));
-  else if(type === "country"){
-    let c = document.getElementById("fsCountrySel").value;
-    renderFullScreenFeed(c === "All" ? feedVideos : feedVideos.filter(v => v.country === c));
-  }
-      }
-      let edText = "", edSticker = "", edSpeed = "1x", edTrim = "Full";
-
-(function upgradeCreatorStudio(){
-  const pPlus = document.getElementById("pPlus");
-  if(!pPlus) return;
-  pPlus.innerHTML = `
-    <div class="ed-wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;z-index:6;background:linear-gradient(to bottom,#000c,transparent)">
-        <span onclick="go('Home')" style="font-size:20px;cursor:pointer">✕</span>
-        <button class="chip active" id="selectedSong" onclick="pickEdSound()">🎵 Add sound</button>
-        <span style="font-size:11px;color:#00f2fe" id="edBadgeInfo">1x • Full</span>
-      </div>
-
-      <video id="camPreview" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
-      <img id="galPreview" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none">
-      <div id="camPlaceholder" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#aaa;gap:10px">
-        <div style="font-size:44px">🎥</div>
-        <div style="display:flex;gap:8px">
-          <button class="f-btn" onclick="startCamera()">📷 Camera</button>
-          <label class="f-btn" style="background:#262638;color:#fff">🖼️ Gallery<input type="file" accept="image/*,video/*" style="display:none" onchange="pickGalleryMedia(event)"></label>
-        </div>
-      </div>
-
-      <div id="edOverlayArea" class="ed-overlay" style="display:none"></div>
-
-      <div class="ed-right">
-        <div class="ed-tool" onclick="edCutTool()">✂️<br>Cut</div>
-        <div class="ed-tool" onclick="edSpeedTool()">⚡<br>Speed</div>
-        <div class="ed-tool" onclick="edTemplatesTool()">🎞️<br>Templates</div>
-        <div class="ed-tool" onclick="edTextTool()">Aa<br>Text</div>
-        <div class="ed-tool" onclick="edStickerTool()">😊<br>Stickers</div>
-        <div class="ed-tool" onclick="togEdFilters()">🎨<br>Filters</div>
-        <div class="ed-tool" onclick="alert('🎤 Voiceover recording started!')">🎤<br>Voice</div>
-        <div class="ed-tool" onclick="edCaptionTool()">📝<br>Captions</div>
-        <div class="ed-tool" onclick="alert('✅ Video saved to device gallery!')">⬇️<br>Save</div>
-      </div>
-
-      <div id="edFilterDrawer" style="display:none;position:absolute;bottom:64px;left:8px;right:68px;background:#0a0c14dd;padding:8px;border-radius:12px;z-index:7">
-        <div class="chip-row" id="filterChips" style="margin:0"></div>
-      </div>
-
-      <div class="ed-bot">
-        <button class="f-btn" style="flex:1;padding:11px;background:#fff;color:#000;border-radius:22px" onclick="postAsStory()">Your Story</button>
-        <button class="f-btn" style="flex:1;padding:11px;background:linear-gradient(90deg,#ff0050,#00f2fe);color:#fff;border-radius:22px" onclick="publishProPost()">Next →</button>
-      </div>
-    </div>
-  `;
-  const fc = document.getElementById("filterChips");
-  if(fc && typeof filtersList !== "undefined"){
-    fc.innerHTML = filtersList.map((f,i) => `<div class="chip ${i===0?'active':''}" onclick="applyCamFilter('${f[1]}',this)">${f[0]}</div>`).join("");
-  }
-})();
-
-function pickEdSound(){
-  let s = prompt("Choose Sound:\n1 = 🎵 ZORA Digital Pulse\n2 = 🎵 Romantic Piano\n3 = 🎵 Sad Lo-Fi\n4 = 🎵 Party Bass");
-  const sounds = {"1":"🎵 ZORA Digital Pulse","2":"🎵 Romantic Piano","3":"🎵 Sad Lo-Fi","4":"🎵 Party Bass"};
-  if(sounds[s]) document.getElementById("selectedSong").textContent = sounds[s];
-}
-function edCutTool(){
-  let t = prompt("CapCut Trim (Cut Video):\nEnter duration (e.g. 0:00 - 0:15):");
-  if(t){ edTrim = t; document.getElementById("edBadgeInfo").textContent = `${edSpeed} • ${edTrim}`; }
-}
-function edSpeedTool(){
-  const sp = ["1x","1.5x","2x","0.5x (Slow-Mo)"];
-  edSpeed = sp[(sp.indexOf(edSpeed)+1)%sp.length];
-  document.getElementById("edBadgeInfo").textContent = `${edSpeed} • ${edTrim}`;
-}
-function edTemplatesTool(){
-  const tpls = ["Neon Beat Sync","Romantic Glow","Cinema Vlog","Flash Cut"];
-  let pick = tpls[Math.floor(Math.random()*tpls.length)];
-  showEdOverlay("✨ Template: " + pick);
-}
-function edTextTool(){
-  let txt = prompt("Write text on video:");
-  if(txt){ edText = txt; showEdOverlay(txt); }
-}
-function edStickerTool(){
-  let st = prompt("Pick Sticker:\n1 = ❤️🔥\n2 = ✨👑\n3 = 😍🎉\n4 = 💯🚀");
-  const map = {"1":"❤️🔥","2":"✨👑","3":"😍🎉","4":"💯🚀"};
-  if(map[st]){ edSticker = map[st]; showEdOverlay((edText ? edText + " " : "") + edSticker); }
-}
-function edCaptionTool(){
-  showEdOverlay("📝 Auto-Captions: ON");
-}
-function showEdOverlay(val){
-  const ov = document.getElementById("edOverlayArea");
-  if(ov){ ov.textContent = val; ov.style.display = "block"; }
-}
-function togEdFilters(){
-  const d = document.getElementById("edFilterDrawer");
-  if(d) d.style.display = d.style.display === "none" ? "block" : "none";
-}
-function postAsStory(){
-  if(!curMediaUrl) return alert("Please pick a photo/video from Gallery or Camera first!");
-  storyImg = curMediaUrl; hasStory = true;
-  document.querySelector(".pic-ring")?.classList.add("story-ring");
-  alert("✨ Added to Your Story (24h)!"); go("Profile");
-}
-function publishProPost(){
-  let cap = prompt("Write a caption for your post:") || "New ZORA Digital Video ✨";
-  let song = document.getElementById("selectedSong").textContent;
-  let uName = document.getElementById("uName")?.textContent || "ZORA User";
-  let uHandle = document.getElementById("uHandle")?.textContent || "@zora_user";
-  let uCountry = document.getElementById("uCountryBadge")?.textContent.replace("🌍 ","") || "Global";
-
-  feedVideos.unshift({
-    id: "v_" + Date.now(), name: uName, user: uHandle, country: uCountry,
-    badge: "gold", song: song, caption: cap + (edText ? " ["+edText+"]" : ""),
-    likes: 1, stars: 0, reposts: 0, media: curMediaUrl, filter: curFilter, isFresh: true
-  });
-  renderFullScreenFeed(feedVideos);
-  publishPost();
-}
-feedVideos = [];
-renderFullScreenFeed(feedVideos);
-const fixBox = document.getElementById("fsFeedContainer");
-if (fixBox) {
-  fixBox.innerHTML = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9ca3af;padding:24px;text-align:center"><div style="font-size:48px;margin-bottom:10px">🎬</div><b style="color:#fff;font-size:16px;margin-bottom:6px">No Videos Yet</b><div style="font-size:12px">Tap the + button below to post your first video!</div></div>`;
-}
-const fixPosCss = document.createElement("style");
-fixPosCss.textContent = `.fs-right{bottom:74px!important;gap:8px!important}.fs-bottom{bottom:68px!important}`;
-document.head.appendChild(fixPosCss);
+function renderTkInbox(){const sorted=[...inboxChats].sort((a,b)=>b.pinned-a.pinned);const box=document.getElementById("tkChatList");if(box){box.innerHTML=sorted.length?sorted.map(c=>`<div class="tk-row" ontouchstart="startPress('${c.name}')" ontouchend="endPress()" onmousedown="startPress('${c.name}')" onmouseup="endPress()" onclick="openDirectChat('${c.name}')"><div class="tk-ico" style="background:#1c1c2a">💬</div><div style="flex:1"><b>${c.name}</b> ${c.pinned?'<span style="font-size:10px;color:#00f2fe">📌 Pinned</span>':''} ${blockedUsers.includes(c.name)?'<span style="font-size:10px;color:#ff4d6d">🚫 Blocked</span>':''}<div class="tk-sub">${c.last}</div></div><span>›</span></div>`).join(""):`<div style="text-align:center;color:#777;font-size:13px;padding:35px 15px">No messages yet. When someone sends you a message, it will appear here.</div>`}}
+function startPress(name){pressTimer=setTimeout(()=>showLongPressMenu(name),700)}
+function endPress(){clearTimeout(pressTimer)}
+function showLongPressMenu(name){let act=prompt(`"${name}" Options:\n1 = 📌 Pin / Unpin\n2 = 🚫 Block\n3 = 🔓 Unblock\n4 = 🗑️ Delete Chat`);if(act==="1"){let c=inboxChats.find(x=>x.name===name);if(c)c.pinned=!c.pinned;renderTkInbox()}else if(act==="2"){toggleBlock(name)}else if(act==="3"){if(blockedUsers.includes(name))toggleBlock(name)}else if(act==="4"){inboxChats=inboxChats.filter(x=>x.name!==name);renderTkInbox()}}
+function toggleBlock(name){if(!name)return;if(blockedUsers.includes(name)){blockedUsers=blockedUsers.filter(u=>u!==name);alert("✅ "+name+" unblocked!")}else{blockedUsers.push(name);alert("🚫 "+name+" blocked!")}document.getElementById("blkCnt").textContent=blockedUsers.length;const cb=document.getElementById("chatBlkBtn");if(cb)cb.textContent=blockedUsers.includes(name)?"🔓":"🚫";renderTkInbox()}
+function openBlockedList(){if(!blockedUsers.length)return alert("No blocked users.");let u=prompt("Blocked Users:\n"+blockedUsers.join("\n")+"\n\nEnter name to unblock:");if(u&&blockedUsers.includes(u.trim()))toggleBlock(u.trim())}
+function openDirectChat(name){if(blockedUsers.includes(name))return alert("🚫 User is blocked! Long press or go to Settings to unblock.");curChatUser=name;go("Inbox");document.getElementById("tkInboxMain").style.display="none";document.getElementById("tkChatRoom").style.display="flex";document.getElementById("chatHeaderTitle").textContent=name;document.getElementById("chatLog").innerHTML=`<div style="color:#00f2fe">Chat started with ${name}</div>`}
+function createGroup(){let g=prompt("Enter new group name:");if(!g)return;curChatUser="Group: "+g;document.getElementById("chatHeaderTitle").textContent="👥 "+g;document.getElementById("chatLog").innerHTML=`<div style="color:#00f2fe">✨ Group "${g}" created!</div>`}
+function tryAudioCall(){if(blockedUsers.includes(curChatUser))return alert("🚫 User is blocked!");if(document.getElementById('swCall').textContent==='OFF')return alert('Audio calls are turned OFF in your settings.');alert('📞 Calling '+curChatUser+' (Audio Call)...')}
+function sendTxt(){if(blockedUsers.includes(curChatUser))return alert("🚫 User is blocked!");if(document.getElementById('swMsg').textContent==='Off')return alert('Messages are turned OFF.');let v=document.getElementById('chatInp').value.trim();if(!v)return;let mid="m_"+Date.now();document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div id="${mid}" style="margin-top:6px;display:flex;justify-content:space-between;color:#fff"><span>💬 You: ${v}</span><span style="color:#ff4d6d;cursor:pointer" onclick="document.getElementById('${mid}').remove()">🗑️</span></div>`);document.getElementById('chatInp').value='';inboxChats=inboxChats.filter(x=>x.name!==curChatUser);inboxChats.unshift({name:curChatUser,last:v+" • Just now",pinned:false});renderTkInbox()}
+function sendVoice(){if(blockedUsers.includes(curChatUser))return alert("🚫 User is blocked!");document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div style="margin-top:6px;color:#00f2fe">🎤 Voice Message (0:05)</div>`)}
+function sendInboxPhoto(e){if(blockedUsers.includes(curChatUser))return alert("🚫 User is blocked!");let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{document.getElementById('chatLog').insertAdjacentHTML("beforeend",`<div style="margin-top:6px"><img src="${ev.target.result}" style="max-width:130px;border-radius:8px"></div>`)};r.readAsDataURL(f)}
 </script>
 </body>
 </html>
 
-
-
-
+      
+      
