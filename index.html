@@ -1,266 +1,107 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ZORA</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    }
-
-    body {
-      background-color: #09090b;
-      color: #ffffff;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-
-    .app-box {
-      width: 100%;
-      max-width: 430px;
-      min-height: 100vh;
-      background: #0d0d12;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      border-left: 1px solid #1f1f28;
-      border-right: 1px solid #1f1f28;
-      padding-bottom: 70px;
-    }
-
-    /* উপরের বার ও ঝকঝকে Z লোগো */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 18px;
-      border-bottom: 1px solid #1f1f28;
-      background: #0d0d12;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .logo-area {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .z-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #ff0050, #7928ca, #00f2fe);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 900;
-      color: #ffffff;
-      text-shadow: 0 0 10px #ffffff, 0 0 20px #00f2fe;
-      box-shadow: 0 0 15px rgba(255, 0, 80, 0.7), 0 0 25px rgba(0, 242, 254, 0.5);
-      animation: glowPulse 2s infinite alternate;
-    }
-
-    @keyframes glowPulse {
-      0% {
-        box-shadow: 0 0 12px rgba(255, 0, 80, 0.6), 0 0 20px rgba(0, 242, 254, 0.4);
-      }
-      100% {
-        box-shadow: 0 0 22px rgba(255, 0, 80, 0.95), 0 0 35px rgba(0, 242, 254, 0.8);
-      }
-    }
-
-    .app-name {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      background: linear-gradient(90deg, #00f2fe, #ffffff, #ff0050);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    /* মাঝখানের স্ক্রিনগুলো */
-    .screen-page {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .screen-page.active {
-      display: flex;
-    }
-
-    .page-icon {
-      font-size: 46px;
-      margin-bottom: 12px;
-    }
-
-    .page-title {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .page-desc {
-      font-size: 13px;
-      color: #9ca3af;
-    }
-
-    /* নিচের ৫টি বাটন */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 430px;
-      height: 64px;
-      background: #09090d;
-      border-top: 1px solid #1f1f28;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 50;
-    }
-
-    .nav-btn {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #8e8e9e;
-      font-size: 11px;
-      cursor: pointer;
-      gap: 3px;
-    }
-
-    .nav-btn.active {
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .nav-icon {
-      font-size: 20px;
-    }
-
-    /* মাঝখানের প্লাস (+) বাটন */
-    .plus-wrap {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-    }
-
-    .plus-btn {
-      width: 46px;
-      height: 32px;
-      border-radius: 10px;
-      background: #ffffff;
-      color: #000000;
-      font-size: 24px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: -3px 0 0 #00f2fe, 3px 0 0 #ff0050;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ZORA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#050507;color:#fff;display:flex;justify-content:center}
+.app{width:100%;max-width:430px;min-height:100vh;background:#0a0a0e;padding-bottom:68px;border-inline:1px solid #1a1a24}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #1a1a24;background:#050507}
+.z{width:40px;height:40px;border-radius:12px;background:#050507;border:1.5px solid #1f1f2b;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:900;background-image:linear-gradient(135deg,#00f2fe,#ff0050,#ffe600);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px #00f2fe) drop-shadow(0 0 12px #ff0050);box-shadow:inset 0 0 10px #000,0 0 12px rgba(0,242,254,0.25)}
+.brand{font-size:20px;font-weight:800;letter-spacing:2.5px;color:#fff}
+.page{display:none;flex-direction:column}
+.page.active{display:flex}
+.empty{padding:95px 20px;text-align:center;color:#9ca3af}
+.p-head{display:flex;flex-direction:column;align-items:center;padding:20px 14px 12px}
+.pic-ring{width:92px;height:92px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ff0050,#00f2fe);margin-bottom:10px;cursor:pointer}
+.pic-box{width:100%;height:100%;border-radius:50%;background:#14141d;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:38px}
+.pic-box img{width:100%;height:100%;object-fit:cover}
+.name{font-size:18px;font-weight:700}
+.uname{font-size:13px;color:#9ca3af;margin-top:2px}
+.bio{font-size:13px;color:#d1d5db;margin-top:6px;text-align:center;max-width:280px}
+  .stats{display:flex;width:100%;margin-top:16px;padding:10px 0;border-block:1px solid #1a1a24}
+.st{flex:1;text-align:center;border-right:1px solid #1a1a24}
+.st:last-child{border:none}
+.st b{display:block;font-size:16px}
+.st span{font-size:11px;color:#9ca3af}
+.edit-btn{margin-top:12px;padding:8px 26px;background:#161620;border:1px solid #2e2e3d;border-radius:8px;color:#fff;font-weight:600;cursor:pointer}
+.v-title{text-align:center;padding:10px;border-bottom:2px solid #fff;font-size:13px;font-weight:700;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding-top:2px}
+.v-box{aspect-ratio:3/4;background:#14141d;position:relative;display:flex;align-items:center;justify-content:center;color:#555;font-size:12px}
+.views{position:absolute;bottom:5px;left:5px;background:#000a;padding:2px 5px;border-radius:4px;font-size:11px;color:#fff;font-weight:700}
+.nav{position:fixed;bottom:0;width:100%;max-width:430px;height:62px;background:#050507;border-top:1px solid #1a1a24;display:flex;align-items:center}
+.nb{flex:1;text-align:center;color:#8e8e9e;font-size:11px;cursor:pointer}
+.nb.active{color:#fff;font-weight:700}
+.nb div{font-size:19px}
+.plus{width:44px;height:30px;margin:auto;border-radius:9px;background:#fff;color:#000;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:-3px 0 0 #00f2fe,3px 0 0 #ff0050}
+.modal{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal.active{display:flex}
+.m-card{width:100%;max-width:370px;background:#12121a;border:1px solid #2a2a38;border-radius:16px;padding:18px}
+.inp{width:100%;padding:10px;margin:6px 0 12px;background:#08080c;border:1px solid #2a2a38;border-radius:8px;color:#fff}
+.btn-s{width:100%;padding:11px;border:none;border-radius:8px;background:linear-gradient(90deg,#ff0050,#00f2fe);color:#fff;font-weight:700;cursor:pointer}
+.btn-c{width:100%;padding:9px;margin-top:8px;background:none;border:1px solid #333;border-radius:8px;color:#aaa;cursor:pointer}
+</style>
 </head>
 <body>
-
-<div class="app-box">
-  <!-- উপরের ঝকঝকে Z লোগো -->
-  <div class="top-bar">
-    <div class="logo-area">
-      <div class="z-logo">Z</div>
-      <div class="app-name">ZORA</div>
+<div class="app">
+  <div class="top"><div class="z">Z</div><div class="brand">ZORA</div></div>
+  <div id="pHome" class="page"><div class="empty">🏠<br><br><b>Home স্ক্রিন</b><br>এখানে সবার ভিডিও দেখাবে</div></div>
+  <div id="pFriends" class="page"><div class="empty">👥<br><br><b>Friends স্ক্রিন</b><br>এখানে বন্ধুদের ভিডিও দেখাবে</div></div>
+  <div id="pPlus" class="page"><div class="empty">➕<br><br><b>ভিডিও আপলোড</b><br>পরের ধাপে এখানে ভিডিও ছাড়ার অপশন বসাবো</div></div>
+  <div id="pInbox" class="page"><div class="empty">📥<br><br><b>Inbox স্ক্রিন</b><br>এখানে নোটিফিকেশন আসবে</div></div>
+    <div id="pProfile" class="page active">
+    <div class="p-head">
+      <div class="pic-ring" onclick="openEdit()"><div class="pic-box" id="picBox">👤</div></div>
+      <div class="name" id="uName">ZORA User</div>
+      <div class="uname" id="uHandle">@zora_official</div>
+      <div class="bio" id="uBio">Edit Profile-এ চাপ দিয়ে ছবি, নাম ও বায়ো দিন</div>
+      <div class="stats">
+        <div class="st"><b>0</b><span>পোস্ট</span></div>
+        <div class="st"><b>0</b><span>ফলোয়িং</span></div>
+        <div class="st"><b>0</b><span>ফলোয়ার্স</span></div>
+        <div class="st"><b>0</b><span>লাইক</span></div>
+      </div>
+      <button class="edit-btn" onclick="openEdit()">Edit Profile</button>
+    </div>
+    <div class="v-title">ভিডিওসমূহ</div>
+    <div class="grid">
+      <div class="v-box">▶ ভিডিও ১<div class="views">▷ 0 views</div></div>
+      <div class="v-box">▶ ভিডিও ২<div class="views">▷ 0 views</div></div>
+      <div class="v-box">▶ ভিডিও ৩<div class="views">▷ 0 views</div></div>
     </div>
   </div>
-
-  <!-- ১. হোম স্ক্রিন -->
-  <div id="pageHome" class="screen-page active">
-    <div class="page-icon">🏠</div>
-    <div class="page-title">Home স্ক্রিন</div>
-    <div class="page-desc">এখানে সবার ভিডিও দেখাবে।</div>
-  </div>
-
-  <!-- ২. ফ্রেন্ডস স্ক্রিন -->
-  <div id="pageFriends" class="screen-page">
-    <div class="page-icon">👥</div>
-    <div class="page-title">Friends স্ক্রিন</div>
-    <div class="page-desc">এখানে বন্ধুদের ভিডিও দেখাবে।</div>
-  </div>
-
-  <!-- ৩. প্লাস (+) স্ক্রিন -->
-  <div id="pagePlus" class="screen-page">
-    <div class="page-icon">➕</div>
-    <div class="page-title">ভিডিও আপলোড</div>
-    <div class="page-desc">এখান থেকে নতুন ভিডিও ছাড়া যাবে।</div>
-  </div>
-
-  <!-- ৪. ইনবক্স স্ক্রিন -->
-  <div id="pageInbox" class="screen-page">
-    <div class="page-icon">📥</div>
-    <div class="page-title">Inbox স্ক্রিন</div>
-    <div class="page-desc">এখানে মেসেজ ও নোটিফিকেশন আসবে।</div>
-  </div>
-
-  <!-- ৫. প্রোফাইল স্ক্রিন -->
-  <div id="pageProfile" class="screen-page">
-    <div class="page-icon">👤</div>
-    <div class="page-title">Profile স্ক্রিন</div>
-    <div class="page-desc">পরের ধাপে এখানে তোমার প্রোফাইল ও ভিডিওগুলো সাজাবো।</div>
-  </div>
-
-  <!-- নিচের ৫টি বাটন -->
-  <div class="bottom-nav">
-    <div class="nav-btn active" id="btnHome" onclick="openPage('Home')">
-      <span class="nav-icon">🏠</span>
-      <span>Home</span>
-    </div>
-
-    <div class="nav-btn" id="btnFriends" onclick="openPage('Friends')">
-      <span class="nav-icon">👥</span>
-      <span>Friends</span>
-    </div>
-
-    <div class="plus-wrap" onclick="openPage('Plus')">
-      <div class="plus-btn">+</div>
-    </div>
-
-    <div class="nav-btn" id="btnInbox" onclick="openPage('Inbox')">
-      <span class="nav-icon">📥</span>
-      <span>Inbox</span>
-    </div>
-
-    <div class="nav-btn" id="btnProfile" onclick="openPage('Profile')">
-      <span class="nav-icon">👤</span>
-      <span>Profile</span>
-    </div>
+  <div class="nav">
+    <div class="nb" id="bHome" onclick="go('Home')"><div>🏠</div>Home</div>
+    <div class="nb" id="bFriends" onclick="go('Friends')"><div>👥</div>Friends</div>
+    <div class="nb" onclick="go('Plus')"><div class="plus">+</div></div>
+    <div class="nb" id="bInbox" onclick="go('Inbox')"><div>📥</div>Inbox</div>
+    <div class="nb active" id="bProfile" onclick="go('Profile')"><div>👤</div>Profile</div>
   </div>
 </div>
-
+<div class="modal" id="modal">
+  <div class="m-card">
+    <h3 style="text-align:center;margin-bottom:10px">Edit Profile</h3>
+    <label style="font-size:12px;color:#00f2fe">ছবি বাছাই করুন:</label>
+    <input type="file" accept="image/*" class="inp" onchange="setPic(event)">
+    <label style="font-size:12px;color:#aaa">নাম:</label>
+    <input type="text" id="inName" class="inp">
+    <label style="font-size:12px;color:#aaa">ইউজারনেম:</label>
+    <input type="text" id="inUser" class="inp">
+    <label style="font-size:12px;color:#aaa">বায়ো:</label>
+    <input type="text" id="inBio" class="inp">
+    <button class="btn-s" onclick="saveEdit()">সেভ করুন</button>
+    <button class="btn-c" onclick="closeEdit()">বাতিল</button>
+  </div>
+</div>
 <script>
-  function openPage(name) {
-    document.querySelectorAll('.screen-page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-    document.getElementById('page' + name).classList.add('active');
-    const activeBtn = document.getElementById('btn' + name);
-    if (activeBtn) activeBtn.classList.add('active');
-  }
+let tempPic="";
+function go(n){document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.nb').forEach(e=>e.classList.remove('active'));document.getElementById('p'+n).classList.add('active');let b=document.getElementById('b'+n);if(b)b.classList.add('active')}
+function openEdit(){document.getElementById('inName').value=document.getElementById('uName').textContent;document.getElementById('inUser').value=document.getElementById('uHandle').textContent.replace('@','');document.getElementById('inBio').value=document.getElementById('uBio').textContent;document.getElementById('modal').classList.add('active')}
+function closeEdit(){document.getElementById('modal').classList.remove('active')}
+function setPic(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{tempPic=ev.target.result};r.readAsDataURL(f)}
+function saveEdit(){let n=document.getElementById('inName').value.trim(),u=document.getElementById('inUser').value.trim().replace(/\s+/g,'_').toLowerCase(),b=document.getElementById('inBio').value.trim();if(n)document.getElementById('uName').textContent=n;if(u)document.getElementById('uHandle').textContent=u.startsWith('@')?u:'@'+u;if(b)document.getElementById('uBio').textContent=b;if(tempPic)document.getElementById('picBox').innerHTML=`<img src="${tempPic}">`;closeEdit()}
 </script>
-
 </body>
 </html>
