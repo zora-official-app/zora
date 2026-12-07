@@ -765,8 +765,225 @@ viewStory = function(targetName = "Your Story", goProfileFn = null) {
     else go("Profile");
   };
 };
+const zActTitle = document.querySelector("#tkInboxMain .tk-row b");
+if (zActTitle) zActTitle.textContent = "ZORA Alerts & Followers";
+const zReqTitle = document.querySelectorAll("#tkInboxMain .tk-row b")[1];
+if (zReqTitle) zReqTitle.textContent = "ZORA Pending Chats";
+
+const zProCss = document.createElement("style");
+zProCss.textContent = `
+.fs-feed{height:calc(100vh - 116px);overflow-y:scroll;scroll-snap-type:y mandatory;background:#030306;position:relative}
+.fs-slide{height:calc(100vh - 116px);scroll-snap-align:start;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#161829,#050508);overflow:hidden}
+.fs-slide img,.fs-slide video{width:100%;height:100%;object-fit:cover}
+.fs-tabs{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-around;background:rgba(10,12,20,0.65);backdrop-filter:blur(8px);padding:6px 4px;border-radius:14px;border:1px solid rgba(0,242,254,0.25);z-index:8}
+.fs-tab{font-size:11px;font-weight:700;color:#9ca3af;cursor:pointer;padding:4px 8px;border-radius:10px}
+.fs-tab.active{color:#000;background:linear-gradient(90deg,#00f2fe,#ff0050);box-shadow:0 0 10px rgba(0,242,254,0.4)}
+.fs-right{position:absolute;right:8px;bottom:22px;display:flex;flex-direction:column;align-items:center;gap:11px;z-index:6}
+.fs-act{display:flex;flex-direction:column;align-items:center;color:#fff;font-size:10px;font-weight:700;cursor:pointer;background:rgba(0,0,0,0.45);padding:6px;border-radius:14px;min-width:44px;border:1px solid rgba(255,255,255,0.12)}
+.fs-act span{font-size:20px;margin-bottom:1px}
+.fs-av{width:42px;height:42px;border-radius:50%;border:2px solid #00f2fe;background:#181826;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative}
+.fs-av-plus{position:absolute;bottom:-5px;width:17px;height:17px;border-radius:50%;background:#ff0050;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.fs-bottom{position:absolute;left:12px;right:64px;bottom:18px;color:#fff;z-index:6;text-shadow:0 1px 4px #000}
+.ed-wrap{position:relative;width:100%;height:calc(100vh - 122px);background:#000;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.ed-right{position:absolute;right:8px;top:46px;bottom:68px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;z-index:6}
+.ed-tool{background:rgba(10,12,20,0.75);backdrop-filter:blur(6px);border:1px solid rgba(0,242,254,0.3);color:#fff;border-radius:10px;padding:5px 7px;font-size:10px;text-align:center;cursor:pointer;min-width:54px}
+.ed-overlay{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.65);color:#fff;padding:6px 14px;border-radius:10px;font-weight:800;font-size:16px;z-index:5;border:1px solid #00f2fe}
+.ed-bot{display:flex;gap:8px;padding:10px;background:linear-gradient(to top,#000,transparent);z-index:6}
+`;
+document.head.appendChild(zProCss);
+
+      let feedVideos = [
+  {id:"v1", name:"Popular Creator", user:"@popular_star", country:"Global", badge:"red", song:"🎵 ZORA Digital Pulse", caption:"Welcome to ZORA Full-Screen Digital Feed ✨ #ZORA", likes:142, stars:18, reposts:9, media:"", filter:"none", isFresh:true},
+  {id:"v2", name:"Rafiul Islam", user:"@rafi_bd", country:"Bangladesh", badge:"star", song:"🎵 Romantic Night", caption:"Sunset vibes from Dhaka 🌆 #Bangladesh #ZORA", likes:89, stars:12, reposts:4, media:"", filter:"none", isFresh:true}
+];
+
+(function upgradeDigitalHome(){
+  const pHome = document.getElementById("pHome");
+  if(!pHome) return;
+  pHome.innerHTML = `
+    <div style="position:relative">
+      <div class="fs-tabs">
+        <div class="fs-tab active" onclick="filterFeed('foryou',this)">For You</div>
+        <div class="fs-tab" onclick="filterFeed('following',this)">Following</div>
+        <div class="fs-tab" onclick="filterFeed('1h',this)">⚡ Fresh 1H</div>
+        <select class="fs-tab" id="fsCountrySel" style="background:#121524;color:#00f2fe;border:1px solid #00f2fe44;outline:none" onchange="filterFeed('country',this)">
+          <option value="All">🌍 Country</option>
+        </select>
+      </div>
+      <div class="fs-feed" id="fsFeedContainer"></div>
+    </div>
+    <div class="modal" id="fsComModal">
+      <div class="m-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3>Comments (Clean Shield)</h3>
+          <span onclick="document.getElementById('fsComModal').classList.remove('active')" style="cursor:pointer;font-size:18px">✕</span>
+        </div>
+        <div id="pubComList" style="max-height:200px;overflow-y:auto;margin-bottom:10px;font-size:12px;color:#ddd"></div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="text" id="pubComInp" placeholder="Write a comment..." style="flex:1;padding:9px;background:#08080c;border:1px solid #2e2e40;border-radius:8px;color:#fff;font-size:12px">
+          <label class="f-btn" style="background:#262638;color:#fff">📷<input type="file" accept="image/*" style="display:none" onchange="postPhotoComment(event)"></label>
+          <button class="f-btn" style="background:#262638;color:#00f2fe" onclick="postVoiceComment()">🎤</button>
+          <button class="f-btn" onclick="postPublicComment()">➤</button>
+        </div>
+      </div>
+    </div>
+  `;
+  const sel = document.getElementById("fsCountrySel");
+  allCountries.forEach(c => { let o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
+  renderFullScreenFeed(feedVideos);
+})();
+
+function renderFullScreenFeed(list){
+  const box = document.getElementById("fsFeedContainer");
+  if(!box) return;
+  box.innerHTML = list.map((v,i) => `
+    <div class="fs-slide">
+      ${v.media ? `<img src="${v.media}" style="filter:${v.filter}">` : `<div style="text-align:center;padding:20px"><div style="font-size:52px;margin-bottom:10px">🎬</div><div style="font-size:13px;color:#00f2fe;letter-spacing:1px">ZORA DIGITAL STREAM</div></div>`}
+      <div class="fs-right">
+        <div class="fs-av" onclick="openUserProfile('${v.name}','${v.user}','${v.country}','${v.badge}')">👤<div class="fs-av-plus" onclick="event.stopPropagation();togFollow('${v.name}');this.textContent='✓'">+</div></div>
+        <div class="fs-act" onclick="this.querySelector('span').textContent='❤️';let b=this.querySelector('b');b.textContent=Number(b.textContent)+1"><span>🤍</span><b>${v.likes}</b></div>
+        <div class="fs-act" onclick="document.getElementById('fsComModal').classList.add('active')"><span>💬</span><b>Chat</b></div>
+        <div class="fs-act" onclick="let b=this.querySelector('b');b.textContent=Number(b.textContent)+1;alert('⭐ Free Star gifted!')"><span>⭐</span><b>${v.stars}</b></div>
+        <div class="fs-act" onclick="let b=this.querySelector('b');b.textContent=Number(b.textContent)+1;alert('🔁 Reposted!')"><span>🔁</span><b>${v.reposts}</b></div>
+        <div class="fs-act" onclick="navigator.clipboard?.writeText(location.href);alert('Link copied!')"><span>↗️</span><b>Share</b></div>
+        <div class="fs-act" onclick="useSound('${v.song}')"><span>🎵</span><b>Sound</b></div>
+      </div>
+      <div class="fs-bottom">
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px" onclick="openUserProfile('${v.name}','${v.user}','${v.country}','${v.badge}')">${v.name} ${badgeHtml(v.badge)} <span style="font-size:11px;color:#00f2fe">• ${v.country}</span></div>
+        <div style="font-size:13px;margin-bottom:6px">${v.caption}</div>
+        <div style="font-size:12px;color:#00f2fe">${v.song}</div>
+      </div>
+    </div>
+  `).join("") || `<div style="padding:120px 20px;text-align:center;color:#888">No videos in this tab yet.</div>`;
+}
+
+function filterFeed(type, el){
+  document.querySelectorAll(".fs-tab").forEach(t => t.classList.remove("active"));
+  if(el && el.tagName !== "SELECT") el.classList.add("active");
+  if(type === "foryou") renderFullScreenFeed(feedVideos);
+  else if(type === "following") renderFullScreenFeed(feedVideos.filter(v => followState[v.name] === "mutual"));
+  else if(type === "1h") renderFullScreenFeed(feedVideos.filter(v => v.isFresh));
+  else if(type === "country"){
+    let c = document.getElementById("fsCountrySel").value;
+    renderFullScreenFeed(c === "All" ? feedVideos : feedVideos.filter(v => v.country === c));
+  }
+      }
+      let edText = "", edSticker = "", edSpeed = "1x", edTrim = "Full";
+
+(function upgradeCreatorStudio(){
+  const pPlus = document.getElementById("pPlus");
+  if(!pPlus) return;
+  pPlus.innerHTML = `
+    <div class="ed-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;z-index:6;background:linear-gradient(to bottom,#000c,transparent)">
+        <span onclick="go('Home')" style="font-size:20px;cursor:pointer">✕</span>
+        <button class="chip active" id="selectedSong" onclick="pickEdSound()">🎵 Add sound</button>
+        <span style="font-size:11px;color:#00f2fe" id="edBadgeInfo">1x • Full</span>
+      </div>
+
+      <video id="camPreview" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+      <img id="galPreview" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none">
+      <div id="camPlaceholder" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#aaa;gap:10px">
+        <div style="font-size:44px">🎥</div>
+        <div style="display:flex;gap:8px">
+          <button class="f-btn" onclick="startCamera()">📷 Camera</button>
+          <label class="f-btn" style="background:#262638;color:#fff">🖼️ Gallery<input type="file" accept="image/*,video/*" style="display:none" onchange="pickGalleryMedia(event)"></label>
+        </div>
+      </div>
+
+      <div id="edOverlayArea" class="ed-overlay" style="display:none"></div>
+
+      <div class="ed-right">
+        <div class="ed-tool" onclick="edCutTool()">✂️<br>Cut</div>
+        <div class="ed-tool" onclick="edSpeedTool()">⚡<br>Speed</div>
+        <div class="ed-tool" onclick="edTemplatesTool()">🎞️<br>Templates</div>
+        <div class="ed-tool" onclick="edTextTool()">Aa<br>Text</div>
+        <div class="ed-tool" onclick="edStickerTool()">😊<br>Stickers</div>
+        <div class="ed-tool" onclick="togEdFilters()">🎨<br>Filters</div>
+        <div class="ed-tool" onclick="alert('🎤 Voiceover recording started!')">🎤<br>Voice</div>
+        <div class="ed-tool" onclick="edCaptionTool()">📝<br>Captions</div>
+        <div class="ed-tool" onclick="alert('✅ Video saved to device gallery!')">⬇️<br>Save</div>
+      </div>
+
+      <div id="edFilterDrawer" style="display:none;position:absolute;bottom:64px;left:8px;right:68px;background:#0a0c14dd;padding:8px;border-radius:12px;z-index:7">
+        <div class="chip-row" id="filterChips" style="margin:0"></div>
+      </div>
+
+      <div class="ed-bot">
+        <button class="f-btn" style="flex:1;padding:11px;background:#fff;color:#000;border-radius:22px" onclick="postAsStory()">Your Story</button>
+        <button class="f-btn" style="flex:1;padding:11px;background:linear-gradient(90deg,#ff0050,#00f2fe);color:#fff;border-radius:22px" onclick="publishProPost()">Next →</button>
+      </div>
+    </div>
+  `;
+  const fc = document.getElementById("filterChips");
+  if(fc && typeof filtersList !== "undefined"){
+    fc.innerHTML = filtersList.map((f,i) => `<div class="chip ${i===0?'active':''}" onclick="applyCamFilter('${f[1]}',this)">${f[0]}</div>`).join("");
+  }
+})();
+
+function pickEdSound(){
+  let s = prompt("Choose Sound:\n1 = 🎵 ZORA Digital Pulse\n2 = 🎵 Romantic Piano\n3 = 🎵 Sad Lo-Fi\n4 = 🎵 Party Bass");
+  const sounds = {"1":"🎵 ZORA Digital Pulse","2":"🎵 Romantic Piano","3":"🎵 Sad Lo-Fi","4":"🎵 Party Bass"};
+  if(sounds[s]) document.getElementById("selectedSong").textContent = sounds[s];
+}
+function edCutTool(){
+  let t = prompt("CapCut Trim (Cut Video):\nEnter duration (e.g. 0:00 - 0:15):");
+  if(t){ edTrim = t; document.getElementById("edBadgeInfo").textContent = `${edSpeed} • ${edTrim}`; }
+}
+function edSpeedTool(){
+  const sp = ["1x","1.5x","2x","0.5x (Slow-Mo)"];
+  edSpeed = sp[(sp.indexOf(edSpeed)+1)%sp.length];
+  document.getElementById("edBadgeInfo").textContent = `${edSpeed} • ${edTrim}`;
+}
+function edTemplatesTool(){
+  const tpls = ["Neon Beat Sync","Romantic Glow","Cinema Vlog","Flash Cut"];
+  let pick = tpls[Math.floor(Math.random()*tpls.length)];
+  showEdOverlay("✨ Template: " + pick);
+}
+function edTextTool(){
+  let txt = prompt("Write text on video:");
+  if(txt){ edText = txt; showEdOverlay(txt); }
+}
+function edStickerTool(){
+  let st = prompt("Pick Sticker:\n1 = ❤️🔥\n2 = ✨👑\n3 = 😍🎉\n4 = 💯🚀");
+  const map = {"1":"❤️🔥","2":"✨👑","3":"😍🎉","4":"💯🚀"};
+  if(map[st]){ edSticker = map[st]; showEdOverlay((edText ? edText + " " : "") + edSticker); }
+}
+function edCaptionTool(){
+  showEdOverlay("📝 Auto-Captions: ON");
+}
+function showEdOverlay(val){
+  const ov = document.getElementById("edOverlayArea");
+  if(ov){ ov.textContent = val; ov.style.display = "block"; }
+}
+function togEdFilters(){
+  const d = document.getElementById("edFilterDrawer");
+  if(d) d.style.display = d.style.display === "none" ? "block" : "none";
+}
+function postAsStory(){
+  if(!curMediaUrl) return alert("Please pick a photo/video from Gallery or Camera first!");
+  storyImg = curMediaUrl; hasStory = true;
+  document.querySelector(".pic-ring")?.classList.add("story-ring");
+  alert("✨ Added to Your Story (24h)!"); go("Profile");
+}
+function publishProPost(){
+  let cap = prompt("Write a caption for your post:") || "New ZORA Digital Video ✨";
+  let song = document.getElementById("selectedSong").textContent;
+  let uName = document.getElementById("uName")?.textContent || "ZORA User";
+  let uHandle = document.getElementById("uHandle")?.textContent || "@zora_user";
+  let uCountry = document.getElementById("uCountryBadge")?.textContent.replace("🌍 ","") || "Global";
+
+  feedVideos.unshift({
+    id: "v_" + Date.now(), name: uName, user: uHandle, country: uCountry,
+    badge: "gold", song: song, caption: cap + (edText ? " ["+edText+"]" : ""),
+    likes: 1, stars: 0, reposts: 0, media: curMediaUrl, filter: curFilter, isFresh: true
+  });
+  renderFullScreenFeed(feedVideos);
+  publishPost();
+}
 </script>
 </body>
 </html>
+
 
 
